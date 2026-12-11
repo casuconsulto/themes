@@ -37,11 +37,13 @@ state of the extraction (dec 11, 2026):
 
 - **playa** — extracted, first. la.playa vendors it back
   (`assets/themes-playa.css` in the player) as the proof of the loop.
-- dashboard 13 + player hub/bbs/terminal — not yet migrated. they
-  move in as each gets its definition written against the schema;
-  several dashboard themes are currently token recolorings and need
-  real structural tokens before they migrate, which is rather the
-  point of the exercise.
+- dashboard 13 — migrated dec 11, 2026 (reskin pass): definitions
+  with real structure tokens, adapters/dashboard.json, vendored
+  generated css in the dashboard. schema additions from that pass:
+  colorsDark (classic auto), per-palette scheme (terminal light
+  palettes), attention token (dashboard --yellow), adapter
+  structure/derived vars, and the 4.5:1 contrast gate.
+- player hub/bbs/terminal — not yet migrated.
 
 ## how a project opts in
 
