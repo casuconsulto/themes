@@ -518,7 +518,7 @@ def generate(theme, adapter=None):
         for group in STRUCTURE_DEFAULTS:
             for token, value in structure[group].items():
                 if group == "markers" and token != "cursor":
-                    value = json.dumps(value)  # content strings
+                    value = json.dumps(value, ensure_ascii=False)  # content strings; css has no \u escapes
                 lines.append(
                     f"  --theme-{group}-{_kebab(token)}: {value};")
         if adapter:
