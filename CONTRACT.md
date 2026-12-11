@@ -120,6 +120,17 @@ state in the same object). the contract's migration path:
   theme fields to `muse-dash-prefs` once it adopts; layout fields
   are unaffected).
 
+the other legacy shape in the wild is the older site-wide toggle
+key `casuconsulto-theme` in localStorage (`"light"` / `"dark"`,
+gigglebitch and the hub-language properties): light maps to the
+paper theme, dark to hub. same pattern — boot applies it
+pre-paint, the component adopts it on first mount, the cookie
+wins when both exist. the host's own shape is read first
+(dashboard: `muse-dash-prefs`; everyone else:
+`casuconsulto-theme`). a cookie that exists but carries a
+contract version the reader does not understand blocks legacy
+adoption entirely: it is never overwritten.
+
 projects with other legacy shapes follow the same pattern: apply
 pre-paint, adopt on component mount, never lose the user's pick
 silently.

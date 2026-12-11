@@ -18,6 +18,7 @@
   var CONTRACT_VERSION = 1;
   var COOKIE_NAME = 'casu-theme';
   var LEGACY_KEY = 'muse-dash-prefs';
+  var LEGACY_CASU_KEY = 'casuconsulto-theme';
 
   if (!CATALOGUE || !CATALOGUE.themes) return;
 
@@ -26,12 +27,14 @@
 
   // ---- cookie ----------------------------------------------------
 
+  var cookiePresent = false;
   function readCookie() {
     var prefix = COOKIE_NAME + '=';
     var parts = document.cookie ? document.cookie.split(';') : [];
     for (var i = 0; i < parts.length; i++) {
       var part = parts[i].trim();
       if (part.indexOf(prefix) === 0) {
+        cookiePresent = true;
         try {
           var state = JSON.parse(
             decodeURIComponent(part.slice(prefix.length)));
@@ -64,12 +67,17 @@
   }
 
   // ---- legacy migration ------------------------------------------
-  // dashboard localStorage shape: {theme, palette, font,
-  // fontOverride, ...layout}. adopt theme fields only; layout is
-  // not the contract's business. returns cookie-shaped state or
-  // null. never throws: legacy storage is untrusted input.
+  // two shapes exist in the wild. dashboard localStorage:
+  // {theme, palette, font, fontOverride, ...layout} — adopt theme
+  // fields only; layout is not the contract's business. and the
+  // older site-wide toggle key casuconsulto-theme ("light" /
+  // "dark", gigglebitch + hub-language properties): light maps to
+  // paper, dark to hub. the host's own shape wins (dashboard
+  // reads its prefs first, everyone else the toggle key first).
+  // both return cookie-shaped state or null, and never throw:
+  // legacy storage is untrusted input.
 
-  function readLegacy(offered) {
+  function readLegacyDash(offered) {
     try {
       var raw = window.localStorage &&
         window.localStorage.getItem(LEGACY_KEY);
@@ -95,10 +103,31 @@
         state.font = prefs.font;
         state.fontLock = true;
       }
+      return (state.theme || state.fontLock) ? state : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function readLegacyCasu(offered) {
+    try {
+      var raw = window.localStorage &&
+        window.localStorage.getItem(LEGACY_CASU_KEY);
+      var theme = raw === 'light' ? 'paper'
+        : raw === 'dark' ? 'hub' : null;
+      if (!theme || offered.indexOf(theme) < 0) return null;
+      var state = emptyState();
+      state.theme = theme;
       return state;
     } catch (e) {
       return null;
     }
+  }
+
+  function readLegacy(offered, host) {
+    return host === 'dashboard'
+      ? (readLegacyDash(offered) || readLegacyCasu(offered))
+      : (readLegacyCasu(offered) || readLegacyDash(offered));
   }
 
   function roll(offered, exclude) {
@@ -172,7 +201,8 @@
     var offered = offeredThemes(config);
     var committed = readCookie();
     if (!committed) {
-      var legacy = readLegacy(offered);
+      var legacy = cookiePresent ? null
+        : readLegacy(offered, config.host);
       if (legacy) {
         // adoption: the user's existing explicit pick, transcribed
         // into the contract. the one write that isn't an Apply.

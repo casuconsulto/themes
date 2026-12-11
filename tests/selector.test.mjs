@@ -44,7 +44,7 @@ function cookieValue(state) {
     '; Domain=.casuconsulto.click; Path=/';
 }
 
-function makePage({ cookie, legacy, url } = {}) {
+function makePage({ cookie, legacy, casuLegacy, url } = {}) {
   const dom = new JSDOM(
     '<!doctype html><html><head></head><body>' +
     '<div id="sel"></div><div id="sel2"></div></body></html>',
@@ -57,6 +57,9 @@ function makePage({ cookie, legacy, url } = {}) {
   if (legacy) {
     window.localStorage.setItem(
       'muse-dash-prefs', JSON.stringify(legacy));
+  }
+  if (casuLegacy) {
+    window.localStorage.setItem('casuconsulto-theme', casuLegacy);
   }
   const script = window.document.createElement('script');
   script.textContent = selectorJs;
@@ -426,9 +429,67 @@ test('migration: cookie wins over legacy', () => {
   assert.deepEqual(readState(document), cookie);
 });
 
+test('migration: casuconsulto-theme light adopts as paper', () => {
+  const { window, document } = makePage({
+    casuLegacy: 'light',
+    url: 'https://glitch.casuconsulto.click/',
+  });
+  window.CasuThemes.mount(document.getElementById('sel'), {
+    host: 'gigglebitch', defaultTheme: 'hub',
+    fonts: catalogue.fonts,
+  });
+  assert.equal(readState(document).theme, 'paper');
+  assert.equal(document.documentElement.dataset.theme, 'paper');
+});
+
+test('migration: casuconsulto-theme dark adopts as hub', () => {
+  const { window, document } = makePage({
+    casuLegacy: 'dark',
+    url: 'https://glitch.casuconsulto.click/',
+  });
+  window.CasuThemes.mount(document.getElementById('sel'), {
+    host: 'gigglebitch', defaultTheme: 'hub',
+    fonts: catalogue.fonts,
+  });
+  assert.equal(readState(document).theme, 'hub');
+});
+
+test('migration: cookie wins over casuconsulto-theme', () => {
+  const cookie = {
+    v: 1, theme: 'vhs', random: false, palettes: {},
+    font: null, fontLock: false,
+  };
+  const { window, document } = makePage({
+    cookie, casuLegacy: 'light',
+    url: 'https://glitch.casuconsulto.click/',
+  });
+  window.CasuThemes.mount(document.getElementById('sel'), {
+    host: 'gigglebitch', defaultTheme: 'hub',
+    fonts: catalogue.fonts,
+  });
+  assert.equal(document.documentElement.dataset.theme, 'vhs');
+  assert.deepEqual(readState(document), cookie);
+});
+
+test('migration: unknown-version cookie is never overwritten', () => {
+  const { window, document } = makePage({
+    casuLegacy: 'light',
+    url: 'https://glitch.casuconsulto.click/',
+  });
+  document.cookie = 'casu-theme=' + encodeURIComponent(
+    JSON.stringify({ v: 99, theme: 'vhs' })) +
+    '; Domain=.casuconsulto.click; Path=/';
+  window.CasuThemes.mount(document.getElementById('sel'), {
+    host: 'gigglebitch', defaultTheme: 'hub',
+    fonts: catalogue.fonts,
+  });
+  assert.equal(readState(document).v, 99);
+  assert.equal(document.documentElement.dataset.theme, 'hub');
+});
+
 // ---- boot snippet ------------------------------------------------
 
-function makeBootPage({ cookie, legacy, attrs }) {
+function makeBootPage({ cookie, legacy, casuLegacy, attrs }) {
   const dom = new JSDOM(
     '<!doctype html><html><head></head><body></body></html>',
     {
@@ -440,6 +501,9 @@ function makeBootPage({ cookie, legacy, attrs }) {
   if (legacy) {
     window.localStorage.setItem(
       'muse-dash-prefs', JSON.stringify(legacy));
+  }
+  if (casuLegacy) {
+    window.localStorage.setItem('casuconsulto-theme', casuLegacy);
   }
   const script = window.document.createElement('script');
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -483,6 +547,23 @@ test('boot: legacy pick applied for paint, cookie not written', () => {
   });
   assert.equal(document.documentElement.dataset.theme, 'vhs');
   assert.equal(readState(document), null);
+});
+
+test('boot: casuconsulto-theme light paints paper, no write', () => {
+  const document = makeBootPage({
+    casuLegacy: 'light',
+    attrs: { host: 'gigglebitch', defaultTheme: 'hub' },
+  });
+  assert.equal(document.documentElement.dataset.theme, 'paper');
+  assert.equal(readState(document), null);
+});
+
+test('boot: casuconsulto-theme dark paints hub', () => {
+  const document = makeBootPage({
+    casuLegacy: 'dark',
+    attrs: { host: 'gigglebitch', defaultTheme: 'hub' },
+  });
+  assert.equal(document.documentElement.dataset.theme, 'hub');
 });
 
 test('boot: no cookie, no legacy -> default + theme font', () => {
