@@ -26,6 +26,9 @@ project's language layer until that project migrates it.
 
 validation is strict on purpose: unknown keys are rejected, because
 a typo'd token that silently does nothing is how recolorings happen.
+it also gates contrast: text and muted must each clear 4.5:1 (wcag)
+against background and surface, in the theme colors and in every
+palette's resolved colors. a definition that fails does not generate.
 """
 import argparse
 import json
@@ -45,6 +48,18 @@ COLOR_TOKENS = [
     "highlight", "info", "danger", "tint", "tintActive",
     "onPositive", "onInfo", "onHighlight",
 ]
+
+# the contrast gate: text and muted each clear this wcag ratio
+# against background and surface, in the theme colors and in every
+# palette's resolved colors. 4.5:1 is wcag aa for body text and the
+# floor trackist's generator already gates its palettes at; the
+# dashboard audit standard (ink/paper, muted/paper >= ~5.7:1) is the
+# aim, this is the floor. playa clears it with room (text 18.8/18.3,
+# muted 8.2/7.9 against background/surface), so it is an error, not
+# a warning: a definition that fails validation does not generate.
+CONTRAST_MIN = 4.5
+CONTRAST_PAIRS = [("text", "background"), ("text", "surface"),
+                  ("muted", "background"), ("muted", "surface")]
 
 # structure defaults: the neutral middle (playa-shaped). a theme
 # states only what makes it itself.
@@ -118,6 +133,134 @@ def _check_colors(colors, where, required):
         _check_color(value, f"{where}.{token}")
 
 
+def _parse_color(value):
+    """parse a css color to (r, g, b, a), channels 0-255, a 0-1.
+
+    handles what can be resolved statically: #rgb, #rgba, #rrggbb,
+    #rrggbbaa, rgb()/rgba() (comma or space syntax, % channels and
+    % alpha). returns None for anything else — color-mix(), var(),
+    transparent, malformed hex lengths. callers decide what None
+    means; the contrast gate rejects it (see _contrast_failures).
+    """
+    if not isinstance(value, str):
+        return None
+    value = value.strip().lower()
+    if value.startswith("#"):
+        digits = value[1:]
+        if len(digits) in (3, 4):
+            digits = "".join(c * 2 for c in digits)
+        if len(digits) not in (6, 8) or \
+                not re.fullmatch(r"[0-9a-f]+", digits):
+            return None
+        r, g, b = (int(digits[i:i + 2], 16) for i in (0, 2, 4))
+        a = int(digits[6:8], 16) / 255 if len(digits) == 8 else 1.0
+        return (float(r), float(g), float(b), a)
+    m = re.fullmatch(r"rgba?\(([^)]*)\)", value)
+    if m:
+        inner = m.group(1)
+        parts = ([p.strip() for p in inner.split(",")]
+                 if "," in inner else inner.split())
+        if len(parts) not in (3, 4):
+            return None
+        try:
+            channels = []
+            for part in parts[:3]:
+                if part.endswith("%"):
+                    channels.append(255 * float(part[:-1]) / 100)
+                else:
+                    channels.append(float(part))
+            if len(parts) == 4:
+                alpha = parts[3]
+                a = (float(alpha[:-1]) / 100 if alpha.endswith("%")
+                     else float(alpha))
+            else:
+                a = 1.0
+        except ValueError:
+            return None
+        r, g, b = (min(255.0, max(0.0, c)) for c in channels)
+        return (r, g, b, min(1.0, max(0.0, a)))
+    return None
+
+
+def _composite(rgba, ground_rgb):
+    """rgba over an opaque ground, as an rgb tuple."""
+    r, g, b, a = rgba
+    return tuple(a * c + (1 - a) * ground
+                 for c, ground in zip((r, g, b), ground_rgb))
+
+
+def _relative_luminance(rgb):
+    """wcag 2.x relative luminance of an rgb tuple (channels 0-255)."""
+    def linear(channel):
+        c = channel / 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (linear(c) for c in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _contrast_ratio(rgb, other_rgb):
+    """wcag contrast ratio between two rgb tuples, 1.0-21.0."""
+    hi, lo = sorted((_relative_luminance(rgb),
+                     _relative_luminance(other_rgb)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _contrast_failures(colors, where):
+    """contrast-gate failures for one resolved color set, as strings.
+
+    every CONTRAST_PAIRS pair must clear CONTRAST_MIN. alpha is
+    composited, not ignored: a translucent foreground is measured
+    over its ground, a translucent surface over the background
+    (glass cards). a translucent background is rejected — what
+    shows through a page ground is unknowable here.
+
+    unparseable values in the gated tokens (color-mix(), var(),
+    transparent) are rejected, not skipped. skipping would make the
+    gate opt-out by spelling: write muted as a color-mix and no pair
+    is ever checked. the schema stores resolved colors, not recipes
+    (schema.md), so the fix is always available: resolve the value
+    to hex/rgb in the definition, where the gate can see it.
+    """
+    failures = []
+    parsed = {}
+    for token in ("text", "muted", "background", "surface"):
+        parsed[token] = _parse_color(colors[token])
+        if parsed[token] is None:
+            failures.append(
+                f"{where}.{token}: contrast gate cannot resolve "
+                f"{colors[token]!r} — gated tokens must be resolved "
+                f"hex/rgb colors, not color-mix()/var()/transparent")
+    # effective grounds, composited to opaque rgb where knowable.
+    grounds = {"background": None, "surface": None}
+    background = parsed["background"]
+    if background is not None:
+        if background[3] < 1:
+            failures.append(
+                f"{where}.background: translucent page ground "
+                f"{colors['background']!r} — contrast against what "
+                f"shows through it is unknowable; use an opaque color")
+        else:
+            grounds["background"] = background[:3]
+    surface = parsed["surface"]
+    if surface is not None:
+        if surface[3] >= 1:
+            grounds["surface"] = surface[:3]
+        elif grounds["background"] is not None:
+            grounds["surface"] = _composite(surface,
+                                             grounds["background"])
+    for fg_token, ground_token in CONTRAST_PAIRS:
+        fg, ground = parsed[fg_token], grounds[ground_token]
+        if fg is None or ground is None:
+            continue  # root cause already reported above
+        ratio = _contrast_ratio(_composite(fg, ground), ground)
+        if ratio < CONTRAST_MIN:
+            failures.append(
+                f"{where}: {fg_token} {colors[fg_token]!r} on "
+                f"{ground_token} {colors[ground_token]!r} is "
+                f"{ratio:.2f}:1, below the {CONTRAST_MIN}:1 gate")
+    return failures
+
+
 def _check_structure(structure):
     if structure is None:
         return
@@ -165,7 +308,9 @@ def validate(theme):
 
     strict on purpose: unknown keys anywhere are rejected, all 19
     color tokens are required in `colors`, palette ids are unique
-    slugs, enums hold only their declared values.
+    slugs, enums hold only their declared values, and text/muted
+    clear the CONTRAST_MIN gate against background/surface in the
+    theme colors and in every palette's resolved colors.
     """
     if not isinstance(theme, dict):
         raise ThemeError("theme definition must be a json object")
@@ -211,6 +356,17 @@ def validate(theme):
     default = theme.get("defaultPalette")
     if default is not None and default not in seen:
         raise ThemeError(f"defaultPalette {default!r} is not a palette id")
+    # the contrast gate, on the theme colors and on every palette's
+    # resolved colors (a palette that only breaks muted-on-surface
+    # still breaks). all failures at once, so fixing a definition
+    # is one pass, not one error per run.
+    failures = _contrast_failures(theme["colors"], "colors")
+    for palette in palettes:
+        failures += _contrast_failures(
+            resolved_colors(theme, palette),
+            f"palette {palette['id']!r}")
+    if failures:
+        raise ThemeError("contrast gate:\n  " + "\n  ".join(failures))
     hatch = theme.get("escapeHatch")
     if hatch is not None:
         if not isinstance(hatch, dict) or set(hatch) - {"reason", "css"}:

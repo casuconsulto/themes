@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/ozmos343/themes/schema.json",
   "title": "casuconsulto theme definition",
-  "description": "a theme is a reskin, a palette is a color scheme inside a theme, font follows theme. see schema.md for the token reference; generate.py is the enforcing validator. this file is generated from generate.py constants.",
+  "description": "a theme is a reskin, a palette is a color scheme inside a theme, font follows theme. see schema.md for the token reference; generate.py is the enforcing validator. this file is generated from generate.py constants. one rule json schema cannot express, enforced by generate.py: the contrast gate — text and muted must each clear 4.5:1 (wcag) against background and surface, in the theme colors and in every palette's resolved colors; gated tokens must be resolved hex/rgb colors (color-mix()/var()/transparent are rejected there).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -47,6 +47,7 @@
     },
     "colors": {
       "type": "object",
+      "description": "contrast gate (enforced by generate.py, not expressible here): text and muted each >= 4.5:1 against background and surface. gated tokens must be resolved hex/rgb; alpha is composited (foreground over its ground, surface over background); a translucent background is rejected.",
       "additionalProperties": false,
       "required": [
         "background",
@@ -425,6 +426,7 @@
           },
           "colors": {
             "type": "object",
+            "description": "subset override; missing keys inherit the theme colors. the palette's resolved colors must pass the same 4.5:1 contrast gate as the theme colors (text/muted vs background/surface), enforced by generate.py.",
             "additionalProperties": false,
             "properties": {
               "background": {

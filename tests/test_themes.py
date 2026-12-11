@@ -1,6 +1,6 @@
-"""tests for the themes repo: schema validation, generator output,
-token coverage, and playa equivalence with the player's hand-set
-values. run: python3 -m unittest discover -s tests -v
+"""tests for the themes repo: schema validation, the contrast gate,
+generator output, token coverage, and playa equivalence with the
+player's hand-set values. run: python3 -m unittest discover -s tests -v
 """
 import copy
 import glob
@@ -70,6 +70,107 @@ class TestDefinitions(unittest.TestCase):
         for group, defaults in g.STRUCTURE_DEFAULTS.items():
             self.assertEqual(set(groups[group]["properties"]),
                              set(defaults), group)
+
+
+class TestContrastGate(unittest.TestCase):
+    """text/muted vs background/surface >= 4.5:1, base + palettes."""
+
+    def test_playa_ratios_clear_the_gate_with_room(self):
+        # the evidence for a hard gate over a warning: playa, the
+        # only extracted theme, is nowhere near the floor.
+        colors = load("playa.json")["colors"]
+        expected = {("text", "background"): 18.83,
+                    ("text", "surface"): 18.29,
+                    ("muted", "background"): 8.15,
+                    ("muted", "surface"): 7.92}
+        for (fg, ground), ratio in expected.items():
+            got = g._contrast_ratio(g._parse_color(colors[fg])[:3],
+                                    g._parse_color(colors[ground])[:3])
+            self.assertAlmostEqual(got, ratio, delta=0.01,
+                                   msg=f"{fg} on {ground}")
+            self.assertGreaterEqual(got, g.CONTRAST_MIN)
+        g.validate(load("playa.json"))  # and it validates, of course
+
+    def test_passing_light_definition_validates(self):
+        theme = load("playa.json")
+        theme["scheme"] = "light"
+        theme["colors"].update({"background": "#ffffff",
+                                "surface": "#f0f0f0",
+                                "text": "#111111",
+                                "muted": "#444444"})
+        g.validate(theme)
+
+    def test_short_hex_and_rgb_values_are_parsed(self):
+        theme = load("playa.json")
+        theme["colors"].update({"background": "#000",
+                                "surface": "rgb(17, 17, 17)",
+                                "text": "#fff",
+                                "muted": "rgb(170 170 170)"})
+        g.validate(theme)
+
+    def test_failing_definition_is_rejected_and_does_not_generate(self):
+        theme = load("playa.json")
+        theme["colors"]["muted"] = "#555555"  # 2.73:1 on background
+        with self.assertRaises(g.ThemeError) as caught:
+            g.validate(theme)
+        self.assertIn("muted", str(caught.exception))
+        self.assertIn("4.5:1", str(caught.exception))
+        with self.assertRaises(g.ThemeError):
+            g.generate(theme)
+
+    def test_palette_failure_rejected_even_when_base_passes(self):
+        theme = load("playa.json")
+        # base colors untouched and passing; this palette washes
+        # muted out against its own background (1.00:1).
+        theme["palettes"] = [{"id": "washed", "name": "Washed",
+                              "colors": {"background": "#9aa79f"}}]
+        with self.assertRaises(g.ThemeError) as caught:
+            g.validate(theme)
+        self.assertIn("palette 'washed'", str(caught.exception))
+        self.assertIn("muted", str(caught.exception))
+
+    def test_unparseable_gated_values_are_rejected_not_skipped(self):
+        # color-mix()/var()/transparent in a gated token would make
+        # the gate opt-out by spelling; the schema stores resolved
+        # colors, so these must resolve in the definition.
+        for value in ("color-mix(in srgb, #ffffff, #000000)",
+                      "var(--ink)", "transparent"):
+            theme = load("playa.json")
+            theme["colors"]["text"] = value
+            with self.subTest(value=value):
+                with self.assertRaises(g.ThemeError) as caught:
+                    g.validate(theme)
+                self.assertIn("cannot resolve", str(caught.exception))
+
+    def test_alpha_is_composited_not_ignored(self):
+        theme = load("playa.json")
+        theme["colors"]["text"] = "rgba(216, 255, 233, 0.9)"
+        g.validate(theme)  # still bright over the near-black ground
+        theme["colors"]["text"] = "rgba(216, 255, 233, 0.2)"
+        with self.assertRaises(g.ThemeError):
+            g.validate(theme)  # composited, it is mostly background
+
+    def test_translucent_surface_composites_over_background(self):
+        theme = load("playa.json")
+        theme["colors"]["surface"] = "rgba(255, 255, 255, 0.05)"
+        g.validate(theme)  # glass card over the page ground
+
+    def test_translucent_background_is_rejected(self):
+        theme = load("playa.json")
+        theme["colors"]["background"] = "rgba(5, 5, 5, 0.5)"
+        with self.assertRaises(g.ThemeError) as caught:
+            g.validate(theme)
+        self.assertIn("translucent page ground",
+                      str(caught.exception))
+
+    def test_schema_json_documents_the_gate(self):
+        # json schema cannot express a cross-field contrast rule, so
+        # schema.json carries it as prose; pin that it stays there.
+        with open(os.path.join(ROOT, "schema.json")) as f:
+            schema = json.load(f)
+        self.assertIn("4.5:1", schema["description"])
+        self.assertIn("4.5:1",
+                      schema["properties"]["colors"]["description"])
 
 
 class TestPlayaEquivalence(unittest.TestCase):
