@@ -61,6 +61,7 @@
         "muted",
         "positive",
         "warning",
+        "attention",
         "highlight",
         "info",
         "danger",
@@ -114,6 +115,11 @@
         "warning": {
           "type": "string",
           "pattern": "^(#[0-9a-fA-F]{3,8}|rgba?\\([\\d\\s.,%]+\\)|color-mix\\(.+\\)|var\\(--[a-z0-9-]+\\)|transparent)$"
+        },
+        "attention": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{3,8}|rgba?\\([\\d\\s.,%]+\\)|color-mix\\(.+\\)|var\\(--[a-z0-9-]+\\)|transparent)$",
+          "description": "attention/banner surface (dashboard --yellow); onHighlight text sits on it."
         },
         "highlight": {
           "type": "string",
@@ -197,6 +203,11 @@
         "warning": {
           "type": "string",
           "pattern": "^(#[0-9a-fA-F]{3,8}|rgba?\\([\\d\\s.,%]+\\)|color-mix\\(.+\\)|var\\(--[a-z0-9-]+\\)|transparent)$"
+        },
+        "attention": {
+          "type": "string",
+          "pattern": "^(#[0-9a-fA-F]{3,8}|rgba?\\([\\d\\s.,%]+\\)|color-mix\\(.+\\)|var\\(--[a-z0-9-]+\\)|transparent)$",
+          "description": "attention/banner surface (dashboard --yellow); onHighlight text sits on it."
         },
         "highlight": {
           "type": "string",
@@ -555,6 +566,11 @@
               "warning": {
                 "type": "string",
                 "pattern": "^(#[0-9a-fA-F]{3,8}|rgba?\\([\\d\\s.,%]+\\)|color-mix\\(.+\\)|var\\(--[a-z0-9-]+\\)|transparent)$"
+              },
+              "attention": {
+                "type": "string",
+                "pattern": "^(#[0-9a-fA-F]{3,8}|rgba?\\([\\d\\s.,%]+\\)|color-mix\\(.+\\)|var\\(--[a-z0-9-]+\\)|transparent)$",
+                "description": "attention/banner surface (dashboard --yellow); onHighlight text sits on it."
               },
               "highlight": {
                 "type": "string",

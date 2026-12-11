@@ -1,0 +1,70 @@
+{
+  "id": "hub",
+  "name": "Hub",
+  "description": "The site language — halftone, hard shadows.",
+  "scheme": "dark",
+  "font": {
+    "preferred": "gohu"
+  },
+  "colors": {
+    "background": "#050505",
+    "surface": "#0b0b0a",
+    "surfaceRaised": "#0e0e0c",
+    "separator": "#33332a",
+    "border": "#33332a",
+    "borderStrong": "#3d3d33",
+    "dim": "#a3a294",
+    "text": "#eceade",
+    "muted": "#a3a294",
+    "positive": "#00ff66",
+    "warning": "#ffb000",
+    "attention": "#3a2c07",
+    "highlight": "#e8a020",
+    "info": "#00e5d0",
+    "danger": "#ff5d5d",
+    "tint": "#0d2b18",
+    "tintActive": "#0d2b18",
+    "onPositive": "#050505",
+    "onInfo": "#050505",
+    "onHighlight": "#eceade"
+  },
+  "structure": {
+    "border": {
+      "width": "2px",
+      "emphasisWidth": "2px"
+    },
+    "shadow": {
+      "style": "hard",
+      "value": "6px 6px 0 rgba(0,0,0,.9)"
+    },
+    "overlay": {
+      "kind": "halftone",
+      "intensity": 0.3
+    },
+    "background": {
+      "kind": "halftone"
+    },
+    "typography": {
+      "buttonCase": "uppercase",
+      "buttonLetterSpacing": ".04em",
+      "headingShadow": "chroma"
+    },
+    "markers": {
+      "section": "▸ ",
+      "cursor": "block-blink"
+    },
+    "selection": {
+      "background": "highlight",
+      "color": "background"
+    },
+    "focus": {
+      "outlineColor": "info"
+    },
+    "radius": {
+      "card": "3px",
+      "control": "2px",
+      "sheet": "3px"
+    }
+  },
+  "palettes": []
+}

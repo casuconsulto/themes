@@ -45,7 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 COLOR_TOKENS = [
     "background", "surface", "surfaceRaised", "separator", "border",
     "borderStrong", "dim", "text", "muted", "positive", "warning",
-    "highlight", "info", "danger", "tint", "tintActive",
+    "attention", "highlight", "info", "danger", "tint", "tintActive",
     "onPositive", "onInfo", "onHighlight",
 ]
 

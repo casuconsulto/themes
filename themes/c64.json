@@ -1,0 +1,66 @@
+{
+  "id": "c64",
+  "name": "C64",
+  "description": "Commodore blue, screen frame and all.",
+  "scheme": "dark",
+  "font": {
+    "preferred": "shuretechmono"
+  },
+  "colors": {
+    "background": "#352879",
+    "surface": "#3a2f8f",
+    "surfaceRaised": "#2a2070",
+    "separator": "#7c70da",
+    "border": "#7c70da",
+    "borderStrong": "#7c70da",
+    "dim": "#c9c5e7",
+    "text": "#b8b0e8",
+    "muted": "#c9c5e7",
+    "positive": "#6ee86e",
+    "warning": "#e8e06e",
+    "attention": "#7c70da",
+    "highlight": "#b8b0e8",
+    "info": "#b2aae5",
+    "danger": "#ffb8b8",
+    "tint": "#2a2070",
+    "tintActive": "#2a2070",
+    "onPositive": "#352879",
+    "onInfo": "#352879",
+    "onHighlight": "#100c25"
+  },
+  "structure": {
+    "border": {
+      "width": "2px",
+      "style": "double",
+      "emphasisWidth": "2px"
+    },
+    "shadow": {
+      "style": "hard",
+      "value": "4px 4px 0 rgba(0,0,0,.35)"
+    },
+    "overlay": {
+      "kind": "frame",
+      "intensity": 1
+    },
+    "typography": {
+      "headingCase": "uppercase",
+      "headingLetterSpacing": ".06em"
+    },
+    "markers": {
+      "section": "█ "
+    },
+    "selection": {
+      "background": "highlight",
+      "color": "background"
+    },
+    "chrome": {
+      "card": "boxed-sections"
+    },
+    "radius": {
+      "card": "0px",
+      "control": "0px",
+      "sheet": "0px"
+    }
+  },
+  "palettes": []
+}

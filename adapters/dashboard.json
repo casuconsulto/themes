@@ -1,0 +1,41 @@
+{
+  "_comment": "dashboard adapter: canonical tokens -> the dashboard's css variable names (ink/paper/card/blue/yellow...). separator/dim/onPositive/onInfo have no dashboard var (--line/--muted/--paper serve). --shadow/--radius bind to structure tokens.",
+  "_order": [
+    "background",
+    "surface",
+    "surfaceRaised",
+    "border",
+    "borderStrong",
+    "text",
+    "muted",
+    "positive",
+    "warning",
+    "attention",
+    "highlight",
+    "info",
+    "danger",
+    "tint",
+    "tintActive",
+    "onHighlight"
+  ],
+  "background": "--paper",
+  "surface": "--card",
+  "surfaceRaised": "--pause",
+  "border": "--line",
+  "borderStrong": "--btn-line",
+  "text": "--ink",
+  "muted": "--muted",
+  "positive": "--ok",
+  "warning": "--warn",
+  "attention": "--yellow",
+  "highlight": "--yellow-line",
+  "info": "--blue",
+  "danger": "--bad",
+  "tint": "--blue-soft",
+  "tintActive": "--green-soft",
+  "onHighlight": "--on-yellow",
+  "_structureVars": {
+    "--shadow": "shadow.value",
+    "--radius": "radius.card"
+  }
+}

@@ -56,6 +56,7 @@ than renaming anything. all values are css colors (`#rgb`, `#rrggbb`,
 | `muted` | secondary text (contrast-gated, see below) | everywhere |
 | `positive` | go / playing / ok accent | player `--green`, dashboard `--ok` |
 | `warning` | caution accent | player `--amber`, dashboard `--warn` |
+| `attention` | attention/banner surface (dashboard pairs it with `onHighlight` text; playa's onHighlight is text-on-pink — adapters decide the pairing) | dashboard `--yellow` (every theme/palette sets it; deriving it from `warning` broke banner contrast in 13 of 55 combos, dec 11) |
 | `highlight` | hot accent (selection, markers) | player `--pink`, dashboard `--bad` is close but not identical — adapters decide |
 | `info` | links / interactive accent | player `--cyan`, dashboard `--blue` |
 | `danger` | error/destructive accent | player `--red`, dashboard `--bad` |
