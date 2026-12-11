@@ -41,6 +41,11 @@ jobs:
       - name: python suite (schema, generator, contrast gate)
         run: python3 -m unittest discover -s tests -v
 
+      - name: themes-all.css is current
+        run: |
+          python3 build_themes_all.py
+          git diff --exit-code themes-all.css
+
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
