@@ -2,6 +2,7 @@
   "id": "bbs",
   "name": "BBS",
   "description": "Old-school ANSI board colours.",
+  "origin": "dashboard",
   "scheme": "dark",
   "font": {
     "preferred": "bigblueterm"

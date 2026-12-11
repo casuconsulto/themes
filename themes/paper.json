@@ -2,6 +2,7 @@
   "id": "paper",
   "name": "Paper",
   "description": "Typewriter ink on a ruled sheet.",
+  "origin": "dashboard",
   "scheme": "light",
   "font": {
     "preferred": "daddytimemono"

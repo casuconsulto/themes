@@ -2,6 +2,7 @@
   "id": "vhs",
   "name": "VHS",
   "description": "Tracking lines, neon pink and cyan.",
+  "origin": "dashboard",
   "scheme": "dark",
   "font": {
     "preferred": "hack"

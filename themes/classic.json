@@ -2,6 +2,7 @@
   "id": "classic",
   "name": "Classic",
   "description": "The original dashboard look, light and dark.",
+  "origin": "dashboard",
   "scheme": "auto",
   "font": {
     "preferred": "system"
@@ -28,26 +29,6 @@
     "onInfo": "#f6f7f3",
     "onHighlight": "#242722"
   },
-  "structure": {
-    "shadow": {
-      "style": "soft",
-      "value": "0 6px 24px #28302104"
-    },
-    "density": {
-      "scale": "roomy",
-      "rowPaddingY": "14px"
-    },
-    "chrome": {
-      "topbar": "plain",
-      "card": "plain"
-    },
-    "radius": {
-      "card": "16px",
-      "control": "10px",
-      "sheet": "16px"
-    }
-  },
-  "palettes": [],
   "colorsDark": {
     "background": "#1c1e1a",
     "surface": "#262824",
@@ -69,5 +50,25 @@
     "onPositive": "#1c1e1a",
     "onInfo": "#1c1e1a",
     "onHighlight": "#eceee8"
-  }
+  },
+  "structure": {
+    "shadow": {
+      "style": "soft",
+      "value": "0 6px 24px #28302104"
+    },
+    "density": {
+      "scale": "roomy",
+      "rowPaddingY": "11px"
+    },
+    "chrome": {
+      "topbar": "plain",
+      "card": "plain"
+    },
+    "radius": {
+      "card": "16px",
+      "control": "10px",
+      "sheet": "16px"
+    }
+  },
+  "palettes": []
 }

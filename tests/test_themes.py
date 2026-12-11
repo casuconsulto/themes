@@ -398,3 +398,32 @@ class TestSchemaExtensions(unittest.TestCase):
                         g.load_adapter("bad")
                 finally:
                     g.HERE = orig
+
+
+class TestOrigin(unittest.TestCase):
+    """oz dec 11: selector segregates themes by origin project."""
+
+    def test_every_definition_has_origin(self):
+        for path in glob.glob(os.path.join(ROOT, "themes", "*.json")):
+            with open(path) as f:
+                theme = json.load(f)
+            self.assertIn("origin", theme, path)
+            g.validate(theme)
+
+    def test_playa_origin_is_la_playa(self):
+        self.assertEqual(load("playa.json")["origin"], "la.playa")
+
+    def test_dashboard_thirteen_origin_dashboard(self):
+        for tid in ("hub", "phosphor", "terminal", "bbs", "classic",
+                    "gameboy", "c64", "vhs", "paper", "midnight",
+                    "synthwave", "studio", "helm"):
+            self.assertEqual(load(f"{tid}.json")["origin"], "dashboard")
+
+    def test_origin_required_and_slug_shaped(self):
+        theme = load("playa.json")
+        del theme["origin"]
+        with self.assertRaises(g.ThemeError):
+            g.validate(theme)
+        theme["origin"] = "La Playa!"
+        with self.assertRaises(g.ThemeError):
+            g.validate(theme)

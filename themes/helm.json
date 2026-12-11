@@ -2,6 +2,7 @@
   "id": "helm",
   "name": "Helm",
   "description": "Futuristic control surface — HUD glass and glowing readouts.",
+  "origin": "dashboard",
   "scheme": "dark",
   "font": {
     "preferred": "3270"

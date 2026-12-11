@@ -100,7 +100,8 @@ ENUMS = {
                               "boxed-sections"],
 }
 
-TOP_KEYS = {"id", "name", "description", "scheme", "font", "colors",
+TOP_KEYS = {"id", "name", "description", "origin", "scheme",
+            "font", "colors",
             "colorsDark", "structure", "palettes", "defaultPalette",
             "escapeHatch"}
 
@@ -318,13 +319,20 @@ def validate(theme):
     unknown = set(theme) - TOP_KEYS
     if unknown:
         raise ThemeError(f"unknown top-level keys {sorted(unknown)}")
-    for key in ("id", "name", "font", "colors"):
+    for key in ("id", "name", "origin", "font", "colors"):
         if key not in theme:
             raise ThemeError(f"missing required field {key!r}")
     if not isinstance(theme["id"], str) or not SLUG.match(theme["id"]):
         raise ThemeError(f"id: not a slug: {theme['id']!r}")
     if not isinstance(theme["name"], str) or not theme["name"].strip():
         raise ThemeError("name: must be a non-empty string")
+    # origin: the project that originated the theme (oz, dec 11:
+    # selectors segregate themes by origin project, host first).
+    if not isinstance(theme["origin"], str) or not re.fullmatch(
+            r"[a-z0-9][a-z0-9.-]*", theme["origin"]):
+        raise ThemeError(
+            "origin: must be a project slug like 'dashboard' or "
+            "'la.playa'")
     if theme.get("scheme", "dark") not in ENUMS["scheme"]:
         raise ThemeError(f"scheme: not in {ENUMS['scheme']}")
     font = theme["font"]

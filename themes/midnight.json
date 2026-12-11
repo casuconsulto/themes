@@ -2,6 +2,7 @@
   "id": "midnight",
   "name": "Midnight",
   "description": "Dark and minimal, almost no chrome.",
+  "origin": "dashboard",
   "scheme": "dark",
   "font": {
     "preferred": "lekton"

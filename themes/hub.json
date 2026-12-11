@@ -2,6 +2,7 @@
   "id": "hub",
   "name": "Hub",
   "description": "The site language — halftone, hard shadows.",
+  "origin": "dashboard",
   "scheme": "dark",
   "font": {
     "preferred": "gohu"

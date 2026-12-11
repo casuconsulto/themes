@@ -1,4 +1,12 @@
 {
+  "id": "playa",
+  "name": "Playa",
+  "description": "la.playa's current look, kept exactly: true black, pale mint text, phosphor green + teal cyan + hot pink. the default before themes existed.",
+  "origin": "la.playa",
+  "scheme": "dark",
+  "font": {
+    "preferred": "gohu"
+  },
   "colors": {
     "background": "#050505",
     "border": "#222222",
@@ -21,14 +29,6 @@
     "warning": "#ffb000",
     "attention": "#241a02"
   },
-  "description": "la.playa's current look, kept exactly: true black, pale mint text, phosphor green + teal cyan + hot pink. the default before themes existed.",
-  "font": {
-    "preferred": "gohu"
-  },
-  "id": "playa",
-  "name": "Playa",
-  "palettes": [],
-  "scheme": "dark",
   "structure": {
     "background": {
       "kind": "flat"
@@ -83,5 +83,6 @@
       "headingShadow": "none",
       "lineHeight": 1.5
     }
-  }
+  },
+  "palettes": []
 }

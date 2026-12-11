@@ -2,6 +2,7 @@
   "id": "studio",
   "name": "Studio",
   "description": "DAW / mixing console — channel strips, faders, VU meters.",
+  "origin": "dashboard",
   "scheme": "dark",
   "font": {
     "preferred": "hack"

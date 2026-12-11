@@ -2,6 +2,7 @@
   "id": "c64",
   "name": "C64",
   "description": "Commodore blue, screen frame and all.",
+  "origin": "dashboard",
   "scheme": "dark",
   "font": {
     "preferred": "shuretechmono"

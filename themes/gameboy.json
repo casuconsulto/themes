@@ -2,6 +2,7 @@
   "id": "gameboy",
   "name": "Game Boy",
   "description": "DMG greens, chunky pixels.",
+  "origin": "dashboard",
   "scheme": "light",
   "font": {
     "preferred": "proggyclean"

@@ -8,6 +8,7 @@
   "required": [
     "id",
     "name",
+    "origin",
     "font",
     "colors"
   ],
@@ -22,6 +23,11 @@
     },
     "description": {
       "type": "string"
+    },
+    "origin": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$",
+      "description": "project that originated the theme (dashboard, la.playa, trackist); selectors segregate by origin, host project first (oz, dec 11)."
     },
     "scheme": {
       "type": "string",

@@ -2,6 +2,7 @@
   "id": "terminal",
   "name": "Terminal",
   "description": "Classic terminal colour schemes.",
+  "origin": "dashboard",
   "scheme": "dark",
   "font": {
     "preferred": "mononoki"

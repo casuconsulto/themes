@@ -20,6 +20,7 @@ says which.
 |---|---|---|---|
 | `id` | string, slug | required | theme id; becomes `data-theme="<id>"`. |
 | `name` | string | required | display name for pickers. |
+| `origin` | string, project slug | required | project that originated the theme (`dashboard`, `la.playa`, `trackist`). selectors segregate themes by origin with group headings, host project first (oz, dec 11). random rolls across all groups. |
 | `description` | string | `""` | one line: what the language is. |
 | `scheme` | `"dark"` \| `"light"` \| `"auto"` | `"dark"` | color scheme. `auto` follows `prefers-color-scheme` (dashboard classic). emitted as `color-scheme` in canonical output. |
 | `font` | object | required | see below. |

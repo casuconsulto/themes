@@ -2,6 +2,7 @@
   "id": "phosphor",
   "name": "Phosphor",
   "description": "CRT glow in green, amber or white.",
+  "origin": "dashboard",
   "scheme": "dark",
   "font": {
     "preferred": "gohu"

@@ -2,6 +2,7 @@
   "id": "synthwave",
   "name": "Synthwave",
   "description": "Pink and cyan over a grid sunset.",
+  "origin": "dashboard",
   "scheme": "dark",
   "font": {
     "preferred": "fantasquesansm"
