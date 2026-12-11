@@ -200,6 +200,39 @@ class TestPlayaEquivalence(unittest.TestCase):
         self.assertNotIn("::selection", css)
 
 
+class TestGigglebitchAdapter(unittest.TestCase):
+    """dec 11 gigglebitch adoption: the IDE's variable names,
+    generated for the whole catalogue (oz: adopt the global set)."""
+
+    def test_hub_maps_onto_ide_vars(self):
+        css = g.generate(load("hub.json"),
+                         g.load_adapter("gigglebitch"))
+        got = rule_vars(css, ':root[data-theme="hub"]')
+        self.assertEqual(got["--bg"], "#050505")
+        self.assertEqual(got["--ink"], "#eceade")
+        self.assertEqual(got["--green"], "#00ff66")
+        self.assertEqual(got["--cyan"], "#00e5d0")
+        # derived vocabulary follows resolved colors, so palettes
+        # reskin the panel/chip/chroma vars too
+        self.assertEqual(got["--panel"], "#0b0b0a")
+        self.assertIn("color-mix", got["--chip"])
+        self.assertIn("--radius: 3px;", css)
+        self.assertIn("--shadow: 6px 6px 0", css)
+
+    def test_whole_catalogue_generates(self):
+        adapter = g.load_adapter("gigglebitch")
+        paths = glob.glob(os.path.join(ROOT, "themes", "*.json"))
+        self.assertEqual(len(paths), 14)
+        for path in paths:
+            with open(path) as f:
+                theme = json.load(f)
+            css = g.generate(theme, adapter)
+            self.assertIn(f':root[data-theme="{theme["id"]}"]', css)
+            self.assertIn("--bg:", css, theme["id"])
+        terminal = g.generate(load("terminal.json"), adapter)
+        self.assertEqual(terminal.count("[data-palette="), 34)
+
+
 class TestTokenCoverage(unittest.TestCase):
     def test_canonical_emits_every_token(self):
         css = g.generate(load("playa.json"))
