@@ -78,12 +78,15 @@
 
 .casu-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  /* 220px floor: at 160px the swatches + CURRENT badge crushed
+     the name to a few characters in wide containers (la.playa
+     settings, Dec 11, 2026). */
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 8px;
 }
 
 .casu-grid-palettes {
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
 
 .casu-card {
@@ -133,6 +136,7 @@ button.casu-card:hover {
 .casu-card-body {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -163,7 +167,7 @@ button.casu-card:hover {
   margin-left: auto;
   flex: none;
   color: var(--casu-accent);
-  font-size: 0.8em;
+  font-size: 0.7em;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -230,7 +234,7 @@ button.casu-card:hover {
 
 @media (max-width: 480px) {
   .casu-grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
 
   .casu-footer .casu-btn {
