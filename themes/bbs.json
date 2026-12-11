@@ -170,7 +170,7 @@
         "tintActive": "#2e2103",
         "onPositive": "#04140a",
         "onInfo": "#04140a",
-        "onHighlight": "#04140a"
+        "onHighlight": "#ffb000"
       },
       "scheme": "dark"
     },
@@ -197,7 +197,7 @@
         "tintActive": "#062e0f",
         "onPositive": "#04140a",
         "onInfo": "#04140a",
-        "onHighlight": "#04140a"
+        "onHighlight": "#33ff66"
       },
       "scheme": "dark"
     },
@@ -224,7 +224,7 @@
         "tintActive": "#252522",
         "onPositive": "#04140a",
         "onInfo": "#04140a",
-        "onHighlight": "#04140a"
+        "onHighlight": "#f2f2e8"
       },
       "scheme": "dark"
     },
