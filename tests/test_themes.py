@@ -181,10 +181,17 @@ class TestPlayaEquivalence(unittest.TestCase):
         # order too: the player's declared VAR_ORDER
         self.assertEqual(list(got), list(PLAYA_PLAYER_VARS))
 
-    def test_adapter_output_has_no_other_rules(self):
+    def test_adapter_output_also_emits_structure(self):
+        # dec 11 dashboard migration: adapter mode emits the color
+        # rule in project names PLUS the canonical structure-token
+        # rule and universal rules (structure is canonical even when
+        # color names are not). playa: color rule + structure rule +
+        # focus rule.
         css = g.generate(load("playa.json"), g.load_adapter("player"))
         rules = re.findall(r":root[^{]+\{", css)
-        self.assertEqual(len(rules), 1)
+        self.assertEqual(len(rules), 3)
+        self.assertIn("--theme-radius-card:", css)
+        self.assertIn("outline:2px solid var(--cyan)", css)
 
     def test_canonical_playa_emits_no_selection_rule(self):
         # playa selection is the browser default; emitting a rule
@@ -314,3 +321,80 @@ class TestValidationRejects(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSchemaExtensions(unittest.TestCase):
+    """dec 11 dashboard-migration additions: colorsDark (classic),
+    palette scheme (terminal light palettes), adapter _derived /
+    _structureVars (dashboard --yellow/--shadow/--radius)."""
+
+    def auto_theme(self):
+        theme = load("playa.json")
+        theme["id"] = "synthetic-auto"
+        theme["scheme"] = "auto"
+        theme["colorsDark"] = {"background": "#101010",
+                               "surface": "#181818"}
+        return theme
+
+    def test_colors_dark_emits_media_rule(self):
+        css = g.generate(self.auto_theme())
+        self.assertIn("@media (prefers-color-scheme: dark)", css)
+        self.assertIn("--theme-background: #101010;", css)
+
+    def test_colors_dark_requires_auto_scheme(self):
+        theme = self.auto_theme()
+        theme["scheme"] = "dark"
+        with self.assertRaises(g.ThemeError):
+            g.validate(theme)
+
+    def test_colors_dark_contrast_gated(self):
+        theme = self.auto_theme()
+        theme["colorsDark"] = {"background": "#d8ffe9"}  # text on text
+        with self.assertRaises(g.ThemeError) as caught:
+            g.validate(theme)
+        self.assertIn("colorsDark", str(caught.exception))
+
+    def test_palette_scheme_emits_color_scheme(self):
+        theme = load("playa.json")
+        theme["palettes"] = [{"id": "lite", "name": "Lite",
+                              "scheme": "light",
+                              "colors": {"background": "#fafafa",
+                                         "surface": "#ffffff",
+                                         "text": "#111111",
+                                         "muted": "#444444"}}]
+        css = g.generate(theme)
+        self.assertIn("color-scheme: light;", css)
+        theme["palettes"][0]["scheme"] = "auto"
+        with self.assertRaises(g.ThemeError):
+            g.validate(theme)
+
+    def test_adapter_derived_and_structure_vars(self):
+        adapter = {"_name": "synthetic", "background": "--paper",
+                   "warning": "--warn", "surface": "--card",
+                   "_derived": {
+                       "--yellow":
+                           "color-mix(in srgb, {warning} 22%, {surface})"},
+                   "_structureVars": {"--radius": "radius.card",
+                                      "--shadow": "shadow.value"}}
+        css = g.generate(load("playa.json"), adapter)
+        self.assertIn(
+            "--yellow: color-mix(in srgb, #ffb000 22%, #0a0a0a);", css)
+        self.assertIn("--radius: 8px;", css)
+        self.assertIn("--shadow: 0 8px 28px rgba(0,0,0,.65);", css)
+
+    def test_adapter_rejects_bad_refs(self):
+        import tempfile
+        for bad in ({"_derived": {"--x": "{nope}"}},
+                    {"_structureVars": {"--x": "radius.nope"}}):
+            with tempfile.TemporaryDirectory() as td:
+                os.makedirs(os.path.join(td, "adapters"))
+                with open(os.path.join(td, "adapters", "bad.json"),
+                          "w") as f:
+                    json.dump(bad, f)
+                orig = g.HERE
+                g.HERE = td
+                try:
+                    with self.assertRaises(g.ThemeError):
+                        g.load_adapter("bad")
+                finally:
+                    g.HERE = orig

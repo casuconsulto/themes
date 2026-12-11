@@ -101,7 +101,8 @@ ENUMS = {
 }
 
 TOP_KEYS = {"id", "name", "description", "scheme", "font", "colors",
-            "structure", "palettes", "defaultPalette", "escapeHatch"}
+            "colorsDark", "structure", "palettes", "defaultPalette",
+            "escapeHatch"}
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 COLOR = re.compile(
@@ -332,6 +333,15 @@ def validate(theme):
     if not SLUG.match(str(font.get("preferred", ""))):
         raise ThemeError("font.preferred: must be a font slug")
     _check_colors(theme["colors"], "colors", required=True)
+    if theme.get("colorsDark") is not None:
+        # classic (scheme auto) carries a full dark color set; the
+        # dark set is a subset override like a palette's, resolved
+        # over `colors`, emitted under prefers-color-scheme: dark.
+        if theme.get("scheme", "dark") != "auto":
+            raise ThemeError(
+                "colorsDark: only meaningful with scheme 'auto'")
+        _check_colors(theme["colorsDark"], "colorsDark",
+                      required=False)
     _check_structure(theme.get("structure"))
     palettes = theme.get("palettes", [])
     if not isinstance(palettes, list):
@@ -341,7 +351,7 @@ def validate(theme):
         where = f"palettes[{i}]"
         if not isinstance(palette, dict):
             raise ThemeError(f"{where}: must be an object")
-        unknown = set(palette) - {"id", "name", "colors"}
+        unknown = set(palette) - {"id", "name", "colors", "scheme"}
         if unknown:
             raise ThemeError(f"{where}: unknown keys {sorted(unknown)}")
         pid = palette.get("id", "")
@@ -352,6 +362,10 @@ def validate(theme):
         seen.add(pid)
         if not str(palette.get("name", "")).strip():
             raise ThemeError(f"{where}.name: must be non-empty")
+        # terminal's light palettes set color-scheme per palette.
+        if palette.get("scheme") not in (None, "dark", "light"):
+            raise ThemeError(
+                f"{where}.scheme: must be 'dark' or 'light'")
         _check_colors(palette.get("colors", {}), where, required=False)
     default = theme.get("defaultPalette")
     if default is not None and default not in seen:
@@ -361,6 +375,10 @@ def validate(theme):
     # still breaks). all failures at once, so fixing a definition
     # is one pass, not one error per run.
     failures = _contrast_failures(theme["colors"], "colors")
+    if theme.get("colorsDark"):
+        dark = dict(theme["colors"])
+        dark.update(theme["colorsDark"])
+        failures += _contrast_failures(dark, "colorsDark")
     for palette in palettes:
         failures += _contrast_failures(
             resolved_colors(theme, palette),
@@ -429,21 +447,40 @@ def generate(theme, adapter=None):
     canonical (adapter=None): --theme-* vars + universal structural
     rules. with an adapter mapping (dict of canonical token -> css
     var name, plus optional "_order"): the project's variable names
-    in the adapter's order, colors only.
+    in the adapter's order for colors, structure tokens still as
+    --theme-* vars (the reskin layer is canonical), universal rules
+    referencing the adapter's names. adapter "_derived" declares
+    project vars computed from resolved colors ("{token}" templates);
+    "_structureVars" binds project vars to structure tokens
+    ("group.token" paths, e.g. dashboard --shadow/--radius).
     """
     validate(theme)
     tid = theme["id"]
     lines = _header(theme, adapter.get("_name") if adapter else None)
     palettes = theme.get("palettes") or []
 
-    def color_rule(selector, colors, comment):
+    def var_ref(token):
+        if adapter and token in adapter:
+            return f"var({adapter[token]})"
+        return f"var(--theme-{_kebab(token)})"
+
+    def color_rule(selector, colors, comment, scheme=None):
         lines.append(f"/* {comment} */")
         lines.append(f"{selector} {{")
+        if scheme:
+            lines.append(f"  color-scheme: {scheme};")
         if adapter:
             order = adapter.get("_order") or COLOR_TOKENS
             for token in order:
                 if token in adapter:
                     lines.append(f"  {adapter[token]}: {colors[token]};")
+            for var, template in (adapter.get("_derived")
+                                  or {}).items():
+                value = template
+                for token in COLOR_TOKENS:
+                    value = value.replace("{" + token + "}",
+                                          colors[token])
+                lines.append(f"  {var}: {value};")
         else:
             for token in COLOR_TOKENS:
                 lines.append(f"  --theme-{_kebab(token)}: {colors[token]};")
@@ -457,10 +494,21 @@ def generate(theme, adapter=None):
         color_rule(
             f':root[data-theme="{tid}"][data-palette="{palette["id"]}"]',
             resolved_colors(theme, palette),
-            f"{tid} / {palette['name']}")
+            f"{tid} / {palette['name']}",
+            scheme=palette.get("scheme"))
+    if theme.get("colorsDark"):
+        dark = dict(theme["colors"])
+        dark.update(theme["colorsDark"])
+        lines.append("@media (prefers-color-scheme: dark) {")
+        color_rule(f':root[data-theme="{tid}"]', dark,
+                   f"{tid} dark (scheme auto)")
+        lines.append("}")
+        lines.append("")
 
-    if not adapter:
-        # structure tokens as vars, then the universal rules.
+    if True:
+        # structure tokens as vars, then the universal rules. emitted
+        # in adapter mode too: structure is canonical even when the
+        # project's color names are not.
         structure = resolved_structure(theme)
         lines.append(f"/* {tid} structure tokens (the reskin layer; "
                      "projects map these onto their components) */")
@@ -473,23 +521,27 @@ def generate(theme, adapter=None):
                     value = json.dumps(value)  # content strings
                 lines.append(
                     f"  --theme-{group}-{_kebab(token)}: {value};")
+        if adapter:
+            for var, path in (adapter.get("_structureVars")
+                              or {}).items():
+                group, _, token = path.partition(".")
+                lines.append(f"  {var}: {structure[group][token]};")
         lines.append("}")
         lines.append("")
         sel = structure["selection"]
         if sel["background"] != "default" or sel["color"] != "default":
             decls = []
             if sel["background"] != "default":
-                decls.append(
-                    f"background: var(--theme-{_kebab(sel['background'])})")
+                decls.append(f"background: {var_ref(sel['background'])}")
             if sel["color"] != "default":
-                decls.append(f"color: var(--theme-{_kebab(sel['color'])})")
+                decls.append(f"color: {var_ref(sel['color'])}")
             lines.append(f':root[data-theme="{tid}"] ::selection'
                          f"{{{';'.join(decls)}}}")
         focus = structure["focus"]
         lines.append(
             f':root[data-theme="{tid}"] :focus-visible{{outline:'
             f"{focus['outlineWidth']} solid "
-            f"var(--theme-{_kebab(focus['outlineColor'])});"
+            f"{var_ref(focus['outlineColor'])};"
             f"outline-offset:{focus['outlineOffset']}}}")
         typo = structure["typography"]
         if typo["headingCase"] != "none" or \
@@ -529,10 +581,24 @@ def load_adapter(name):
     with open(path) as f:
         adapter = json.load(f)
     adapter["_name"] = name
-    unknown = set(adapter) - set(COLOR_TOKENS) - {"_order", "_name",
-                                                  "_comment"}
+    unknown = set(adapter) - set(COLOR_TOKENS) - {
+        "_order", "_name", "_comment", "_derived", "_structureVars"}
     if unknown:
         raise ThemeError(f"adapter {name}: unknown tokens {sorted(unknown)}")
+    for var, template in (adapter.get("_derived") or {}).items():
+        if not var.startswith("--") or not isinstance(template, str):
+            raise ThemeError(f"adapter {name}: bad _derived {var!r}")
+        for ref in re.findall(r"\{(\w+)\}", template):
+            if ref not in COLOR_TOKENS:
+                raise ThemeError(
+                    f"adapter {name}: _derived {var} references "
+                    f"unknown token {ref!r}")
+    for var, path in (adapter.get("_structureVars") or {}).items():
+        group, _, token = str(path).partition(".")
+        if not var.startswith("--") or \
+                token not in STRUCTURE_DEFAULTS.get(group, {}):
+            raise ThemeError(
+                f"adapter {name}: bad _structureVars {var!r}: {path!r}")
     return adapter
 
 

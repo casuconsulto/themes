@@ -24,6 +24,7 @@ says which.
 | `scheme` | `"dark"` \| `"light"` \| `"auto"` | `"dark"` | color scheme. `auto` follows `prefers-color-scheme` (dashboard classic). emitted as `color-scheme` in canonical output. |
 | `font` | object | required | see below. |
 | `colors` | object | required | the theme's colors — for a multi-palette theme, its default palette. |
+| `colorsDark` | object | none | dark color set for `scheme: "auto"` themes (dashboard classic): subset override resolved over `colors`, emitted under `@media (prefers-color-scheme: dark)`, contrast-gated like `colors`. rejected unless scheme is `auto`. |
 | `structure` | object | all defaults | the reskin tokens. |
 | `palettes` | array | `[]` | color schemes inside the theme. empty = single-palette theme (playa, hub). |
 | `defaultPalette` | string | first palette | palette id used when none is stored. |
@@ -193,7 +194,9 @@ a recoloring and should not ship.
 ```
 
 `id` (slug, unique in the theme) and `name` are required; `colors`
-overrides any subset of the theme's colors. generated as
+overrides any subset of the theme's colors. a palette may carry
+`scheme: "dark" | "light"` (terminal's light palettes), emitted as
+`color-scheme` in the palette rule. generated as
 `:root[data-theme="<id>"][data-palette="<palette>"]`. the bare
 `:root[data-theme="<id>"]` rule always carries the default palette's
 resolved colors, so a missing or stale palette attribute still looks
@@ -232,8 +235,14 @@ canonical generation emits, per theme:
   the contract, the mapping is local.
 - escape-hatch css, verbatim, last.
 
-adapter generation (`--adapter player`) emits the project's variable
-names instead of `--theme-*`, in the adapter's declared order, so a
-project can vendor a theme without renaming its stylesheet. adapters
-map colors only; structure stays the project's language layer until
-that project migrates it.
+adapter generation (`--adapter dashboard`) emits the project's
+variable names for colors, in the adapter's declared order, so a
+project can vendor a theme without renaming its stylesheet — plus
+the canonical structure tokens and universal rules (structure is
+canonical even when color names are not; the dashboard migration,
+dec 11, is the first adapter consumer of structure). two adapter
+extras: `_derived` declares project vars computed from resolved
+colors (`"--yellow": "color-mix(in srgb, {warning} 22%, {surface})"`,
+emitted per theme/palette/dark set with values substituted), and
+`_structureVars` binds project vars to structure tokens
+(`"--shadow": "shadow.value"`, `"--radius": "radius.card"`).
