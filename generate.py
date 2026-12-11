@@ -92,7 +92,7 @@ SLUG = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 COLOR = re.compile(
     r"^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%]+\)|color-mix\(.+\)|"
     r"var\(--[a-z0-9-]+\)|transparent)$")
-LENGTH = re.compile(r"^-?\d+(\.\d+)?(px|em|rem|%|vh|vw)?$")
+LENGTH = re.compile(r"^-?(\d+(\.\d+)?|\.\d+)(px|em|rem|%|vh|vw)?$")
 
 
 class ThemeError(Exception):
