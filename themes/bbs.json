@@ -45,7 +45,7 @@
       "lineHeight": 1.45
     },
     "markers": {
-      "section": "── ",
+      "section": "\u2500\u2500 ",
       "groupClosed": "[+] ",
       "groupOpen": "[-] "
     },
@@ -146,6 +146,114 @@
         "onInfo": "#0a0a0a",
         "onHighlight": "#e8e8e8"
       }
+    },
+    {
+      "id": "amber",
+      "name": "Amber Phosphor",
+      "colors": {
+        "background": "#120b00",
+        "surface": "#231700",
+        "surfaceRaised": "#312000",
+        "separator": "#1e1300",
+        "border": "#6b4a00",
+        "borderStrong": "#412c00",
+        "dim": "#654500",
+        "text": "#ffb000",
+        "muted": "#b87e00",
+        "positive": "#ffc21a",
+        "warning": "#ffb000",
+        "attention": "#3a2805",
+        "highlight": "#ff8c00",
+        "info": "#ffe08a",
+        "danger": "#ff5c00",
+        "tint": "#312000",
+        "tintActive": "#2e2103",
+        "onPositive": "#04140a",
+        "onInfo": "#04140a",
+        "onHighlight": "#04140a"
+      },
+      "scheme": "dark"
+    },
+    {
+      "id": "green",
+      "name": "Green Phosphor",
+      "colors": {
+        "background": "#001203",
+        "surface": "#04230a",
+        "surfaceRaised": "#073110",
+        "separator": "#031e08",
+        "border": "#145c22",
+        "borderStrong": "#0a4117",
+        "dim": "#126526",
+        "text": "#33ff66",
+        "muted": "#24b848",
+        "positive": "#33ff66",
+        "warning": "#b6ff5c",
+        "attention": "#0a2b12",
+        "highlight": "#7dffb0",
+        "info": "#a8ffce",
+        "danger": "#ff6b4a",
+        "tint": "#073110",
+        "tintActive": "#062e0f",
+        "onPositive": "#04140a",
+        "onInfo": "#04140a",
+        "onHighlight": "#04140a"
+      },
+      "scheme": "dark"
+    },
+    {
+      "id": "white",
+      "name": "White Phosphor",
+      "colors": {
+        "background": "#0a0a0a",
+        "surface": "#1a1a1a",
+        "surfaceRaised": "#282827",
+        "separator": "#161615",
+        "border": "#4a4a4a",
+        "borderStrong": "#383836",
+        "dim": "#5b5b58",
+        "text": "#f2f2e8",
+        "muted": "#acaca5",
+        "positive": "#e8e8d0",
+        "warning": "#fff2b0",
+        "attention": "#2b2b24",
+        "highlight": "#ffffff",
+        "info": "#d8d8d8",
+        "danger": "#ff9a8a",
+        "tint": "#282827",
+        "tintActive": "#252522",
+        "onPositive": "#04140a",
+        "onInfo": "#04140a",
+        "onHighlight": "#04140a"
+      },
+      "scheme": "dark"
+    },
+    {
+      "id": "c64",
+      "name": "Commodore 64",
+      "colors": {
+        "background": "#40318d",
+        "surface": "#473995",
+        "surfaceRaised": "#4e3f9c",
+        "separator": "#453693",
+        "border": "#505050",
+        "borderStrong": "#5547a4",
+        "dim": "#6457b5",
+        "text": "#ccc4ff",
+        "muted": "#b8afff",
+        "positive": "#55a049",
+        "warning": "#bfce72",
+        "attention": "#5547a4",
+        "highlight": "#8b3f96",
+        "info": "#67b6bd",
+        "danger": "#883932",
+        "tint": "#4e3f9c",
+        "tintActive": "#433e85",
+        "onPositive": "#04140a",
+        "onInfo": "#04140a",
+        "onHighlight": "#f8f8f2"
+      },
+      "scheme": "dark"
     }
   ],
   "defaultPalette": "ansi"

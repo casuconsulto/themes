@@ -1234,6 +1234,106 @@
   --theme-on-highlight: #e8e8e8;
 }
 
+/* bbs / Amber Phosphor */
+:root[data-theme="bbs"][data-palette="amber"] {
+  color-scheme: dark;
+  --theme-background: #120b00;
+  --theme-surface: #231700;
+  --theme-surface-raised: #312000;
+  --theme-separator: #1e1300;
+  --theme-border: #6b4a00;
+  --theme-border-strong: #412c00;
+  --theme-dim: #654500;
+  --theme-text: #ffb000;
+  --theme-muted: #b87e00;
+  --theme-positive: #ffc21a;
+  --theme-warning: #ffb000;
+  --theme-attention: #3a2805;
+  --theme-highlight: #ff8c00;
+  --theme-info: #ffe08a;
+  --theme-danger: #ff5c00;
+  --theme-tint: #312000;
+  --theme-tint-active: #2e2103;
+  --theme-on-positive: #04140a;
+  --theme-on-info: #04140a;
+  --theme-on-highlight: #04140a;
+}
+
+/* bbs / Green Phosphor */
+:root[data-theme="bbs"][data-palette="green"] {
+  color-scheme: dark;
+  --theme-background: #001203;
+  --theme-surface: #04230a;
+  --theme-surface-raised: #073110;
+  --theme-separator: #031e08;
+  --theme-border: #145c22;
+  --theme-border-strong: #0a4117;
+  --theme-dim: #126526;
+  --theme-text: #33ff66;
+  --theme-muted: #24b848;
+  --theme-positive: #33ff66;
+  --theme-warning: #b6ff5c;
+  --theme-attention: #0a2b12;
+  --theme-highlight: #7dffb0;
+  --theme-info: #a8ffce;
+  --theme-danger: #ff6b4a;
+  --theme-tint: #073110;
+  --theme-tint-active: #062e0f;
+  --theme-on-positive: #04140a;
+  --theme-on-info: #04140a;
+  --theme-on-highlight: #04140a;
+}
+
+/* bbs / White Phosphor */
+:root[data-theme="bbs"][data-palette="white"] {
+  color-scheme: dark;
+  --theme-background: #0a0a0a;
+  --theme-surface: #1a1a1a;
+  --theme-surface-raised: #282827;
+  --theme-separator: #161615;
+  --theme-border: #4a4a4a;
+  --theme-border-strong: #383836;
+  --theme-dim: #5b5b58;
+  --theme-text: #f2f2e8;
+  --theme-muted: #acaca5;
+  --theme-positive: #e8e8d0;
+  --theme-warning: #fff2b0;
+  --theme-attention: #2b2b24;
+  --theme-highlight: #ffffff;
+  --theme-info: #d8d8d8;
+  --theme-danger: #ff9a8a;
+  --theme-tint: #282827;
+  --theme-tint-active: #252522;
+  --theme-on-positive: #04140a;
+  --theme-on-info: #04140a;
+  --theme-on-highlight: #04140a;
+}
+
+/* bbs / Commodore 64 */
+:root[data-theme="bbs"][data-palette="c64"] {
+  color-scheme: dark;
+  --theme-background: #40318d;
+  --theme-surface: #473995;
+  --theme-surface-raised: #4e3f9c;
+  --theme-separator: #453693;
+  --theme-border: #505050;
+  --theme-border-strong: #5547a4;
+  --theme-dim: #6457b5;
+  --theme-text: #ccc4ff;
+  --theme-muted: #b8afff;
+  --theme-positive: #55a049;
+  --theme-warning: #bfce72;
+  --theme-attention: #5547a4;
+  --theme-highlight: #8b3f96;
+  --theme-info: #67b6bd;
+  --theme-danger: #883932;
+  --theme-tint: #4e3f9c;
+  --theme-tint-active: #433e85;
+  --theme-on-positive: #04140a;
+  --theme-on-info: #04140a;
+  --theme-on-highlight: #f8f8f2;
+}
+
 /* bbs structure tokens (the reskin layer; projects map these onto their components) */
 :root[data-theme="bbs"] {
   color-scheme: dark;
