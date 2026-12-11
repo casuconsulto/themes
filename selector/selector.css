@@ -1,0 +1,239 @@
+/* casu themes — shared selector component styles.
+ *
+ * the selector reskins with the theme it is previewing: colors
+ * come from the canonical --theme-* tokens the vendored theme css
+ * defines, with neutral fallbacks for projects whose adapter maps
+ * colors to their own names (the component still lays out and
+ * reads fine; it just won't tint). layout is the component's own:
+ * projects place it, the component dresses itself.
+ */
+
+.casu-selector {
+  --casu-bg: var(--theme-background, #111);
+  --casu-surface: var(--theme-surface, #1a1a1a);
+  --casu-raised: var(--theme-surface-raised, #222);
+  --casu-border: var(--theme-border, #333);
+  --casu-border-strong: var(--theme-border-strong, #555);
+  --casu-text: var(--theme-text, #eee);
+  --casu-muted: var(--theme-muted, #999);
+  --casu-accent: var(--theme-positive, #00ff66);
+  --casu-radius: var(--theme-radius-card, 8px);
+  color: var(--casu-text);
+  font: inherit;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.casu-selector *,
+.casu-selector *::before,
+.casu-selector *::after {
+  box-sizing: inherit;
+}
+
+.casu-filter {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  background: var(--casu-surface);
+  color: var(--casu-text);
+  border: 1px solid var(--casu-border-strong);
+  border-radius: var(--casu-radius);
+  font: inherit;
+}
+
+.casu-random-row {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.casu-random {
+  flex: 1;
+}
+
+.casu-shuffle {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 14px;
+  background: var(--casu-surface);
+  color: var(--casu-text);
+  border: 1px solid var(--casu-border-strong);
+  border-radius: var(--casu-radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+.casu-group {
+  margin: 0 0 16px;
+}
+
+.casu-group-title {
+  margin: 0 0 8px;
+  font-size: 0.85em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--casu-muted);
+}
+
+.casu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.casu-grid-palettes {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+}
+
+.casu-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--casu-surface);
+  color: var(--casu-text);
+  border: 1px solid var(--casu-border);
+  border-radius: var(--casu-radius);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+
+button.casu-card:hover {
+  background: var(--casu-raised);
+  border-color: var(--casu-border-strong);
+}
+
+.casu-card.casu-selected {
+  border-color: var(--casu-accent);
+  box-shadow: inset 0 0 0 1px var(--casu-accent);
+}
+
+.casu-readonly .casu-card {
+  cursor: default;
+}
+
+.casu-swatches {
+  display: flex;
+  flex: none;
+  border: 1px solid var(--casu-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.casu-swatch {
+  width: 10px;
+  height: 28px;
+  display: block;
+}
+
+.casu-card-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.casu-card-name {
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.casu-card-desc {
+  color: var(--casu-muted);
+  font-size: 0.85em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.casu-card-meta {
+  color: var(--casu-muted);
+  font-size: 0.8em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.casu-card-check {
+  margin-left: auto;
+  flex: none;
+  color: var(--casu-accent);
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.casu-readonly-note {
+  color: var(--casu-muted);
+  margin: 0 0 8px;
+}
+
+.casu-font-select {
+  min-height: 44px;
+  padding: 10px 12px;
+  margin: 0 12px 8px 0;
+  background: var(--casu-surface);
+  color: var(--casu-text);
+  border: 1px solid var(--casu-border-strong);
+  border-radius: var(--casu-radius);
+  font: inherit;
+  max-width: 100%;
+}
+
+.casu-font-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.casu-font-lock input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.casu-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.casu-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 18px;
+  background: var(--casu-surface);
+  color: var(--casu-text);
+  border: 1px solid var(--casu-border-strong);
+  border-radius: var(--casu-radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+.casu-btn.casu-apply {
+  border-color: var(--casu-accent);
+  color: var(--casu-accent);
+}
+
+.casu-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 480px) {
+  .casu-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+
+  .casu-footer .casu-btn {
+    flex: 1;
+  }
+}

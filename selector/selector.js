@@ -1,0 +1,605 @@
+/* casu themes — the shared theme selector component.
+ *
+ * one component, every project. placement and gating are the
+ * project's business; the selector, the origin-segregated list,
+ * and the cross-site cookie contract (CONTRACT.md in
+ * ozmos343/themes) are shared. generated from the theme
+ * definitions: the catalogue below is injected at generation time
+ * (endpoint or vendored build), never hand-maintained.
+ *
+ * progressive enhancement: if this script fails to load, the theme
+ * still applies from the boot snippet + vendored css; only the
+ * selector is absent.
+ */
+(function () {
+  'use strict';
+
+  var CATALOGUE = /*__CATALOGUE__*/null;
+  var CONTRACT_VERSION = 1;
+  var COOKIE_NAME = 'casu-theme';
+  var LEGACY_KEY = 'muse-dash-prefs';
+
+  if (!CATALOGUE || !CATALOGUE.themes) return;
+
+  var byId = {};
+  CATALOGUE.themes.forEach(function (t) { byId[t.id] = t; });
+
+  // ---- cookie ----------------------------------------------------
+
+  function readCookie() {
+    var prefix = COOKIE_NAME + '=';
+    var parts = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i].trim();
+      if (part.indexOf(prefix) === 0) {
+        try {
+          var state = JSON.parse(
+            decodeURIComponent(part.slice(prefix.length)));
+          if (state && state.v === CONTRACT_VERSION) return state;
+          return null; // unknown version: no preference, never overwrite
+        } catch (e) {
+          return null;
+        }
+      }
+    }
+    return null;
+  }
+
+  function writeCookie(state) {
+    var value = encodeURIComponent(JSON.stringify(state));
+    var cookie = COOKIE_NAME + '=' + value +
+      '; Domain=.casuconsulto.click; Path=/; Max-Age=31536000' +
+      '; SameSite=Lax';
+    if (window.location && window.location.protocol === 'https:') {
+      cookie += '; Secure';
+    }
+    document.cookie = cookie;
+  }
+
+  function emptyState() {
+    return {
+      v: CONTRACT_VERSION, theme: null, random: false,
+      palettes: {}, font: null, fontLock: false,
+    };
+  }
+
+  // ---- legacy migration ------------------------------------------
+  // dashboard localStorage shape: {theme, palette, font,
+  // fontOverride, ...layout}. adopt theme fields only; layout is
+  // not the contract's business. returns cookie-shaped state or
+  // null. never throws: legacy storage is untrusted input.
+
+  function readLegacy(offered) {
+    try {
+      var raw = window.localStorage &&
+        window.localStorage.getItem(LEGACY_KEY);
+      if (!raw) return null;
+      var prefs = JSON.parse(raw);
+      if (!prefs || typeof prefs !== 'object') return null;
+      if (!('theme' in prefs) && !('font' in prefs)) return null;
+      var state = emptyState();
+      if (prefs.theme === 'random') {
+        state.random = true;
+        state.theme = roll(offered, null);
+      } else if (typeof prefs.theme === 'string' && byId[prefs.theme]) {
+        state.theme = prefs.theme;
+      }
+      if (state.theme && typeof prefs.palette === 'string') {
+        state.palettes[state.theme] = prefs.palette;
+      }
+      if (prefs.fontOverride && typeof prefs.font === 'string') {
+        state.font = prefs.font;
+        state.fontLock = true;
+      }
+      return state;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function roll(offered, exclude) {
+    var pool = offered.filter(function (id) { return id !== exclude; });
+    if (!pool.length) pool = offered.slice();
+    if (!pool.length) return null;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // ---- store -----------------------------------------------------
+  // one store per page; every mount is a view on it (theme sheet +
+  // customize sheet stay in sync). config comes from the first
+  // mount; mode/readonly/onApply are per-view.
+
+  var store = null;
+
+  function offeredThemes(config) {
+    var ids = (config.themes && config.themes.length)
+      ? config.themes.filter(function (id) { return byId[id]; })
+      : CATALOGUE.themes.map(function (t) { return t.id; });
+    return ids;
+  }
+
+  function vendoredFonts(config) {
+    return (config.fonts && config.fonts.length)
+      ? config.fonts : CATALOGUE.fonts;
+  }
+
+  // resolve cookie-shaped state to what actually renders here:
+  // unknown theme -> project default, unknown palette -> theme
+  // default, locked font not vendored -> theme preferred.
+  function resolve(state, config) {
+    var offered = offeredThemes(config);
+    var themeId = (state.theme && offered.indexOf(state.theme) >= 0)
+      ? state.theme : config.defaultTheme;
+    if (!byId[themeId]) themeId = offered[0];
+    var theme = byId[themeId];
+    var palette = null;
+    if (theme && theme.palettes.length) {
+      var wanted = state.palettes && state.palettes[themeId];
+      var valid = theme.palettes.some(function (p) {
+        return p.id === wanted;
+      });
+      palette = valid ? wanted : theme.defaultPalette;
+    }
+    var fonts = vendoredFonts(config);
+    var font = null;
+    if (state.fontLock && state.font &&
+        fonts.indexOf(state.font) >= 0) {
+      font = state.font;
+    } else if (theme && fonts.indexOf(theme.font) >= 0) {
+      font = theme.font;
+    }
+    return { theme: themeId, palette: palette, font: font };
+  }
+
+  function applyToDocument(resolved) {
+    var root = document.documentElement;
+    if (resolved.theme) root.dataset.theme = resolved.theme;
+    if (resolved.palette) root.dataset.palette = resolved.palette;
+    else delete root.dataset.palette;
+    if (resolved.font) root.dataset.font = resolved.font;
+    else delete root.dataset.font;
+  }
+
+  function clone(state) {
+    return JSON.parse(JSON.stringify(state));
+  }
+
+  function initStore(config) {
+    var offered = offeredThemes(config);
+    var committed = readCookie();
+    if (!committed) {
+      var legacy = readLegacy(offered);
+      if (legacy) {
+        // adoption: the user's existing explicit pick, transcribed
+        // into the contract. the one write that isn't an Apply.
+        committed = legacy;
+        writeCookie(committed);
+      } else {
+        committed = emptyState();
+      }
+    }
+    store = {
+      config: config,
+      committed: committed,
+      draft: null,
+      touched: false,
+      views: [],
+    };
+    resetDraft();
+    applyToDocument(resolve(store.committed, config));
+    return store;
+  }
+
+  function resetDraft() {
+    var effective = resolve(store.committed, store.config);
+    store.draft = clone(store.committed);
+    store.draft.theme = effective.theme;
+    // draft font: locked font if locked, else null (follow theme /
+    // manual pick lives here until theme change).
+    store.draft.font = store.committed.fontLock
+      ? store.committed.font : null;
+    store.touched = false;
+  }
+
+  function draftState() {
+    // cookie-shaped view of the draft for resolution: manual
+    // (unlocked) font pick previews as if locked, but Apply only
+    // stores it when the lock is on.
+    var s = clone(store.draft);
+    if (!s.fontLock && s.font) {
+      s.fontLock = true; // preview only; see commit()
+    }
+    return s;
+  }
+
+  function preview() {
+    applyToDocument(resolve(draftState(), store.config));
+    renderAll();
+  }
+
+  function isDirty() {
+    if (!store.touched) return false;
+    var d = store.draft;
+    var c = store.committed;
+    if (d.theme !== c.theme || d.random !== c.random) return true;
+    if (d.fontLock !== c.fontLock) return true;
+    if (d.fontLock && d.font !== c.font) return true;
+    var keys = {};
+    Object.keys(d.palettes).forEach(function (k) { keys[k] = 1; });
+    Object.keys(c.palettes).forEach(function (k) { keys[k] = 1; });
+    for (var k in keys) {
+      if (d.palettes[k] !== c.palettes[k]) return true;
+    }
+    // manual unlocked font pick: a real change to preview, but it
+    // persists only locally; still counts as dirty so Apply can
+    // commit the rest of the draft.
+    if (!d.fontLock && d.font) return true;
+    return false;
+  }
+
+  function commit() {
+    var d = store.draft;
+    var state = {
+      v: CONTRACT_VERSION,
+      theme: d.theme,
+      random: !!d.random,
+      palettes: clone(d.palettes),
+      font: d.fontLock ? (d.font || byId[d.theme].font) : null,
+      fontLock: !!d.fontLock,
+    };
+    store.committed = state;
+    writeCookie(state);
+    resetDraft();
+    // manual unlocked pick survives Apply locally until theme
+    // change (existing model): restore it into the fresh draft.
+    if (!state.fontLock && d.font) store.draft.font = d.font;
+    applyToDocument(resolve(draftState(), store.config));
+    renderAll();
+    store.views.forEach(function (view) {
+      if (view.onApply) view.onApply(clone(state));
+    });
+  }
+
+  function cancel() {
+    resetDraft();
+    applyToDocument(resolve(store.committed, store.config));
+    renderAll();
+  }
+
+  // ---- draft mutations -------------------------------------------
+
+  function pickTheme(id) {
+    store.touched = true;
+    store.draft.theme = id;
+    store.draft.random = false;
+    if (!store.draft.fontLock) store.draft.font = null;
+    preview();
+  }
+
+  function pickRandom() {
+    store.touched = true;
+    var offered = offeredThemes(store.config);
+    store.draft.theme = roll(offered,
+      store.draft.random ? store.draft.theme : null);
+    store.draft.random = true;
+    if (!store.draft.fontLock) store.draft.font = null;
+    preview();
+  }
+
+  function shuffle() {
+    if (!store.draft.random) return pickRandom();
+    store.touched = true;
+    store.draft.theme = roll(
+      offeredThemes(store.config), store.draft.theme);
+    if (!store.draft.fontLock) store.draft.font = null;
+    preview();
+  }
+
+  function pickPalette(paletteId) {
+    store.touched = true;
+    store.draft.palettes[store.draft.theme] = paletteId;
+    preview();
+  }
+
+  function pickFont(slug) {
+    store.touched = true;
+    store.draft.font = slug; // null = follow theme
+    preview();
+  }
+
+  function setFontLock(on) {
+    store.touched = true;
+    if (on && !store.draft.font) {
+      // lock captures the currently effective font.
+      store.draft.font = resolve(draftState(), store.config).font ||
+        byId[store.draft.theme].font;
+    }
+    store.draft.fontLock = !!on;
+    preview();
+  }
+
+  // ---- rendering -------------------------------------------------
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function originGroups(config) {
+    var offered = offeredThemes(config);
+    var groups = [];
+    var seen = {};
+    offered.forEach(function (id) {
+      var origin = byId[id].origin;
+      if (!seen[origin]) {
+        seen[origin] = { origin: origin, themes: [] };
+        groups.push(seen[origin]);
+      }
+      seen[origin].themes.push(byId[id]);
+    });
+    groups.sort(function (a, b) {
+      if (a.origin === config.host) return -1;
+      if (b.origin === config.host) return 1;
+      return 0; // stable: first-appearance order otherwise
+    });
+    return groups;
+  }
+
+  function matchesFilter(theme, query) {
+    if (!query) return true;
+    var hay = (theme.id + ' ' + theme.name + ' ' +
+      theme.description + ' ' + theme.origin).toLowerCase();
+    return hay.indexOf(query) >= 0;
+  }
+
+  function themeCard(theme, view) {
+    var selected = !store.draft.random &&
+      store.draft.theme === theme.id;
+    var card = el(view.readonly ? 'div' : 'button',
+      'casu-card' + (selected ? ' casu-selected' : ''));
+    if (!view.readonly) card.type = 'button';
+    if (view.readonly) card.setAttribute('aria-disabled', 'true');
+    card.dataset.themeId = theme.id;
+    var swatches = el('span', 'casu-swatches');
+    ['background', 'surface', 'positive', 'highlight', 'info']
+      .forEach(function (token) {
+        var sw = el('span', 'casu-swatch');
+        sw.style.background = theme.swatches[token];
+        swatches.appendChild(sw);
+      });
+    card.appendChild(swatches);
+    var body = el('span', 'casu-card-body');
+    body.appendChild(el('span', 'casu-card-name', theme.name));
+    if (theme.description) {
+      body.appendChild(
+        el('span', 'casu-card-desc', theme.description));
+    }
+    body.appendChild(el('span', 'casu-card-meta',
+      theme.origin + ' · ' + theme.font +
+      (theme.palettes.length
+        ? ' · ' + theme.palettes.length + ' palettes' : '')));
+    card.appendChild(body);
+    if (selected) {
+      card.appendChild(el('span', 'casu-card-check', 'current'));
+    }
+    if (!view.readonly) {
+      card.addEventListener('click', function () {
+        pickTheme(theme.id);
+      });
+    }
+    return card;
+  }
+
+  function renderThemes(view, container) {
+    var config = store.config;
+    if (!view.readonly) {
+      var filter = el('input', 'casu-filter');
+      filter.type = 'search';
+      filter.placeholder = 'filter themes';
+      filter.setAttribute('aria-label', 'filter themes');
+      // no autocomplete attribute: never "off" (password managers
+      // and friends must keep working on the page).
+      filter.value = view.filter || '';
+      filter.addEventListener('input', function () {
+        view.filter = filter.value.toLowerCase();
+        renderView(view);
+        var again = view.root.querySelector('.casu-filter');
+        if (again) {
+          again.focus();
+          again.setSelectionRange(again.value.length,
+            again.value.length);
+        }
+      });
+      container.appendChild(filter);
+
+      var randomRow = el('div', 'casu-random-row');
+      var randomCard = el('button',
+        'casu-card casu-random' +
+        (store.draft.random ? ' casu-selected' : ''));
+      randomCard.type = 'button';
+      randomCard.appendChild(el('span', 'casu-card-name', 'Random'));
+      randomCard.appendChild(el('span', 'casu-card-desc',
+        store.draft.random
+          ? 'rolled: ' + byId[store.draft.theme].name
+          : 'a different theme, rolled for you'));
+      randomCard.addEventListener('click', pickRandom);
+      randomRow.appendChild(randomCard);
+      var shuffleBtn = el('button', 'casu-shuffle', 'shuffle');
+      shuffleBtn.type = 'button';
+      shuffleBtn.setAttribute('aria-label', 'shuffle random theme');
+      shuffleBtn.addEventListener('click', shuffle);
+      randomRow.appendChild(shuffleBtn);
+      container.appendChild(randomRow);
+    } else if (store.committed.random) {
+      container.appendChild(el('p', 'casu-readonly-note',
+        'random — currently ' +
+        (byId[store.committed.theme]
+          ? byId[store.committed.theme].name
+          : store.committed.theme)));
+    }
+
+    originGroups(config).forEach(function (group) {
+      var visible = group.themes.filter(function (theme) {
+        return matchesFilter(theme, view.filter || '');
+      });
+      if (!visible.length) return;
+      var section = el('section', 'casu-group');
+      section.appendChild(
+        el('h3', 'casu-group-title', group.origin));
+      var grid = el('div', 'casu-grid');
+      visible.forEach(function (theme) {
+        grid.appendChild(themeCard(theme, view));
+      });
+      section.appendChild(grid);
+      container.appendChild(section);
+    });
+  }
+
+  function renderCustomize(view, container) {
+    var theme = byId[store.draft.theme];
+    var resolved = resolve(draftState(), store.config);
+
+    if (theme.palettes.length) {
+      var palSection = el('section', 'casu-group');
+      palSection.appendChild(el('h3', 'casu-group-title',
+        theme.name + ' palette'));
+      if (view.readonly) {
+        var current = theme.palettes.filter(function (p) {
+          return p.id === resolved.palette;
+        })[0];
+        palSection.appendChild(el('p', 'casu-readonly-note',
+          current ? current.name : resolved.palette));
+      } else {
+        var grid = el('div', 'casu-grid casu-grid-palettes');
+        theme.palettes.forEach(function (palette) {
+          var btn = el('button', 'casu-card casu-palette' +
+            (resolved.palette === palette.id
+              ? ' casu-selected' : ''),
+            palette.name);
+          btn.type = 'button';
+          btn.dataset.paletteId = palette.id;
+          btn.addEventListener('click', function () {
+            pickPalette(palette.id);
+          });
+          grid.appendChild(btn);
+        });
+        palSection.appendChild(grid);
+      }
+      container.appendChild(palSection);
+    }
+
+    var fontSection = el('section', 'casu-group');
+    fontSection.appendChild(el('h3', 'casu-group-title', 'font'));
+    if (view.readonly) {
+      fontSection.appendChild(el('p', 'casu-readonly-note',
+        (resolved.font || 'project default') +
+        (store.committed.fontLock ? ' (locked)' : '')));
+    } else {
+      var fonts = vendoredFonts(store.config);
+      var select = el('select', 'casu-font-select');
+      select.setAttribute('aria-label', 'font');
+      var follow = el('option', null,
+        'follow theme (' + theme.font + ')');
+      follow.value = '';
+      select.appendChild(follow);
+      fonts.forEach(function (slug) {
+        var opt = el('option', null, slug);
+        opt.value = slug;
+        select.appendChild(opt);
+      });
+      select.value = store.draft.font || '';
+      select.addEventListener('change', function () {
+        pickFont(select.value || null);
+      });
+      fontSection.appendChild(select);
+
+      var lockLabel = el('label', 'casu-font-lock');
+      var lock = el('input');
+      lock.type = 'checkbox';
+      lock.checked = !!store.draft.fontLock;
+      lock.addEventListener('change', function () {
+        setFontLock(lock.checked);
+      });
+      lockLabel.appendChild(lock);
+      lockLabel.appendChild(document.createTextNode(
+        ' keep this font across themes'));
+      fontSection.appendChild(lockLabel);
+    }
+    container.appendChild(fontSection);
+  }
+
+  function renderFooter(view, container) {
+    if (view.readonly) return;
+    var footer = el('div', 'casu-footer');
+    var cancelBtn = el('button', 'casu-btn casu-cancel', 'cancel');
+    cancelBtn.type = 'button';
+    cancelBtn.disabled = !isDirty();
+    cancelBtn.addEventListener('click', cancel);
+    var applyBtn = el('button', 'casu-btn casu-apply', 'apply');
+    applyBtn.type = 'button';
+    applyBtn.disabled = !isDirty();
+    applyBtn.addEventListener('click', commit);
+    footer.appendChild(cancelBtn);
+    footer.appendChild(applyBtn);
+    container.appendChild(footer);
+  }
+
+  function renderView(view) {
+    var root = view.root;
+    root.innerHTML = '';
+    root.classList.add('casu-selector');
+    if (view.readonly) root.classList.add('casu-readonly');
+    if (view.mode === 'themes' || view.mode === 'both') {
+      renderThemes(view, root);
+    }
+    if (view.mode === 'customize' || view.mode === 'both') {
+      renderCustomize(view, root);
+    }
+    renderFooter(view, root);
+  }
+
+  function renderAll() {
+    if (!store) return;
+    store.views.forEach(renderView);
+  }
+
+  // ---- public API ------------------------------------------------
+
+  function mount(root, config) {
+    config = config || {};
+    if (!config.defaultTheme) {
+      config.defaultTheme = CATALOGUE.themes[0].id;
+    }
+    if (!store) initStore(config);
+    var view = {
+      root: root,
+      mode: config.mode || 'both',
+      readonly: !!config.readonly,
+      onApply: config.onApply || null,
+      filter: '',
+    };
+    store.views.push(view);
+    renderView(view);
+    return {
+      destroy: function () {
+        store.views = store.views.filter(function (v) {
+          return v !== view;
+        });
+        root.innerHTML = '';
+        if (!store.views.length && isDirty()) cancel();
+      },
+    };
+  }
+
+  window.CasuThemes = {
+    version: CONTRACT_VERSION,
+    catalogue: CATALOGUE,
+    mount: mount,
+    // test hook, not public api: lets the contract suite assert
+    // store state without scraping the dom for everything.
+    _store: function () { return store; },
+    _reset: function () { store = null; },
+  };
+})();

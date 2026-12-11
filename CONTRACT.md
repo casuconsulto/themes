@@ -1,0 +1,244 @@
+# the selector contract
+
+every project on casuconsulto.click gets a theme selector somewhere.
+placement and gating are each project's own business (the hub hides
+its selector behind an easter egg; the dashboard has separate theme
+and customize sheets) — but the selector itself is one shared
+component, and the memory behind it is one shared contract. this
+document is that contract. if your project implements the contract,
+it interoperates with every other project, whether it uses the
+shared component or a bespoke selector (trackist, the hub easter
+egg) that honors the same rules.
+
+the model, unchanged from the README: a theme is a reskin, a palette
+is a color scheme inside a theme, font follows theme unless locked.
+
+## the pieces
+
+- **theme css** — vendored per project at build time, generated
+  from `themes/<id>.json` by `generate.py`. needed for first paint,
+  so it never waits on the network.
+- **boot snippet** — a tiny inline script each project pastes into
+  `<head>`. reads the cookie, sets `data-theme` / `data-palette` /
+  `data-font` on `<html>` before first paint. local, always: a
+  pre-paint script that waits on a fetch is how pages hang.
+- **selector component** — generated from the definitions and
+  served always-fresh from themes.casuconsulto.click. projects
+  include a script tag and a mount point. progressive enhancement:
+  if the endpoint is down the selector is absent, the theme still
+  applies, and the page is fully usable. a vendored fallback build
+  of the same source exists for projects that want belt and
+  suspenders (see "vendored fallback" below).
+
+## the cookie
+
+one cookie carries the preference across every subdomain:
+
+- name: `casu-theme`
+- scope: `Domain=.casuconsulto.click; Path=/; Max-Age=31536000;
+  SameSite=Lax` (plus `Secure` on https)
+- value: `encodeURIComponent(JSON.stringify(state))` where state is:
+
+```json
+{
+  "v": 1,
+  "theme": "playa",
+  "random": false,
+  "palettes": { "terminal": "solarized-dark", "bbs": "amber" },
+  "font": "gohu",
+  "fontLock": true
+}
+```
+
+field by field:
+
+- `v` — contract version. readers ignore state whose `v` they do
+  not understand (treat as no preference; never crash, never
+  overwrite a newer version's cookie).
+- `theme` — the picked theme id, or `null` if never picked.
+- `random` — random mode. when true, `theme` holds the most
+  recent roll: every project applies that rolled theme, so the
+  site stays coherent, and the selector shows Random as the
+  current pick. shuffle re-rolls (excluding the current roll);
+  picking a specific theme sets `random` back to false. (the
+  dashboard used to store the bare string `"random"`; storing the
+  roll as well is what lets other projects honor the pick without
+  each rolling its own.)
+- `palettes` — palette choice per theme id. remembered per theme,
+  so switching away and back restores your palette. themes with
+  no palettes simply never appear here.
+- `font` + `fontLock` — the configured font is stored **only when
+  locked**. locked: that font applies in every project regardless
+  of theme, until unlocked or changed. unlocked: `font` is `null`,
+  font follows the theme's preferred slug, and a manual font pick
+  stays local to the project until the next theme change — it is
+  never written to the cookie.
+
+## read/write rules
+
+- **write only on an explicit pick.** the cookie is written when
+  the user hits Apply in a selector (or the equivalent commit
+  action in a bespoke selector). previewing writes nothing.
+  visiting a project writes nothing. the one exception is
+  migration adoption, below.
+- **unknown values fall back, cookie untouched.** if the cookie
+  names a theme the project doesn't offer, the project uses its
+  own default theme and leaves the cookie alone — a trackist-only
+  pick survives a trip to the dashboard and back. same for a
+  palette the theme doesn't have (fall back to the theme's
+  default palette) and a locked font the project doesn't vendor
+  (fall back to the theme's preferred font).
+- **resolution order** for what actually renders: cookie theme if
+  offered here, else project default; cookie palette for that
+  theme if valid, else theme default palette; locked cookie font
+  if vendored here, else theme's preferred font if vendored here,
+  else no `data-font` (project's own default stack).
+
+## migration from legacy prefs
+
+the dashboard stored prefs in localStorage `muse-dash-prefs`
+(theme incl. `"random"`, palette, font, fontOverride, plus layout
+state in the same object). the contract's migration path:
+
+- the boot snippet, finding no cookie but legacy prefs, applies
+  the legacy pick pre-paint — no flash, no regression — but does
+  not write the cookie. boot never writes.
+- the selector component, on first mount with no cookie and
+  legacy prefs present, **adopts** them: transcribes theme /
+  palette / font+lock into cookie state and writes it. this is
+  the single exception to write-only-on-Apply, and it is not a
+  new preference — it is the user's existing explicit pick being
+  carried into the contract so other projects can honor it.
+  layout/sections state is not the contract's business and stays
+  in localStorage.
+- legacy `"random"` with no recorded roll: adopt as
+  `random: true` with a fresh roll from the themes available in
+  that project.
+- if both cookie and legacy exist, the cookie wins and legacy
+  theme fields are ignored (the dashboard should stop writing
+  theme fields to `muse-dash-prefs` once it adopts; layout fields
+  are unaffected).
+
+projects with other legacy shapes follow the same pattern: apply
+pre-paint, adopt on component mount, never lose the user's pick
+silently.
+
+## applying state (what projects must support)
+
+state is applied as attributes on `<html>`:
+
+- `data-theme="<id>"` — always set (cookie pick or project
+  default).
+- `data-palette="<id>"` — set when the theme has palettes and one
+  is resolved; removed otherwise.
+- `data-font="<slug>"` — set when a font resolves (locked or
+  theme-preferred) and the project vendors it; removed otherwise.
+
+font slugs are names, not font stacks. a project maps each slug it
+vendors to a stack in its own css, e.g.
+`html[data-font="gohu"] { --mono: "GohuFont", monospace; }`.
+font files stay per-project (self-hosted woff2); only the slug
+travels.
+
+## the component
+
+hosted, always fresh:
+
+```html
+<link rel="stylesheet" href="https://themes.casuconsulto.click/selector.css">
+<div id="theme-selector"></div>
+<script src="https://themes.casuconsulto.click/selector.js" defer></script>
+<script>
+  // after the script loads:
+  CasuThemes.mount(document.getElementById('theme-selector'), {
+    host: 'dashboard',              // this project's origin slug; its themes list first
+    defaultTheme: 'hub',            // used when cookie is absent/unknown here
+    themes: ['hub', 'playa'],       // optional subset offered here; default: whole catalogue
+    fonts: ['gohu', 'mononoki'],    // font slugs this project vendors
+    mode: 'both',                   // 'themes' | 'customize' | 'both'
+    readonly: false,
+    onApply: function (state) {}    // optional, after a commit
+  });
+</script>
+```
+
+versioned paths (`/v1/selector.js`, `/v1/selector.css`,
+`/v1/catalogue.json`) pin the contract/component major version;
+the catalogue inside still regenerates from current definitions.
+unversioned paths are latest.
+
+behavior (the dashboard instance is the reference):
+
+- themes segregated by origin, host origin first, other origins in
+  catalogue first-appearance order.
+- filter input searches id/name/description/origin across groups;
+  empty groups hide.
+- Random card on top, ungrouped; shuffle re-rolls across all
+  offered themes, excluding the current roll.
+- palette picker for themes with palettes; font picker over the
+  project's vendored fonts with a "keep this font across themes"
+  lock. font follows theme unless locked or manually picked
+  (manual pick sticks until theme change).
+- preview is live (draft state applies to `<html>` immediately),
+  Apply persists (cookie write), Cancel reverts to the committed
+  state. destroying a mount with a dirty draft reverts.
+- multiple mounts share one store — a theme sheet and a customize
+  sheet (`mode: 'themes'` / `mode: 'customize'`) stay in sync.
+- **readonly mode** (dashboard `/view`): the selector renders —
+  groups, current pick highlighted — with zero action affordances:
+  no filter input, no shuffle, no Apply/Cancel, cards not
+  clickable. a readonly mount must not be able to leak dispatch
+  or customize actions into a read-only surface.
+
+the boot snippet is generated alongside the component
+(`selector/build-vendored.mjs` emits it; the endpoint serves it at
+`/boot-snippet.txt`). projects paste it inline in `<head>` with
+their config as data attributes:
+
+```html
+<script data-host="dashboard" data-default-theme="hub"
+        data-fonts="gohu,mononoki">/* snippet */</script>
+```
+
+## vendored fallback
+
+the same source builds to static files:
+
+```
+node selector/build-vendored.mjs --out path/to/project/assets
+```
+
+emits `selector.js` (catalogue baked in), `selector.css`,
+`catalogue.json`, and `boot-snippet.html`. a project that wants
+the fallback loads its vendored copy only if the hosted script
+failed to define `CasuThemes`. vendored copies drift as
+definitions change — regenerate on rebuild; the hosted copy is
+the fresh one.
+
+## endpoint
+
+themes.casuconsulto.click, one catch-all serverless function
+(`api/router.js`), generating from `themes/*.json` at request
+time:
+
+- `GET /selector.js`, `GET /v1/selector.js`
+- `GET /selector.css`, `GET /v1/selector.css`
+- `GET /catalogue.json`, `GET /v1/catalogue.json` (cors `*`:
+  public data)
+- `GET /boot-snippet.txt`, `GET /v1/boot-snippet.txt`
+- `GET /` — landing page
+
+responses carry `Cache-Control: public, s-maxage=300,
+stale-while-revalidate=86400`: fresh within minutes of a
+definition change, edge-cached in between. prebaking belongs at
+the edge, invalidated on write — not in the repo.
+
+## the gate
+
+bad deploys are rejected before they reach projects:
+`.github/workflows/ci.yml` runs on every push and pull request —
+definition validation, the python suite, the component/contract
+suite, and a vendored-build smoke check. red means no merge, no
+deploy. preview-deploy smoke checks need a Vercel token; the
+workflow marks exactly where that secret goes and skips cleanly
+until it exists.
