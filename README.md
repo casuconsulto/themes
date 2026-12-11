@@ -1,9 +1,13 @@
 # themes
 
-the central theme set for casuconsulto.click. one repo, every project
-opts in by vendoring generated css at build time — no hotlinking, no
-runtime dependency on a themes host, works offline. same deal as the
-fonts: self-hosted copies, regenerated from here when a theme changes.
+the central theme set for casuconsulto.click. one repo, every
+project opts in. theme css is vendored at build time — needed for
+first paint, so it never waits on the network, same deal as the
+fonts. the selector component is the opposite: generated from the
+definitions and served always-fresh from themes.casuconsulto.click,
+so every project's selector is the same component and your pick is
+remembered across the whole site. see `CONTRACT.md` for the
+selector + cookie contract every project implements.
 
 ## the model
 
@@ -77,6 +81,33 @@ state of the extraction (dec 11, 2026):
 regenerate, don't hand-edit vendored files: every generated file
 carries a header naming this repo and the command that made it.
 
+## the selector
+
+every project gets a theme selector; placement and gating are the
+project's business, the component is shared. include it hosted
+(always fresh) and mount it wherever your selector lives:
+
+```html
+<link rel="stylesheet" href="https://themes.casuconsulto.click/selector.css">
+<div id="theme-selector"></div>
+<script src="https://themes.casuconsulto.click/selector.js" defer></script>
+<script>
+  CasuThemes.mount(document.getElementById('theme-selector'), {
+    host: 'dashboard', defaultTheme: 'hub',
+    fonts: ['gohu', 'mononoki'], // slugs this project vendors
+  });
+</script>
+```
+
+plus the pre-paint boot snippet inline in `<head>` (reads the
+cross-site cookie, sets `data-theme`/`data-palette`/`data-font`
+before first paint; never waits on the network). the full contract
+— cookie shape, write-only-on-apply, unknown-value fallback,
+locked font, legacy migration, readonly mode, vendored fallback
+build — is `CONTRACT.md`. endpoint routes: `/selector.js`,
+`/selector.css`, `/catalogue.json`, `/boot-snippet.txt`, each also
+under `/v1/` with the contract version pinned.
+
 ## developing
 
 - `schema.md` — the token reference. every token: meaning, type,
@@ -84,12 +115,27 @@ carries a header naming this repo and the command that made it.
 - `schema.json` — the same schema as json schema, for editors and
   tooling.
 - `generate.py` — validator + generator (python 3, no dependencies).
+- `CONTRACT.md` — the selector + cross-site cookie contract.
+- `selector/` — the shared component source, catalogue builder,
+  boot snippet, vendored-fallback build.
+- `api/router.js` — the themes.casuconsulto.click catch-all
+  function; generates the component from definitions at request
+  time, edge-cached.
 - `tests/` — schema validation, generator equivalence, token
-  coverage. run them:
+  coverage, component/contract behavior, endpoint routes. run
+  them:
 
   ```
   python3 -m unittest discover -s tests -v
+  npm install && npm test
   ```
+
+ci (`.github/workflows/ci.yml`) runs all of it on every push and
+pull request — definition validation, both suites, vendored-build
+smoke. red means no merge, no deploy: bad changes are rejected
+before they can reach projects. preview-deploy smoke checks are
+in the workflow, gated on a vercel token secret (see the workflow
+header for exactly what to configure).
 
 a theme definition that fails validation does not generate. unknown
 keys are rejected on purpose: a typo'd token that silently does
