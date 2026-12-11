@@ -80,7 +80,11 @@
       var state = emptyState();
       if (prefs.theme === 'random') {
         state.random = true;
-        state.theme = roll(offered, null);
+        // the boot snippet already rolled one for paint; adopt
+        // that roll so the page doesn't switch themes on mount.
+        var painted = document.documentElement.dataset.theme;
+        state.theme = (painted && offered.indexOf(painted) >= 0)
+          ? painted : roll(offered, null);
       } else if (typeof prefs.theme === 'string' && byId[prefs.theme]) {
         state.theme = prefs.theme;
       }
@@ -287,7 +291,9 @@
   }
 
   function shuffle() {
-    if (!store.draft.random) return pickRandom();
+    // reference behavior (dashboard instance): shuffle rolls a
+    // concrete pick. it only stays in random mode when random is
+    // already on; entering random mode is the Random card's job.
     store.touched = true;
     store.draft.theme = roll(
       offeredThemes(store.config), store.draft.theme);

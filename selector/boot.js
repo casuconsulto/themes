@@ -8,7 +8,9 @@
  * config rides on the script tag itself:
  *   <script data-host="dashboard" data-default-theme="hub"
  *           data-themes="hub,playa,terminal"
- *           data-fonts="gohu,mononoki">...this snippet...</script>
+ *           data-fonts="gohu,mononoki"> ...this snippet...
+ * (no closing tag in this comment on purpose: a literal one would
+ * terminate the script element the snippet is pasted into.)
  * data-themes / data-fonts optional (default: whole catalogue).
  * the boot map below is injected at generation time; regenerate
  * when definitions change (build-vendored.mjs, or fetch
@@ -56,7 +58,13 @@
       if (!prefs || typeof prefs !== 'object') return null;
       var state = { theme: null, palettes: {}, font: null,
                     fontLock: false };
-      if (typeof prefs.theme === 'string' && BOOT[prefs.theme]) {
+      if (prefs.theme === 'random') {
+        // legacy random has no recorded roll: roll one for paint.
+        // the component adopts this same painted theme on mount,
+        // so paint and adopted state agree (no flash, no switch).
+        state.theme = offered[Math.floor(
+          Math.random() * offered.length)];
+      } else if (typeof prefs.theme === 'string' && BOOT[prefs.theme]) {
         state.theme = prefs.theme;
         if (typeof prefs.palette === 'string') {
           state.palettes[prefs.theme] = prefs.palette;

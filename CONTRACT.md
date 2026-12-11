@@ -111,9 +111,10 @@ state in the same object). the contract's migration path:
   carried into the contract so other projects can honor it.
   layout/sections state is not the contract's business and stays
   in localStorage.
-- legacy `"random"` with no recorded roll: adopt as
-  `random: true` with a fresh roll from the themes available in
-  that project.
+- legacy `"random"` with no recorded roll: the boot snippet rolls
+  one from the themes available in that project and paints it;
+  adoption takes that same painted roll as `random: true`'s
+  recorded theme, so the page never switches on mount.
 - if both cookie and legacy exist, the cookie wins and legacy
   theme fields are ignored (the dashboard should stop writing
   theme fields to `muse-dash-prefs` once it adopts; layout fields
@@ -139,6 +140,13 @@ vendors to a stack in its own css, e.g.
 `html[data-font="gohu"] { --mono: "GohuFont", monospace; }`.
 font files stay per-project (self-hosted woff2); only the slug
 travels.
+
+`selector.css` tints itself from the canonical `--theme-*` tokens
+only. a project whose theme css speaks adapter names (dashboard:
+`--ink`, `--paper`, …) must alias the canonical tokens to its own
+(e.g. `:root { --theme-text: var(--ink); … }`) or vendor canonical
+css, or the selector renders in its neutral dark fallback inside
+every theme. (learned from dashboard adoption, Dec 11, 2026.)
 
 ## the component
 
@@ -173,8 +181,11 @@ behavior (the dashboard instance is the reference):
   catalogue first-appearance order.
 - filter input searches id/name/description/origin across groups;
   empty groups hide.
-- Random card on top, ungrouped; shuffle re-rolls across all
-  offered themes, excluding the current roll.
+- Random card on top, ungrouped; shuffle rolls across all offered
+  themes, excluding the current one. shuffle from a concrete pick
+  lands on a concrete pick (random stays off — reference
+  behavior); shuffle while random is on re-rolls and stays random.
+  entering random mode is the Random card's job.
 - palette picker for themes with palettes; font picker over the
   project's vendored fonts with a "keep this font across themes"
   lock. font follows theme unless locked or manually picked

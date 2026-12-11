@@ -213,6 +213,25 @@ test('random: roll stored with flag, shuffle excludes last roll', () => {
   assert.equal(readState(document).random, false);
 });
 
+test('shuffle from a concrete pick stays concrete (reference)', () => {
+  const { window, document } = makePage();
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  click(window, card(document, 'hub'));
+  click(window, document.querySelector('.casu-apply'));
+  assert.equal(readState(document).random, false);
+  for (let i = 0; i < 10; i++) {
+    const before = document.documentElement.dataset.theme;
+    click(window, document.querySelector('.casu-shuffle'));
+    assert.notEqual(document.documentElement.dataset.theme, before,
+      'shuffle must exclude the current theme');
+  }
+  click(window, document.querySelector('.casu-apply'));
+  const state = readState(document);
+  assert.equal(state.random, false,
+    'shuffle must not enter random mode');
+  assert.equal(state.theme, document.documentElement.dataset.theme);
+});
+
 // ---- palettes ----------------------------------------------------
 
 test('palette picker: preview, apply persists per-theme map', () => {
@@ -472,6 +491,41 @@ test('boot: no cookie, no legacy -> default + theme font', () => {
   });
   assert.equal(document.documentElement.dataset.theme, 'hub');
   assert.equal(document.documentElement.dataset.font, 'gohu');
+});
+
+test('boot: snippet body has no literal closing script tag', () => {
+  // a literal one in the header comment terminated the script
+  // element when pasted inline (dashboard adoption, Dec 11, 2026).
+  assert.ok(!bootJs.includes('</' + 'script>'));
+});
+
+test('boot: legacy random paints a roll, adoption keeps it', () => {
+  const document = makeBootPage({
+    legacy: { theme: 'random', fontOverride: false },
+    attrs: {
+      host: 'dashboard', defaultTheme: 'hub',
+      themes: 'vhs,paper',
+    },
+  });
+  const painted = document.documentElement.dataset.theme;
+  assert.ok(['vhs', 'paper'].includes(painted),
+    'legacy random must paint a roll, got ' + painted);
+  assert.equal(readState(document), null, 'boot never writes');
+  // component adoption takes the painted roll, no switch on mount
+  const { window } = document.defaultView
+    ? { window: document.defaultView } : {};
+  const sel = document.createElement('div');
+  document.body.appendChild(sel);
+  window.eval(selectorJs);
+  window.CasuThemes.mount(sel, {
+    host: 'dashboard', defaultTheme: 'hub',
+    themes: ['vhs', 'paper'], fonts: catalogue.fonts,
+  });
+  const state = readState(document);
+  assert.equal(state.random, true);
+  assert.equal(state.theme, painted,
+    'adoption must keep the boot-painted roll');
+  assert.equal(document.documentElement.dataset.theme, painted);
 });
 
 // ---- vendored build ----------------------------------------------
