@@ -52,7 +52,7 @@ than renaming anything. all values are css colors (`#rgb`, `#rrggbb`,
 | `borderStrong` | emphasis/dashed borders, must read stronger than `border` | player `--line-strong`, dashboard `--btn-line` |
 | `dim` | disabled/dim elements | player `--dim` |
 | `text` | primary text | player `--text`, dashboard `--ink` |
-| `muted` | secondary text (keep ≥3.5:1 on background) | everywhere |
+| `muted` | secondary text (contrast-gated, see below) | everywhere |
 | `positive` | go / playing / ok accent | player `--green`, dashboard `--ok` |
 | `warning` | caution accent | player `--amber`, dashboard `--warn` |
 | `highlight` | hot accent (selection, markers) | player `--pink`, dashboard `--bad` is close but not identical — adapters decide |
@@ -70,6 +70,36 @@ and bbs's 5 are the multi-palette case; their derived values —
 muted dimming, tints, on-colors — are computed by whoever writes the
 definition, as the player's generator does today. the schema stores
 resolved colors, not recipes.)
+
+### the contrast gate
+
+`text` and `muted` must each clear **4.5:1** (wcag aa body text)
+against `background` and against `surface` — four pairs, checked in
+the theme's `colors` and in every palette's resolved colors. below
+the floor is a validation error: the definition does not generate.
+4.5:1 is the floor trackist's generator already gates its palettes
+at; the dashboard audit standard (ink/paper and muted/paper ≥ ~5.7:1)
+is the aim, not the floor. playa, the first extraction, clears the
+gate with room — text 18.83:1 / 18.29:1 and muted 8.15:1 / 7.92:1
+against background / surface — which is why this is a gate and not
+a warning. all failures are reported at once, with ratios, so
+fixing a definition is one pass.
+
+how values are read:
+
+- hex (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) and `rgb()`/`rgba()`
+  (comma or space syntax, % channels) are parsed.
+- alpha is composited, not ignored: a translucent `text`/`muted` is
+  measured over its ground, a translucent `surface` over
+  `background` (glass cards). a translucent `background` is
+  rejected — what shows through a page ground is unknowable here.
+- `color-mix()`, `var()`, and `transparent` in a gated token
+  (`text`, `muted`, `background`, `surface`) are rejected, not
+  skipped. skipping would make the gate opt-out by spelling: write
+  `muted` as a color-mix and no pair is ever checked. the schema
+  stores resolved colors, not recipes, so resolve the value to
+  hex/rgb in the definition, where the gate can see it. non-gated
+  tokens may still use those forms.
 
 ## structure
 

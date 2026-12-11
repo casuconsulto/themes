@@ -91,4 +91,7 @@ carries a header naming this repo and the command that made it.
 
 a theme definition that fails validation does not generate. unknown
 keys are rejected on purpose: a typo'd token that silently does
-nothing is how recolorings happen.
+nothing is how recolorings happen. validation also gates contrast:
+`text` and `muted` must each clear 4.5:1 against `background` and
+`surface`, in the theme colors and in every palette's resolved
+colors — see "the contrast gate" in `schema.md`.
