@@ -1256,7 +1256,7 @@
   --theme-tint-active: #2e2103;
   --theme-on-positive: #04140a;
   --theme-on-info: #04140a;
-  --theme-on-highlight: #04140a;
+  --theme-on-highlight: #ffb000;
 }
 
 /* bbs / Green Phosphor */
@@ -1281,7 +1281,7 @@
   --theme-tint-active: #062e0f;
   --theme-on-positive: #04140a;
   --theme-on-info: #04140a;
-  --theme-on-highlight: #04140a;
+  --theme-on-highlight: #33ff66;
 }
 
 /* bbs / White Phosphor */
@@ -1306,7 +1306,7 @@
   --theme-tint-active: #252522;
   --theme-on-positive: #04140a;
   --theme-on-info: #04140a;
-  --theme-on-highlight: #04140a;
+  --theme-on-highlight: #f2f2e8;
 }
 
 /* bbs / Commodore 64 */
