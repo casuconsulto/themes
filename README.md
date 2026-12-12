@@ -1,24 +1,28 @@
 # themes
 
 the central theme set for casuconsulto.click. one repo, every
-project opts in. theme css is vendored at build time — needed for
-first paint, so it never waits on the network, same deal as the
+project opts in, nobody gets to invent a fifteenth look in a corner
+and call it branding. theme css is vendored at build time — needed
+for first paint, so it never waits on the network, same deal as the
 fonts. the selector component is the opposite: generated from the
 definitions and served always-fresh from themes.casuconsulto.click,
 so every project's selector is the same component and your pick is
-remembered across the whole site. see `CONTRACT.md` for the
-selector + cookie contract every project implements.
+remembered across the whole site. css arrives early like it lives
+there; the selector shows up fresh like it just heard. see
+`CONTRACT.md` for the selector + cookie contract every project
+implements.
 
 ## the model
 
 - **a theme is a reskin**: a visual language — corners, borders,
   shadows, overlays, heading treatment, density, chrome. not a
   recolor. if swapping themes only changes colors, the theme is
-  broken and should be fixed, not shipped.
+  broken and should be fixed, not shipped. a new coat of paint on
+  the same haunted house is still the same haunted house.
 - **a palette is a color scheme inside a theme**, wherever the theme
   has palettes. terminal has 34, bbs has 5, playa has none (its
   palette is its identity). a theme with no palettes is complete, not
-  unfinished.
+  unfinished. some of us commit to the bit.
 - **font follows theme**: picking a theme switches to its preferred
   font; a manual font pick after that sticks until the next theme
   change. definitions name the preferred font slug only — font files
@@ -28,14 +32,16 @@ selector + cookie contract every project implements.
   shadow, overlay, typography, markers, selection, density, chrome).
   the generator turns that into css. a documented escape hatch exists
   for truly bespoke rules (a meter strip, a grid floor), but the goal
-  is tokens, not escape hatches — see `schema.md`.
+  is tokens, not escape hatches — see `schema.md`. escape hatches are
+  for fires, not for furniture.
 
 ## the set
 
 the global set is 14 themes: the dashboard's 13 (hub, phosphor,
 terminal, bbs, classic, gameboy, c64, vhs, paper, midnight,
 synthwave, studio, helm) plus playa. trackist keeps its own themes
-and is not part of this set.
+and is not part of this set. trackist is excused from the family
+photo; it has its own face.
 
 state of the extraction (dec 11, 2026):
 
@@ -47,7 +53,8 @@ state of the extraction (dec 11, 2026):
   colorsDark (classic auto), per-palette scheme (terminal light
   palettes), attention token (dashboard --yellow), adapter
   structure/derived vars, and the 4.5:1 contrast gate.
-- player hub/bbs/terminal — not yet migrated.
+- player hub/bbs/terminal — not yet migrated. still at the old
+  address, forwarding pending.
 
 ## how a project opts in
 
@@ -73,13 +80,14 @@ state of the extraction (dec 11, 2026):
 
    adapters live in `adapters/<project>.json` and map canonical color
    tokens onto the project's variable names. the player adapter is
-   the worked example.
+   the worked example. translation, not a renaming ceremony.
 
 3. link the vendored file, set `data-theme` (and `data-palette`) on
    `<html>`, and wire your picker to the theme's preferred font slug.
 
 regenerate, don't hand-edit vendored files: every generated file
 carries a header naming this repo and the command that made it.
+hand-edits to generated css are just future archaeology.
 
 ## the selector
 
@@ -101,7 +109,8 @@ project's business, the component is shared. include it hosted
 
 plus the pre-paint boot snippet inline in `<head>` (reads the
 cross-site cookie, sets `data-theme`/`data-palette`/`data-font`
-before first paint; never waits on the network). the full contract
+before first paint; never waits on the network — no flash of wrong
+theme, no jump scare). the full contract
 — cookie shape, write-only-on-apply, unknown-value fallback,
 locked font, legacy migration, readonly mode, vendored fallback
 build — is `CONTRACT.md`. endpoint routes: `/selector.js`,
@@ -133,7 +142,8 @@ under `/v1/` with the contract version pinned.
 ci (`.github/workflows/ci.yml`) runs all of it on every push and
 pull request — definition validation, both suites, vendored-build
 smoke. red means no merge, no deploy: bad changes are rejected
-before they can reach projects. preview-deploy smoke checks are
+before they can reach projects. the bouncer is a test suite and it
+does not care about your feelings. preview-deploy smoke checks are
 in the workflow, gated on a vercel token secret (see the workflow
 header for exactly what to configure).
 
@@ -142,4 +152,5 @@ keys are rejected on purpose: a typo'd token that silently does
 nothing is how recolorings happen. validation also gates contrast:
 `text` and `muted` must each clear 4.5:1 against `background` and
 `surface`, in the theme colors and in every palette's resolved
-colors — see "the contrast gate" in `schema.md`.
+colors — see "the contrast gate" in `schema.md`. pretty but
+unreadable is just abstract art with a login form.
