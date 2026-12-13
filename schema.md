@@ -124,8 +124,24 @@ a recoloring and should not ship.
 | token | type | default | evidence |
 |---|---|---|---|
 | `structure.border.width` | css length | `1px` | hub 2px, gameboy 3px, bbs 3px |
-| `structure.border.style` | `solid` \| `double` \| `dashed` | `solid` | bbs double-line panels and headers |
+| `structure.border.style` | `solid` \| `double` \| `dashed` \| `dotted` | `solid` | bbs double-line panels and headers; dotted added dec 13 2026 for playa |
 | `structure.border.emphasisWidth` | css length | `1px` | hub 2px panel borders, studio 6px card accent edge |
+| `structure.border.panelStyle` | border-style family (below) | inherits `border.style` | material layer, dec 13 2026 |
+| `structure.border.controlStyle` | border-style family | inherits `border.style` | material layer |
+| `structure.border.separatorStyle` | border-style family | inherits `border.style` | material layer |
+
+the border roles are the material layer's answer to one style for
+everything: playa's settings borders are dotted while its controls
+are solid (oz's screenshot, dec 13 2026), vhs separators dash while
+its panels don't, paper rules dotted separators inside solid
+panels. the role enum is the full css-native border-style family —
+`solid dashed dotted double groove ridge inset outset none` —
+because the bevels (groove/ridge/inset/outset) render from the
+border color alone: no extra tokens, no per-theme css, and they
+are the native material of tracker/retro chrome. an omitted role
+inherits the legacy `border.style` in `resolved_structure`, so
+every pre-material definition keeps its exact borders until it
+states roles; only then do roles diverge.
 
 ### shadow
 
@@ -150,7 +166,7 @@ a recoloring and should not ship.
 | `structure.typography.headingLetterSpacing` | css length | `0` | bbs .08em, helm .11em, studio .09em |
 | `structure.typography.buttonCase` | `none` \| `uppercase` \| `lowercase` | `none` | hub/helm uppercase buttons |
 | `structure.typography.buttonLetterSpacing` | css length | `0` | hub .04em, helm .06em |
-| `structure.typography.headingShadow` | `none` \| `chroma` \| `glow` | `none` | hub/vhs chromatic aberration, phosphor/helm glow |
+| `structure.typography.headingShadow` | `none` \| `chroma` \| `glow` \| `offset` | `none` | hub/vhs chromatic aberration, phosphor/helm glow; `offset` (dec 13) is the hard-shadow themes' solid misregistered copy — gameboy/lsdj |
 | `structure.typography.lineHeight` | number | `1.5` | terminal 1.45 dense |
 
 ### markers
@@ -184,8 +200,38 @@ a recoloring and should not ship.
 | token | type | default | evidence |
 |---|---|---|---|
 | `structure.chrome.topbar` | `plain` \| `pane` \| `boxed` \| `titlebar-dots` | `plain` | bbs/terminal pane status bar, studio boxed topbar, terminal title-bar dots |
-| `structure.chrome.card` | `plain` \| `accent-edge` \| `glass` \| `boxed-sections` | `plain` | studio left accent edge, helm glass blur cards, vhs boxed sections |
-| `structure.chrome.cardBlur` | css length | `0` | helm backdrop blur 5px |
+| `structure.chrome.card` | `plain` \| `flat` \| `boxed` \| `beveled` \| `accent-edge` \| `glass` \| `boxed-sections` | `plain` | studio left accent edge, helm glass blur cards, vhs boxed sections; dec 13 additions: `flat` nanoloop (no shadow, no lift), `boxed` gameboy/lsdj (emphasis-width panel border), `beveled` inset bevel highlights for tracker chrome |
+| `structure.chrome.cardBlur` | css length | `0` | helm backdrop blur 5px; `glass` with blur `0` renders 5px |
+
+### texture and motion (material layer, dec 13 2026)
+
+the diagnosis (oz, dec 13): themes felt like palette+font swaps —
+vhs said "tracking lines" but didn't feel like vhs — because
+structure tokens were emitted as vars and nothing rendered them.
+texture is the surface grain; motion is how the grain moves. the
+generator renders both into material vars (below) and the shared
+`material.css` paints them; see CONTRACT.md for adopter duties.
+
+| token | type | default | evidence |
+|---|---|---|---|
+| `structure.texture.kind` | `none` \| `halftone` \| `ruled` \| `scanlines` \| `tracking` \| `grid` \| `paper` | `none` | vhs tracking, paper ruled, gameboy/hub halftone, phosphor/terminal scanlines, synthwave/lsdj grid; `paper` is fibrous cross-hatch for sheet-like surfaces that aren't ruled |
+| `structure.texture.intensity` | number 0–0.6 | `0.2` | legibility cap: past 0.6 the grain eats the text. the generator rejects above it, it does not clamp — a definition asking for more is a definition to fix |
+| `structure.texture.scale` | css length | `6px` | texture period: scanline pitch, dot pitch, ruling height (paper 28px) |
+| `structure.motion.kind` | `none` \| `tracking-drift` \| `flicker` | `none` | vhs tracking band crawls; flicker is crt brightness wobble through the texture's own opacity |
+| `structure.motion.duration` | css time | `8s` | one drift/flicker cycle. `material.css` always disables motion under `prefers-reduced-motion` — the token cannot opt out |
+
+recipes are generator-owned gradient stacks baked from the
+resolved colors (adapter output has no `--theme-*` color vars to
+reference, so recipes carry hex). alpha is capped twice: recipe
+colors sit at fixed `color-mix` percentages and
+`--theme-texture-opacity` carries the intensity. `ruled` includes
+the notebook margin rule — a vertical line in the `danger` accent
+at a fixed 3.5rem; margin position is page furniture, not a token.
+palette switches recolor components but not the grain: grain is
+identity, not palette. `overlay`/`background` kinds predate this
+layer and stay for projects rendering their own overlays;
+material adopters should treat texture as the successor and not
+render both.
 
 ## palettes
 
@@ -231,10 +277,19 @@ canonical generation emits, per theme:
   with that palette's resolved colors.
 - universal structural rules the tokens imply and that are safe on
   any page: `::selection` (when not `default`), `:focus-visible`
-  outline, heading case/letter-spacing. everything component-shaped
-  (cards, topbar, markers, density) is the adopting project's
-  language layer mapping tokens onto its own markup — the tokens are
-  the contract, the mapping is local.
+  outline, heading case/letter-spacing.
+- rendered material vars, in canonical and adapter output alike:
+  `--theme-texture-image/-size/-opacity`,
+  `--theme-motion-animation`, `--theme-heading-text-shadow`,
+  `--theme-card-shadow/-backdrop-filter/-background/-border-width/
+  -border-color`, `--theme-control-border-color`,
+  `--theme-separator-color`, `--theme-selection-bg/-fg` (system
+  `Highlight` pair when selection is `default`),
+  `--theme-focus-color`. these are the paint-ready forms;
+  `material.css` (repo root, vendored by adopters) binds them to
+  generic roles with no per-theme selectors. everything else
+  component-shaped (topbar, markers, density) stays the adopting
+  project's language layer.
 - escape-hatch css, verbatim, last.
 
 adapter generation (`--adapter dashboard`) emits the project's
@@ -247,4 +302,41 @@ extras: `_derived` declares project vars computed from resolved
 colors (`"--yellow": "color-mix(in srgb, {warning} 22%, {surface})"`,
 emitted per theme/palette/dark set with values substituted), and
 `_structureVars` binds project vars to structure tokens
-(`"--shadow": "shadow.value"`, `"--radius": "radius.card"`).
+(`"--shadow": "shadow.value"`, `"--radius": "radius.card"`) or,
+with an `@` prefix, to rendered material vars
+(`"--texture-image": "@texture-image"` emits
+`var(--theme-texture-image)`). hub-language and trackist bind the
+material roles this way; the other adapters are batch work.
+
+## pilot identities (dec 13 2026)
+
+six themes carry the material pilot; a signature test pins them
+pairwise distinct in at least four of sixteen material properties,
+so collapsing two back into palette swaps fails ci, not oz's eye.
+
+- **vhs** — tracking texture (0.38) + tracking-drift motion,
+  chroma uppercase headings, dashed separators, boxed sections.
+  neon pink/cyan unchanged.
+- **gameboy** — 3px solid roles, square, halftone grain, offset
+  headings, hard shadow, boxed. font stays `proggyclean`, the
+  settled dashboard mapping; heavydata belongs to lsdj.
+- **paper** — ruled texture with margin rule, dotted separators
+  in solid panels, ink on cream, roomy.
+- **playa** — dotted panel/separator borders are its material;
+  identity otherwise untouched.
+- **lsdj** (new, origin trackist) — extracted from trackist's
+  gameboy palette + generated vars: bg `#9bbc0f`, panel `#91b30f`,
+  text `#0f380f`, border `#7c9f0f`, accents `#306230` / `#1f5a4a`
+  / `#8a2a2a` / `#7a3a5a`, font `heavydata`, 3px square boxed,
+  grid grain, offset uppercase headings, reverse-video selection,
+  compact. muted `#1a421a` is derived darker than trackist's
+  text-dim to clear the contrast gate on surface.
+- **nanoloop** (new, origin trackist) — extracted from the
+  p4-white default palette: bg `#0a0a0a`, text `#e8e8e8`, amber
+  `#e8c96a`, font `gohu`; thin solid borders, flat, no texture,
+  no shadow, .18em uppercase headings, roomy. the minimal
+  contrast case against lsdj's chunk.
+
+hub/phosphor/terminal/synthwave/bbs gained only trivially
+evidenced grain/roles; the rest keep neutral defaults and render
+as before until a project vendors `material.css`.

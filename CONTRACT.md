@@ -268,6 +268,56 @@ stale-while-revalidate=86400`: fresh within minutes of a
 definition change, edge-cached in between. prebaking belongs at
 the edge, invalidated on write — not in the repo.
 
+## the material layer
+
+dec 13 2026 (oz approved): themes felt like palette+font swaps
+because structure tokens were emitted as vars nothing rendered.
+the material layer is the renderer. tokens: border roles
+(panel/control/separator styles), texture (kind/intensity/scale),
+motion (kind/duration), expanded chrome.card and headingShadow —
+reference in `schema.md`. the generator renders them into
+`--theme-*` material vars in canonical and adapter output, and
+`material.css` in this repo's root binds those vars to generic
+roles. it has no per-theme selectors: swap the vars, swap the
+material.
+
+adopter obligations:
+
+- **vendor `material.css`** next to your generated theme css and
+  link both, theme css first. it is build-time vendored like the
+  theme css, never hotlinked — first paint again.
+- **bind roles**: panels/cards get `.card` / `.panel` / `.pane` /
+  `.sheet` or `data-material="panel"`; hairlines get
+  `.material-separator` (or plain `hr`). headings, controls,
+  `dialog`, `::selection`, and `:focus-visible` bind
+  automatically. specificity is one class/element deep on purpose:
+  your component css overrides it by coming later at equal weight.
+- **stacking**: the texture layer is `body::before`, fixed,
+  `z-index: -1`, `pointer-events: none` — behind body content,
+  above the html background. an opaque background on a wrapper
+  element will hide it; put the page ground on `html`. do not put
+  transform/filter/will-change on `body`, or the fixed layer stops
+  covering the viewport on scroll.
+- **motion**: `prefers-reduced-motion` always wins; themes cannot
+  opt out, adopters must not re-enable.
+- adapter projects: material vars are canonical `--theme-*` even
+  in adapter output. hub-language and trackist adapters also alias
+  them into project vocabulary via `_structureVars` `@name`
+  bindings; the remaining adapters gaining material bindings is
+  batch work, not done — their projects can still vendor
+  `material.css` against the canonical vars today.
+
+lsdj and nanoloop (dec 13) are single shared definitions with
+origin `trackist`, extracted from trackist's defaults, in the
+catalogue like every other theme: same ids everywhere, so a pick
+in trackist is the same cookie value on the dashboard and back —
+no translation table, no fork. trackist's 34-palette library stays
+local to trackist for now; whether palettes extract centrally
+(lsdj/nanoloop as multi-palette themes) is an open call, not
+decided by this pilot. trackist as a consuming surface (vendoring
+the definitions + material.css through `adapters/trackist.json`)
+is its own slice of work.
+
 ## the gate
 
 bad deploys are rejected before they reach projects:

@@ -37,16 +37,20 @@ implements.
 
 ## the set
 
-the global set is 14 themes: the dashboard's 13 (hub, phosphor,
+the global set is 16 themes: the dashboard's 13 (hub, phosphor,
 terminal, bbs, classic, gameboy, c64, vhs, paper, midnight,
-synthwave, studio, helm) plus playa. trackist keeps its own themes
-and is not part of this set. trackist is excused from the family
-photo; it has its own face.
+synthwave, studio, helm) plus playa, plus lsdj and nanoloop
+extracted from trackist (dec 13 2026 material pilot). trackist's
+remaining themes and its 34-palette library stay local for now;
+lsdj/nanoloop showed up to the family photo in their own faces.
 
 state of the extraction (dec 11, 2026):
 
 - **playa** — extracted, first. la.playa vendors it back
   (`assets/themes-playa.css` in the player) as the proof of the loop.
+- lsdj/nanoloop — extracted dec 13, 2026 (material pilot): single
+  shared definitions, origin trackist, `adapters/trackist.json`
+  for trackist to consume them back.
 - dashboard 13 — migrated dec 11, 2026 (reskin pass): definitions
   with real structure tokens, adapters/dashboard.json, vendored
   generated css in the dashboard. schema additions from that pass:
@@ -129,6 +133,12 @@ under `/v1/` with the contract version pinned.
 - `schema.json` — the same schema as json schema, for editors and
   tooling.
 - `generate.py` — validator + generator (python 3, no dependencies).
+- `material.css` — the shared material renderer (dec 13 2026):
+  binds the generated `--theme-*` material vars (border roles,
+  texture, motion, card chrome) to generic roles. projects vendor
+  it next to their theme css; see CONTRACT.md "the material
+  layer" for adopter obligations. without it, material tokens are
+  vars nobody paints — which is how themes became palette swaps.
 - `CONTRACT.md` — the selector + cross-site cookie contract.
 - `selector/` — the shared component source, catalogue builder,
   boot snippet, vendored-fallback build.
