@@ -220,19 +220,65 @@ adapter _structureVars for remaining adapters, sync hub-language
 adopters, bind roles per project, distinctness signature tests
 per surface.
 
-## material-layer batch — definitions + adapters (dec 13, 2026, oz approved ~15:58 cst)
+## material-layer batch — final state (dec 13, 2026, oz approved ~15:58 cst)
 
-**status: batch worker a slice (definitions + adapters) done in
-source; final state — surfaces, syncs, deploys, verification —
-to be completed by the coordinator. nothing here is deployed.**
+**status: batch complete. catalogue 24 live; prod token-verified
+on 17 surfaces; 9 holds below, each with a named reason; oz
+eyeball + phone check owed.**
 
-scope landed in this repo: material identities for the ten
-remaining central themes, trackist's remaining eight themes as
-central definitions (catalogue 16 -> 24), `_structureVars`
-material bindings in every adapter, distinctness signature test
-across all 24, docs. per-project role binding, hub-language sync,
-trackist consumption of the eight, and all deploys are later
-phases.
+scope landed: material identities for the ten remaining central
+themes, trackist's remaining eight themes as central definitions
+(catalogue 16 -> 24), `_structureVars` material bindings in every
+adapter, per-project role binding + hub-language sync, trackist
+consumption of all ten trackist themes + hub, deploys below.
+definitions: themes main @ f48b293. distinctness: 276 pairs,
+min 5 (closest bbs/fasttracker2, nanoloop/milky,
+nanoloop/renoise). plates distinctness headless all 24: 305/0.
+adoption suites green across projects.
+
+### surfaces / deploys
+
+- themes prod token `themes-d7xdf5lvpjz7qvimyki66hzx7a`,
+  catalogue 24 live.
+- prod token-verified: plates, essays, journal, lyrics, markus,
+  suno, ipa, barback, gigglebitch, cybergnosis, orchestration,
+  recomp, rng, wordspace, kinesys, music, docs.
+- trackist consumption: all 10 trackist themes + hub central
+  material, cookie both directions all 11, distinctness 55 pairs
+  min 7, preview token `trackist-3aq7cld3n4jdrtkvrha2k5cdhe`.
+  prod/switch held — oz's call.
+
+### holds (preview-only / not shipped, with reasons)
+
+- dashboard — canonical serves preview via switch.
+- living-wiki — registry duplicate.
+- ozmos-343 — title truth.
+- game — canonical not live.
+- hardchats — canonical 000.
+- projects-hub — deploy-set contamination; sync+boot in source,
+  hub index boot uncommitted riding other chats' work.
+- tunes prod — 14 unshipped commits; canonical preview via
+  switch.
+- trackist prod/switch — oz call.
+- daily — ssr uncommitted.
+
+### screenshots
+
+`batch-screenshots/` (54 shots, script
+`tools/screenshot-batch.cjs`): plates x24 desktop + 8 trackist
+themes mobile 390, trackist x11 desktop+mobile. eyeball sample
+(classic, c64, studio, helm, impulse, sunvox, milky + mobile
+impulse): all legible, identities distinct — c64 boxed blue,
+studio gold accent-edge, helm cyan glass glow, impulse gold
+beveled frame + controls, sunvox pink glow + dashed border,
+milky roomy rounded plain, classic light system-font. no
+unreadable/broken theme found. honest caveats: classic's
+groove/outset bevel barely reads on plates (mildest identity);
+plates' own glyph-field background noise competes with theme
+textures on every shot; plates' "living background" control
+renders cream/unthemed under impulse. plates boot data-fonts
+omits departuremono/monoid, so famitracker/sunvox font may fall
+back in real selection even though shots set data-font directly.
 
 ### definitions table (18 authored this batch)
 
@@ -284,17 +330,19 @@ catalogue/origin/count pins 16 -> 24 in python + node suites;
 ci vendored-build catalogue check corrected 14 -> 24 (stale
 since the pilot). `themes-all.css` regenerated (24 themes).
 
-### held / for the coordinator
+### owed / open calls
 
-- no deploys from this slice; surfaces + sync + preview/prod are
-  the later phases. oz phone check still owed from the pilot,
-  now covering 24 themes.
+- oz eyeball + phone check, now covering 24 themes (owed since
+  the pilot).
+- holds above ship when their blockers clear; trackist
+  prod/switch flip is oz's call, tunes prod waits on its 14
+  unshipped commits, projects-hub on deploy-set cleanup.
 - helm kept glass (existing evidence) over a boxed reading of
   the direction; studio kept accent-edge with groove/outset
   roles. both documented in schema.md — oz eyeball decides.
 - protracker muted ends near-white (`#d5e3f1`) — the amiga blue
   ground leaves no room for a muted that is both muted and
   4.5:1. faithful palette vs legibility call for oz.
-- trackist consumption of the eight new definitions (vendoring
-  through `adapters/trackist.json`) not done here; trackist tree
-  untouched.
+- 34-palette library stays trackist-local; centralizing it is
+  the standing open call (single default palette per extracted
+  theme).
