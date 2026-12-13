@@ -140,7 +140,7 @@
   // ---- store -----------------------------------------------------
   // one store per page; every mount is a view on it (theme sheet +
   // customize sheet stay in sync). config comes from the first
-  // mount; mode/readonly/onApply are per-view.
+  // mount; mode/readonly/onApply/onCancel are per-view.
 
   var store = null;
 
@@ -228,6 +228,14 @@
     var effective = resolve(store.committed, store.config);
     store.draft = clone(store.committed);
     store.draft.theme = effective.theme;
+    // a foreign random roll this project doesn't offer renders as
+    // the default here; the draft must not claim random mode (or a
+    // preview) for it. the cookie itself stays untouched.
+    if (store.draft.random &&
+        offeredThemes(store.config)
+          .indexOf(store.committed.theme) < 0) {
+      store.draft.random = false;
+    }
     // draft font: locked font if locked, else null (follow theme /
     // manual pick lives here until theme change).
     store.draft.font = store.committed.fontLock
@@ -298,6 +306,52 @@
     resetDraft();
     applyToDocument(resolve(store.committed, store.config));
     renderAll();
+  }
+
+  // footer Cancel only (not destroy-triggered revert): notify
+  // mounts so a modal/panel mount can close itself. inline mounts
+  // pass no onCancel and simply revert in place.
+  function cancelFromFooter() {
+    cancel();
+    store.views.forEach(function (view) {
+      if (view.onCancel) view.onCancel();
+    });
+  }
+
+  // ---- current vs previewing -------------------------------------
+  // "current" is the committed pick, always. the draft is only
+  // ever "previewing" until Apply commits it — the badge must not
+  // move onto an un-applied theme and claim it is current
+  // (cloud-browser visual pass, Dec 13, 2026).
+  function committedPick() {
+    var effective = resolve(store.committed, store.config);
+    var offered = offeredThemes(store.config);
+    return {
+      theme: effective.theme,
+      random: !!store.committed.random &&
+        offered.indexOf(store.committed.theme) >= 0,
+    };
+  }
+
+  function pickLabel(pick) {
+    var name = byId[pick.theme] ? byId[pick.theme].name : pick.theme;
+    return pick.random ? 'random (' + name + ')' : name;
+  }
+
+  function isPreviewing() {
+    var committed = committedPick();
+    return store.draft.theme !== committed.theme ||
+      !!store.draft.random !== committed.random;
+  }
+
+  function badges(states) {
+    if (!states.length) return null;
+    var row = el('span', 'casu-card-badges');
+    states.forEach(function (state) {
+      row.appendChild(el('span',
+        'casu-card-check casu-card-' + state, state));
+    });
+    return row;
   }
 
   // ---- draft mutations -------------------------------------------
@@ -391,13 +445,23 @@
   }
 
   function themeCard(theme, view) {
+    var committed = committedPick();
     var selected = !store.draft.random &&
       store.draft.theme === theme.id;
+    var isCurrent = !committed.random &&
+      committed.theme === theme.id;
+    var isPreviewingCard = selected && !isCurrent;
+    var states = [];
+    if (isCurrent) states.push('current');
+    if (isPreviewingCard) states.push('previewing');
     var card = el(view.readonly ? 'div' : 'button',
-      'casu-card' + (selected ? ' casu-selected' : ''));
+      'casu-card' + (selected ? ' casu-selected' : '') +
+      (isCurrent ? ' casu-current' : '') +
+      (isPreviewingCard ? ' casu-previewing' : ''));
     if (!view.readonly) card.type = 'button';
     if (view.readonly) card.setAttribute('aria-disabled', 'true');
     card.dataset.themeId = theme.id;
+    if (states.length) card.dataset.state = states.join(' ');
     var swatches = el('span', 'casu-swatches');
     ['background', 'surface', 'positive', 'highlight', 'info']
       .forEach(function (token) {
@@ -416,10 +480,12 @@
       theme.origin + ' · ' + theme.font +
       (theme.palettes.length
         ? ' · ' + theme.palettes.length + ' palettes' : '')));
+    // badges live in the body flow, on their own row under the
+    // meta line: as a flex sibling they stole width from the name
+    // and description and truncated both (Dec 13, 2026).
+    var badgeRow = badges(states);
+    if (badgeRow) body.appendChild(badgeRow);
     card.appendChild(body);
-    if (selected) {
-      card.appendChild(el('span', 'casu-card-check', 'current'));
-    }
     if (!view.readonly) {
       card.addEventListener('click', function () {
         pickTheme(theme.id);
@@ -430,6 +496,11 @@
 
   function renderThemes(view, container) {
     var config = store.config;
+    if (!view.readonly && isPreviewing()) {
+      container.appendChild(el('p', 'casu-preview-note',
+        'previewing ' + pickLabel(store.draft) +
+        ' — cancel returns to ' + pickLabel(committedPick())));
+    }
     if (!view.readonly) {
       var filter = el('input', 'casu-filter');
       filter.type = 'search';
@@ -451,15 +522,30 @@
       container.appendChild(filter);
 
       var randomRow = el('div', 'casu-random-row');
+      var committed = committedPick();
+      var randomStates = [];
+      if (committed.random) randomStates.push('current');
+      if (store.draft.random && isPreviewing()) {
+        randomStates.push('previewing');
+      }
       var randomCard = el('button',
         'casu-card casu-random' +
-        (store.draft.random ? ' casu-selected' : ''));
+        (store.draft.random ? ' casu-selected' : '') +
+        (committed.random ? ' casu-current' : ''));
       randomCard.type = 'button';
-      randomCard.appendChild(el('span', 'casu-card-name', 'Random'));
-      randomCard.appendChild(el('span', 'casu-card-desc',
+      if (randomStates.length) {
+        randomCard.dataset.state = randomStates.join(' ');
+      }
+      var randomBody = el('span', 'casu-card-body');
+      randomBody.appendChild(
+        el('span', 'casu-card-name', 'Random'));
+      randomBody.appendChild(el('span', 'casu-card-desc',
         store.draft.random
           ? 'rolled: ' + byId[store.draft.theme].name
           : 'a different theme, rolled for you'));
+      var randomBadges = badges(randomStates);
+      if (randomBadges) randomBody.appendChild(randomBadges);
+      randomCard.appendChild(randomBody);
       randomCard.addEventListener('click', pickRandom);
       randomRow.appendChild(randomCard);
       var shuffleBtn = el('button', 'casu-shuffle', 'shuffle');
@@ -572,7 +658,7 @@
     var cancelBtn = el('button', 'casu-btn casu-cancel', 'cancel');
     cancelBtn.type = 'button';
     cancelBtn.disabled = !isDirty();
-    cancelBtn.addEventListener('click', cancel);
+    cancelBtn.addEventListener('click', cancelFromFooter);
     var applyBtn = el('button', 'casu-btn casu-apply', 'apply');
     applyBtn.type = 'button';
     applyBtn.disabled = !isDirty();
@@ -614,6 +700,7 @@
       mode: config.mode || 'both',
       readonly: !!config.readonly,
       onApply: config.onApply || null,
+      onCancel: config.onCancel || null,
       filter: '',
     };
     store.views.push(view);
