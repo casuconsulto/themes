@@ -19,6 +19,7 @@
 <meta name="twitter:description" content="the central theme set for casuconsulto.click: one shared selector component, generated from theme definitions, remembered across the whole site.">
 <meta name="twitter:image" content="https://themes.casuconsulto.click/og-image.png">
 <link rel="stylesheet" href="/themes-all.css">
+<link rel="stylesheet" href="/material.css">
 <link rel="stylesheet" href="/selector.css">
 <style>
   body {
@@ -36,7 +37,7 @@
   ul.routes { list-style: none; padding: 0; }
   ul.routes li { padding: 4px 0; }
   #theme-list { list-style: none; padding: 0; }
-  #theme-list li { padding: 6px 0; border-bottom: 1px solid var(--theme-border, #222); }
+  #theme-list li { padding: 6px 0; border-bottom: var(--theme-border-width,1px) var(--theme-border-separator-style,solid) var(--theme-border, #222); }
   .sw { display: inline-block; width: 12px; height: 12px;
         margin-right: 2px; vertical-align: -1px; }
 </style>
@@ -65,6 +66,7 @@ pick here writes the same cross-site cookie every project reads.</p>
   <li><code>GET /catalogue.json</code> — generated theme catalogue</li>
   <li><code>GET /boot-snippet.txt</code> — pre-paint snippet to paste inline</li>
   <li><code>GET /themes-all.css</code> — canonical css for the whole set</li>
+  <li><code>GET /material.css</code> — the material layer: texture, border roles, chrome, motion</li>
   <li><code>/v1/…</code> — same routes, contract version pinned</li>
 </ul>
 <p>definitions, schema, and the contract live in
