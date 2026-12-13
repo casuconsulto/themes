@@ -176,7 +176,10 @@ hosted, always fresh:
     fonts: ['gohu', 'mononoki'],    // font slugs this project vendors
     mode: 'both',                   // 'themes' | 'customize' | 'both'
     readonly: false,
-    onApply: function (state) {}    // optional, after a commit
+    onApply: function (state) {},   // optional, after a commit
+    onCancel: function () {}        // optional, after footer Cancel;
+                                    // modal mounts close themselves here,
+                                    // inline mounts omit it and revert in place
   });
 </script>
 ```
@@ -204,6 +207,16 @@ behavior (the dashboard instance is the reference):
 - preview is live (draft state applies to `<html>` immediately),
   Apply persists (cookie write), Cancel reverts to the committed
   state. destroying a mount with a dirty draft reverts.
+- labeling: **current** is the committed pick only, always. an
+  un-applied draft is labeled **previewing**, with a
+  "previewing X — cancel returns to Y" note; the current badge
+  never moves onto a previewed theme. badges sit in the card body
+  flow under the meta line, never as a flex sibling stealing
+  width from the name/description.
+- footer Cancel reverts *and* fires each view's `onCancel`
+  (destroy-triggered revert does not), so a modal/panel mount
+  closes on Cancel the same way it closes on Apply; an inline
+  section mount passes no `onCancel` and reverts in place.
 - multiple mounts share one store — a theme sheet and a customize
   sheet (`mode: 'themes'` / `mode: 'customize'`) stay in sync.
 - **readonly mode** (dashboard `/view`): the selector renders —

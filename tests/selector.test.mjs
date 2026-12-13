@@ -629,3 +629,149 @@ test('vendored build emits the four static files', () => {
   assert.ok(!boot.includes('/*__BOOT_MAP__*/'));
   rmSync(out, { recursive: true, force: true });
 });
+
+// ---- current vs previewing labels + badge layout + cancel close --
+// dec 13, 2026 cloud-browser visual pass: the CURRENT badge moved
+// onto the un-applied previewed theme, truncated card names, and
+// Cancel left modal mounts open.
+
+function badgeText(document, themeId) {
+  const c = card(document, themeId);
+  return c ? [...c.querySelectorAll('.casu-card-check')]
+    .map((n) => n.textContent) : null;
+}
+
+test('previewing: current stays on committed, draft is previewing', () => {
+  const { window, document } = makePage();
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  assert.deepEqual(badgeText(document, 'hub'), ['current']);
+  click(window, card(document, 'vhs'));
+  assert.deepEqual(badgeText(document, 'hub'), ['current'],
+    'current badge must not move onto the preview');
+  assert.deepEqual(badgeText(document, 'vhs'), ['previewing']);
+  assert.equal(card(document, 'vhs').dataset.state, 'previewing');
+  const note = document.querySelector('.casu-preview-note');
+  assert.ok(note, 'preview note present');
+  assert.match(note.textContent,
+    /previewing VHS — cancel returns to Hub/);
+  // apply commits: vhs becomes current, previewing label + note go
+  click(window, document.querySelector('.casu-apply'));
+  assert.deepEqual(badgeText(document, 'vhs'), ['current']);
+  assert.deepEqual(badgeText(document, 'hub'), []);
+  assert.equal(document.querySelector('.casu-preview-note'), null);
+});
+
+test('previewing: cancel restores current label, note removed', () => {
+  const { window, document } = makePage();
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  click(window, card(document, 'synthwave'));
+  assert.deepEqual(badgeText(document, 'synthwave'), ['previewing']);
+  click(window, document.querySelector('.casu-cancel'));
+  assert.deepEqual(badgeText(document, 'hub'), ['current']);
+  assert.deepEqual(badgeText(document, 'synthwave'), []);
+  assert.equal(document.querySelector('.casu-preview-note'), null);
+});
+
+test('previewing: random draft is previewing, committed stays current', () => {
+  const { window, document } = makePage();
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  click(window, document.querySelector('.casu-random'));
+  const random = document.querySelector('.casu-random');
+  assert.match(random.dataset.state || '', /previewing/);
+  assert.deepEqual(badgeText(document, 'hub'), ['current']);
+  assert.match(
+    document.querySelector('.casu-preview-note').textContent,
+    /previewing random \(.+\) — cancel returns to Hub/);
+});
+
+test('previewing: committed random keeps current, concrete preview labeled', () => {
+  const cookie = {
+    v: 1, theme: 'vhs', random: true, palettes: {},
+    font: null, fontLock: false,
+  };
+  const { window, document } = makePage({ cookie });
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  assert.match(
+    document.querySelector('.casu-random').dataset.state || '',
+    /current/);
+  assert.equal(document.querySelector('.casu-preview-note'), null,
+    'no preview on mount');
+  click(window, card(document, 'hub'));
+  assert.deepEqual(badgeText(document, 'hub'), ['previewing']);
+  assert.match(
+    document.querySelector('.casu-random').dataset.state || '',
+    /current/);
+  assert.match(
+    document.querySelector('.casu-preview-note').textContent,
+    /cancel returns to random \(VHS\)/);
+});
+
+test('badge layout: badges in card body flow, css never truncates name', () => {
+  const { window, document } = makePage();
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  const hub = card(document, 'hub');
+  const badge = hub.querySelector('.casu-card-check');
+  assert.ok(badge);
+  assert.equal(badge.closest('.casu-card-body'),
+    hub.querySelector('.casu-card-body'),
+    'badge must live inside the body, not as a flex sibling');
+  assert.notEqual(badge.parentElement, hub);
+  const css = readFileSync(
+    join(ROOT, 'selector', 'selector.css'), 'utf8');
+  const checkRule = css.match(/\.casu-card-check \{([^}]*)\}/)[1];
+  assert.ok(!checkRule.includes('margin-left: auto'),
+    'badge must not steal card text width');
+  const nameRule = css.match(/\.casu-card-name \{([^}]*)\}/)[1];
+  assert.ok(!nameRule.includes('nowrap') &&
+    !nameRule.includes('ellipsis'),
+    'theme names wrap, never truncate');
+  assert.ok(css.includes('@media (max-width: 480px)'),
+    'phone-width layout present');
+});
+
+test('cancel: footer cancel fires onCancel after reverting', () => {
+  const { window, document } = makePage();
+  let cancels = 0;
+  let themeAtCancel = null;
+  window.CasuThemes.mount(document.getElementById('sel'), {
+    ...DASH,
+    onCancel: () => {
+      cancels += 1;
+      themeAtCancel = document.documentElement.dataset.theme;
+    },
+  });
+  click(window, card(document, 'vhs'));
+  click(window, document.querySelector('.casu-cancel'));
+  assert.equal(cancels, 1, 'modal mounts close via onCancel');
+  assert.equal(themeAtCancel, 'hub',
+    'revert happens before onCancel fires');
+  assert.equal(document.documentElement.dataset.theme, 'hub');
+});
+
+test('cancel: destroy-triggered revert does not fire onCancel', () => {
+  const { window, document } = makePage();
+  let cancels = 0;
+  const handle = window.CasuThemes.mount(
+    document.getElementById('sel'),
+    { ...DASH, onCancel: () => { cancels += 1; } });
+  click(window, card(document, 'vhs'));
+  handle.destroy();
+  assert.equal(document.documentElement.dataset.theme, 'hub',
+    'destroy still reverts a dirty draft');
+  assert.equal(cancels, 0,
+    'onCancel is footer-Cancel only, no close recursion');
+});
+
+test('readonly: current badge on committed pick, no previewing', () => {
+  const cookie = {
+    v: 1, theme: 'terminal', random: false,
+    palettes: {}, font: null, fontLock: false,
+  };
+  const { window, document } = makePage({ cookie });
+  window.CasuThemes.mount(document.getElementById('sel'), {
+    ...DASH, readonly: true,
+  });
+  assert.deepEqual(badgeText(document, 'terminal'), ['current']);
+  assert.equal(
+    document.querySelector('.casu-card-previewing'), null);
+});
