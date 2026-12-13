@@ -1,5 +1,5 @@
 {
-    "_comment": "hub-language adapter: canonical tokens -> the shared direction-04 hub css variable vocabulary (--bg/--ink/--cream/--cyan/...), generalized from gigglebitch's adapter dec 13 2026 for the rollout batch (hub, plates, daily, essays, journal, living-wiki, lyrics, markus, suno, ipa, barback). gigglebitch keeps its own adapter (ide vocabulary + editor pins); this one adds the extra hub vars those properties use (--acc/--accent/--pane-bg/--topbar-bg/--ink-soft/...) as _derived so every palette reskins them too. separator has no hub var (--line serves). --shadow/--radius bind to structure tokens.",
+    "_comment": "hub-language adapter: canonical tokens -> the shared direction-04 hub css variable vocabulary (--bg/--ink/--cream/--cyan/...), generalized from gigglebitch's adapter dec 13 2026 for the rollout batch (hub, plates, daily, essays, journal, living-wiki, lyrics, markus, suno, ipa, barback). gigglebitch keeps its own adapter (ide vocabulary + editor pins); this one adds the extra hub vars those properties use (--acc/--accent/--pane-bg/--topbar-bg/--ink-soft/...) as _derived so every palette reskins them too. separator has no hub var (--line serves). --shadow/--radius bind to structure tokens. dec 13 2026 material pilot: _structureVars also bind border role styles/width and the rendered material vars (texture/motion/heading/card) via @name aliases, so hub-language properties that vendor material.css reskin materially, not just chromatically.",
     "_derived": {
         "--acc": "{positive}",
         "--accent": "{positive}",
@@ -65,7 +65,18 @@
         "--radius": "radius.card",
         "--radius-control": "radius.control",
         "--radius-sheet": "radius.sheet",
-        "--shadow": "shadow.value"
+        "--shadow": "shadow.value",
+        "--border-width": "border.width",
+        "--border-panel-style": "border.panelStyle",
+        "--border-control-style": "border.controlStyle",
+        "--border-separator-style": "border.separatorStyle",
+        "--texture-image": "@texture-image",
+        "--texture-size": "@texture-size",
+        "--texture-opacity": "@texture-opacity",
+        "--motion-animation": "@motion-animation",
+        "--heading-text-shadow": "@heading-text-shadow",
+        "--card-shadow": "@card-shadow",
+        "--card-backdrop-filter": "@card-backdrop-filter"
     },
     "attention": "--amber-bg",
     "background": "--bg",

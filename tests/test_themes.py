@@ -683,3 +683,59 @@ class TestPilotDistinctness(unittest.TestCase):
         self.assertEqual(nano["colors"]["background"], "#0a0a0a")
         self.assertEqual(nano["colors"]["text"], "#e8e8e8")
         self.assertEqual(nano["structure"]["texture"]["kind"], "none")
+
+
+class TestMaterialAdapters(unittest.TestCase):
+    """material pilot adapters: hub-language binds the material
+    roles into hub vocabulary; trackist gets its own adapter so it
+    can consume the shared lsdj/nanoloop definitions. other
+    adapters are batch work (CONTRACT.md)."""
+
+    def test_hub_language_binds_material_roles(self):
+        css = g.generate(load("vhs.json"),
+                         g.load_adapter("hub-language"))
+        self.assertIn("--border-panel-style: solid;", css)
+        self.assertIn("--border-separator-style: dashed;", css)
+        self.assertIn("--texture-image: var(--theme-texture-image);",
+                      css)
+        self.assertIn("--motion-animation: "
+                      "var(--theme-motion-animation);", css)
+        self.assertIn("--heading-text-shadow: "
+                      "var(--theme-heading-text-shadow);", css)
+        self.assertIn("--card-shadow: var(--theme-card-shadow);", css)
+
+    def test_trackist_adapter_maps_lsdj_and_nanoloop(self):
+        adapter = g.load_adapter("trackist")
+        css = g.generate(load("lsdj.json"), adapter)
+        got = rule_vars(css, ':root[data-theme="lsdj"]')
+        self.assertEqual(got["--bg-dark"], "#9bbc0f")
+        self.assertEqual(got["--bg-panel"], "#91b30f")
+        self.assertEqual(got["--text-main"], "#0f380f")
+        self.assertEqual(got["--border-color"], "#7c9f0f")
+        self.assertEqual(got["--accent-green"], "#306230")
+        self.assertEqual(got["--accent-cyan"], "#1f5a4a")
+        self.assertEqual(got["--accent-red"], "#8a2a2a")
+        self.assertEqual(got["--accent-pink"], "#7a3a5a")
+        self.assertIn("--border-panel-style: solid;", css)
+        self.assertIn("--texture-image: var(--theme-texture-image);",
+                      css)
+        nano = rule_vars(g.generate(load("nanoloop.json"), adapter),
+                         ':root[data-theme="nanoloop"]')
+        self.assertEqual(nano["--bg-dark"], "#0a0a0a")
+        self.assertEqual(nano["--text-main"], "#e8e8e8")
+        self.assertEqual(nano["--accent-amber"], "#e8c96a")
+
+    def test_adapter_rejects_bad_material_binding(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            os.makedirs(os.path.join(td, "adapters"))
+            with open(os.path.join(td, "adapters", "bad.json"),
+                      "w") as f:
+                json.dump({"_structureVars": {"--x": "@nope"}}, f)
+            orig = g.HERE
+            g.HERE = td
+            try:
+                with self.assertRaises(g.ThemeError):
+                    g.load_adapter("bad")
+            finally:
+                g.HERE = orig
