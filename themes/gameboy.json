@@ -32,7 +32,10 @@
   "structure": {
     "border": {
       "width": "3px",
-      "emphasisWidth": "3px"
+      "emphasisWidth": "3px",
+      "panelStyle": "solid",
+      "controlStyle": "solid",
+      "separatorStyle": "solid"
     },
     "shadow": {
       "style": "hard",
@@ -50,7 +53,8 @@
       "headingLetterSpacing": ".05em",
       "buttonCase": "uppercase",
       "buttonLetterSpacing": ".04em",
-      "lineHeight": 1.45
+      "lineHeight": 1.45,
+      "headingShadow": "offset"
     },
     "markers": {
       "section": "▶ "
@@ -67,6 +71,17 @@
       "card": "0px",
       "control": "0px",
       "sheet": "0px"
+    },
+    "texture": {
+      "kind": "halftone",
+      "intensity": 0.22,
+      "scale": "6px"
+    },
+    "motion": {
+      "kind": "none"
+    },
+    "chrome": {
+      "card": "boxed"
     }
   },
   "palettes": []

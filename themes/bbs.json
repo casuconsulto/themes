@@ -33,7 +33,10 @@
     "border": {
       "width": "3px",
       "style": "double",
-      "emphasisWidth": "3px"
+      "emphasisWidth": "3px",
+      "panelStyle": "double",
+      "controlStyle": "solid",
+      "separatorStyle": "double"
     },
     "shadow": {
       "style": "hard",
@@ -45,7 +48,7 @@
       "lineHeight": 1.45
     },
     "markers": {
-      "section": "\u2500\u2500 ",
+      "section": "── ",
       "groupClosed": "[+] ",
       "groupOpen": "[-] "
     },

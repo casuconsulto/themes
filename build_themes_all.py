@@ -23,7 +23,7 @@ ROOT = pathlib.Path(__file__).parent
 ORDER = [
     "hub", "phosphor", "terminal", "bbs", "classic", "gameboy",
     "c64", "vhs", "paper", "midnight", "synthwave", "studio",
-    "helm", "playa",
+    "helm", "playa", "lsdj", "nanoloop",
 ]
 
 

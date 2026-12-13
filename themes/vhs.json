@@ -39,6 +39,8 @@
       "intensity": 0.35
     },
     "typography": {
+      "headingCase": "uppercase",
+      "headingLetterSpacing": ".05em",
       "headingShadow": "chroma"
     },
     "markers": {
@@ -55,6 +57,22 @@
       "card": "6px",
       "control": "4px",
       "sheet": "6px"
+    },
+    "border": {
+      "width": "1px",
+      "emphasisWidth": "2px",
+      "panelStyle": "solid",
+      "controlStyle": "solid",
+      "separatorStyle": "dashed"
+    },
+    "texture": {
+      "kind": "tracking",
+      "intensity": 0.38,
+      "scale": "6px"
+    },
+    "motion": {
+      "kind": "tracking-drift",
+      "duration": "7s"
     }
   },
   "palettes": []

@@ -222,7 +222,7 @@ class TestGigglebitchAdapter(unittest.TestCase):
     def test_whole_catalogue_generates(self):
         adapter = g.load_adapter("gigglebitch")
         paths = glob.glob(os.path.join(ROOT, "themes", "*.json"))
-        self.assertEqual(len(paths), 14)
+        self.assertEqual(len(paths), 16)
         for path in paths:
             with open(path) as f:
                 theme = json.load(f)
@@ -256,7 +256,7 @@ class TestHubLanguageAdapter(unittest.TestCase):
     def test_whole_catalogue_generates_with_palettes(self):
         adapter = g.load_adapter("hub-language")
         paths = glob.glob(os.path.join(ROOT, "themes", "*.json"))
-        self.assertEqual(len(paths), 14)
+        self.assertEqual(len(paths), 16)
         for path in paths:
             with open(path) as f:
                 theme = json.load(f)
@@ -272,7 +272,7 @@ class TestHubLanguageAdapter(unittest.TestCase):
 
 class TestEveryAdapter(unittest.TestCase):
     """dec 13 rollout: every adapter in adapters/ must generate
-    the whole catalogue (14 themes, palettes included) without
+    the whole catalogue (16 themes, palettes included) without
     error — a broken adapter is a project that silently stops
     reskinning on the next regeneration."""
 
@@ -283,7 +283,7 @@ class TestEveryAdapter(unittest.TestCase):
         for path in glob.glob(os.path.join(ROOT, "themes", "*.json")):
             with open(path) as f:
                 themes.append(json.load(f))
-        self.assertEqual(len(themes), 14)
+        self.assertEqual(len(themes), 16)
         for apath in adapters:
             name = os.path.basename(apath)[:-5]
             adapter = g.load_adapter(name)
@@ -622,3 +622,64 @@ class TestMaterialLayer(unittest.TestCase):
         # no external fonts
         self.assertNotIn("@font-face", css)
         self.assertNotIn("http", css)
+
+
+class TestPilotDistinctness(unittest.TestCase):
+    """the pilot's whole point, as a signature test: the six pilot
+    themes must differ from each other in at least four material
+    properties. if a future edit collapses two of them back into
+    palette swaps, this fails instead of oz noticing by eye."""
+
+    MATERIAL_PROPS = [
+        "--theme-border-panel-style", "--theme-border-control-style",
+        "--theme-border-separator-style", "--theme-border-width",
+        "--theme-radius-card", "--theme-texture-image",
+        "--theme-texture-size", "--theme-texture-opacity",
+        "--theme-motion-animation", "--theme-heading-text-shadow",
+        "--theme-card-shadow", "--theme-card-backdrop-filter",
+        "--theme-typography-heading-case",
+        "--theme-typography-heading-letter-spacing",
+        "--theme-density-row-padding-y", "--theme-selection-bg",
+    ]
+
+    def signature(self, tid):
+        css = g.generate(load(f"{tid}.json"))
+        # structure rule is the second :root rule for the theme
+        rules = re.findall(
+            r':root\[data-theme="' + tid + r'"\] \{([^}]*)\}', css)
+        vars_ = {}
+        for rule in rules:
+            for decl in rule.split(";"):
+                decl = decl.strip()
+                if decl.startswith("--"):
+                    name, _, value = decl.partition(":")
+                    vars_[name.strip()] = value.strip()
+        return tuple(vars_[p] for p in self.MATERIAL_PROPS)
+
+    def test_pilot_themes_pairwise_distinct(self):
+        pilots = ["vhs", "gameboy", "paper", "lsdj", "nanoloop",
+                  "playa"]
+        sigs = {tid: self.signature(tid) for tid in pilots}
+        for i, a in enumerate(pilots):
+            for b in pilots[i + 1:]:
+                differing = sum(1 for x, y in zip(sigs[a], sigs[b])
+                                if x != y)
+                self.assertGreaterEqual(
+                    differing, 4,
+                    f"{a} vs {b}: only {differing} material "
+                    f"properties differ")
+
+    def test_trackist_extractions(self):
+        lsdj = load("lsdj.json")
+        self.assertEqual(lsdj["origin"], "trackist")
+        self.assertEqual(lsdj["font"]["preferred"], "heavydata")
+        self.assertEqual(lsdj["colors"]["background"], "#9bbc0f")
+        self.assertEqual(lsdj["colors"]["surface"], "#91b30f")
+        self.assertEqual(lsdj["colors"]["text"], "#0f380f")
+        self.assertEqual(lsdj["palettes"], [])
+        nano = load("nanoloop.json")
+        self.assertEqual(nano["origin"], "trackist")
+        self.assertEqual(nano["font"]["preferred"], "gohu")
+        self.assertEqual(nano["colors"]["background"], "#0a0a0a")
+        self.assertEqual(nano["colors"]["text"], "#e8e8e8")
+        self.assertEqual(nano["structure"]["texture"]["kind"], "none")

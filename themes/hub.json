@@ -65,6 +65,11 @@
       "card": "3px",
       "control": "2px",
       "sheet": "3px"
+    },
+    "texture": {
+      "kind": "halftone",
+      "intensity": 0.25,
+      "scale": "6px"
     }
   },
   "palettes": []

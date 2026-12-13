@@ -55,6 +55,11 @@
       "card": "10px",
       "control": "6px",
       "sheet": "10px"
+    },
+    "texture": {
+      "kind": "grid",
+      "intensity": 0.3,
+      "scale": "24px"
     }
   },
   "palettes": []

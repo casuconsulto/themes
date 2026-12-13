@@ -87,10 +87,20 @@ function click(window, node) {
 
 // ---- catalogue ---------------------------------------------------
 
-test('catalogue: 14 themes, canonical order, fonts union', () => {
-  assert.equal(catalogue.themes.length, 14);
+test('catalogue: 16 themes, canonical order, fonts union', () => {
+  assert.equal(catalogue.themes.length, 16);
   assert.equal(catalogue.themes[0].id, 'hub');
-  assert.equal(catalogue.themes.at(-1).id, 'playa');
+  assert.equal(catalogue.themes.at(-1).id, 'nanoloop');
+  // dec 13 material pilot: trackist extractions join the set,
+  // origin trackist, single default palette each
+  for (const id of ['lsdj', 'nanoloop']) {
+    const t = catalogue.themes.find((x) => x.id === id);
+    assert.equal(t.origin, 'trackist', id);
+    assert.equal(t.palettes.length, 0, id);
+    assert.equal(t.defaultPalette, null, id);
+  }
+  assert.equal(catalogue.themes.find((t) => t.id === 'lsdj').font,
+    'heavydata');
   assert.equal(catalogue.version, 1);
   assert.ok(catalogue.fonts.includes('gohu'));
   assert.ok(catalogue.fonts.includes('bigblueterm'));
@@ -327,7 +337,7 @@ test('locking captures the currently effective font', () => {
 
 test('unknown theme: default renders, cookie preserved', () => {
   const cookie = {
-    v: 1, theme: 'lsdj', random: false, palettes: {},
+    v: 1, theme: 'renoise', random: false, palettes: {},
     font: 'heavydata', fontLock: true,
   };
   const { window, document } = makePage({ cookie });
@@ -344,7 +354,7 @@ test('unknown theme: default renders, cookie preserved', () => {
 test('locked font not vendored here: theme font, cookie kept', () => {
   const cookie = {
     v: 1, theme: 'playa', random: false, palettes: {},
-    font: 'heavydata', fontLock: true,
+    font: 'not-vendored', fontLock: true,
   };
   const { window, document } = makePage({ cookie });
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
@@ -532,7 +542,7 @@ test('boot: applies cookie state pre-paint, writes nothing', () => {
 test('boot: unknown theme falls back to default', () => {
   const document = makeBootPage({
     cookie: {
-      v: 1, theme: 'lsdj', random: false, palettes: {},
+      v: 1, theme: 'renoise', random: false, palettes: {},
       font: null, fontLock: false,
     },
     attrs: { host: 'dashboard', defaultTheme: 'hub' },
@@ -616,7 +626,7 @@ test('vendored build emits the four static files', () => {
   const { catalogue: built, files } = buildVendored(out, {
     host: 'dashboard', defaultTheme: 'hub',
   }, ROOT);
-  assert.equal(built.themes.length, 14);
+  assert.equal(built.themes.length, 16);
   for (const f of ['selector.js', 'selector.css',
     'catalogue.json', 'boot-snippet.html']) {
     assert.ok(files.includes(f) && existsSync(join(out, f)), f);

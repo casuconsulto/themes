@@ -32,7 +32,10 @@
   "structure": {
     "border": {
       "width": "1px",
-      "style": "dashed"
+      "style": "dashed",
+      "panelStyle": "solid",
+      "controlStyle": "solid",
+      "separatorStyle": "dotted"
     },
     "shadow": {
       "style": "hard",
@@ -57,6 +60,14 @@
       "card": "2px",
       "control": "1px",
       "sheet": "2px"
+    },
+    "texture": {
+      "kind": "ruled",
+      "intensity": 0.32,
+      "scale": "28px"
+    },
+    "motion": {
+      "kind": "none"
     }
   },
   "palettes": []

@@ -53,6 +53,11 @@
       "card": "8px",
       "control": "5px",
       "sheet": "8px"
+    },
+    "texture": {
+      "kind": "scanlines",
+      "intensity": 0.3,
+      "scale": "3px"
     }
   },
   "palettes": [

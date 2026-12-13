@@ -36,7 +36,10 @@
     "border": {
       "emphasisWidth": "1px",
       "style": "solid",
-      "width": "1px"
+      "width": "1px",
+      "panelStyle": "dotted",
+      "controlStyle": "solid",
+      "separatorStyle": "dotted"
     },
     "chrome": {
       "card": "plain",

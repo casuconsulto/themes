@@ -60,6 +60,11 @@
       "card": "0px",
       "control": "0px",
       "sheet": "0px"
+    },
+    "texture": {
+      "kind": "scanlines",
+      "intensity": 0.18,
+      "scale": "3px"
     }
   },
   "palettes": [
