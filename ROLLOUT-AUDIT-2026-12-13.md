@@ -177,3 +177,45 @@ cloud-browser visual and oz phone checks still owed — not claimed.
 9. 343 source/canonical truth (oz call); game prod (project's call).
 10. bownser hardchats stale copy retire/update; queue-viewer
     registration decision.
+
+## material-layer pilot (dec 13, 2026, oz approved ~15:15 cst)
+
+oz: themes felt like palette+font swaps, vhs didn't feel vhs, la.playa
+settings dotted borders should change across themes; extract
+trackist themes; material design applies to trackist too.
+
+built: border role styles (panel/control/separator, css-native
+family incl. bevels), texture (halftone/ruled/scanlines/tracking/
+grid/paper, intensity capped 0.6), motion (tracking-drift/flicker,
+reduced-motion respected), chrome flat/boxed/beveled, heading
+offset shadow. generator renders material vars; shared
+`material.css` renders texture/borders/chrome/headings from vars
+only. pilot identities: vhs tracking+drift+chroma, gameboy chunky
+square halftone, paper ruled+margin rule, playa dotted (its
+material), lsdj + nanoloop extracted from trackist (origin
+trackist, catalogue 14 -> 16, single default palette each;
+trackist 34-palette library staying local is the open call).
+
+surfaces: plates (shared themes-hub.css now carries material +
+16 themes; other hub-language adopters stale until batch sync),
+tunes settings (16 offered, roles bound), trackist (consumes
+material layer under its deep reskins, lsdj/nanoloop from central
+definitions, same-id cookie verified both ways).
+
+deploys: themes preview+prod token-verified (catalogue 16 live),
+plates preview + prod ingest token-verified, tunes preview
+token-verified (prod held: deploy set carries other chats'
+unshipped session/handoff work), trackist preview token-verified
+only (prod/switch are oz's call). screenshot matrix:
+`pilot-screenshots/` (plates/tunes-settings/trackist x
+hub/playa/vhs/gameboy/paper/lsdj/nanoloop), regenerate with
+`node tools/screenshot-pilot.cjs`. oz phone check owed.
+
+batch plan if pilot proves out: material identities for remaining
+themes (hub/phosphor/terminal/bbs/classic/c64/midnight/synthwave/
+studio/helm — several already seeded), remaining trackist themes
+(renoise/fasttracker2/impulse/protracker/milky/famitracker/
+deflemask/sunvox) as central definitions + trackist consumption,
+adapter _structureVars for remaining adapters, sync hub-language
+adopters, bind roles per project, distinctness signature tests
+per surface.
