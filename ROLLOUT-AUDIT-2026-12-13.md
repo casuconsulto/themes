@@ -99,3 +99,81 @@ finish and doesn't count.
    layout checked at phone width, no `autocomplete="off"`.
 7. owed after: oz's phone check (cookie persistence, selector
    width) — device proof, can't be claimed from here.
+
+## final state — dec 13 2026 rollout run (oz authorized ~03:37 cst)
+
+foundation: `adapters/hub-language.json` generalized from
+gigglebitch's; shared adoption pattern in vercel-apps `shared/`
+(`css/themes-hub.css` all 14 + aliases + font faces,
+`js/theme-selector.js` mount/legacy-adoption/pet gate,
+`build-themes-hub.py`, `sync-themes.py` opted-in adopters only).
+glyph-field pale check now keys on computed `--bg` luminance
+(legacy `data-theme="light"` no longer emitted by adopters).
+themes-hub `data-font` remaps `--font-mono` only;
+`--font-display` stays project-authored.
+
+### prod live (preview token-verified first, then driver prod /
+ingest bundle, token observed live on canonical)
+
+- hub-language: plates, lyrics, markus, suno (index; 2,467 track
+  pages still legacy boot — generator pass owed), ipa, barback
+- docs (default theme playa, preserving its pink face; wiki face
+  adopted in same codebase, wiki prod deploy still manual
+  site.json mode flip — owed)
+- bespoke adapters: cybergnosis (canvas sprites don't reskin),
+  orchestration, recomp, kinesys (playground rebuild owed;
+  built playground stale vs src, not smuggled), music (build.py
+  manifest 627 vs assert 626 owed; generated pages adopted)
+- shell/ingest: rng, wordspace (inline css, gohu+system fonts),
+  trackist cookie convergence (own 11 themes; unknown global
+  theme falls back, cookie untouched; 284 pass / 1 pre-existing
+  fail)
+- parity: player full 14 (10 new themes are vendored
+  colors+structure on base chrome)
+
+contract proof (jsdom against canonical plates, real hosted
+selector): preview click writes no cookie; apply writes
+`casu-theme` v1; cookie honored on plates/ipa/tunes canonical
+with computed reskin. proof level: curl + jsdom + driver token.
+cloud-browser visual and oz phone checks still owed — not claimed.
+
+### adopted in source + preview-verified, prod held
+
+- projects-hub easter egg (pet mini-glitch, 7 pokes; default face
+  unchanged incl. magenta override) + hardchats full 14 — hub
+  deploy set carries other chats' dirty cad-pems/living-background
+  work; prod when that lands. hub subpaths still legacy, owed.
+- essays + journal — source ahead of canonical (lowercase titles)
+  and middleware phase 3/4 batch pending oz; prod held, preview live.
+- living-wiki-explorer — docs-site actually serves
+  wiki.casuconsulto.click; registry duplicate to settle; prod
+  held (would replace docs-site wiki). 1,146 static pages owed.
+- ozmos-343 — source/canonical title truth pending oz; preview only.
+  chrome reskins, webgl canvas doesn't.
+- game — canonical not live; preview only. button in footer.
+
+### held / not touched
+
+- daily — no clean source template; ssr renderer + index-static
+  are other chats' uncommitted work. adopt when that lands.
+- aohell (active build elsewhere), agenda/budget/digest (api),
+  baph + retention-pond-page (no source), queue-viewer
+  (unregistered — report only, still legacy toggle).
+
+### owed list
+
+1. oz phone check: cookie persistence across subdomains,
+   selector width/panel on device.
+2. cloud-browser visual pass per surface (jsdom proof only here).
+3. hub prod once deploy-set contamination lands; then hardchats
+   parity is live with it. hub subpath pages adoption.
+4. essays/journal prod with oz's middleware batch decision.
+5. wiki registry duplicate settle + wiki face prod deploy
+   (site.json mode flip in driver or manual).
+6. daily adoption after ssr work commits.
+7. suno track pages + living-wiki static corpus generator passes.
+8. kinesys playground rebuild decision; music 627th-track assert;
+   cybergnosis vite source port before any rebuild.
+9. 343 source/canonical truth (oz call); game prod (project's call).
+10. bownser hardchats stale copy retire/update; queue-viewer
+    registration decision.
