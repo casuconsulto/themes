@@ -233,6 +233,43 @@ class TestGigglebitchAdapter(unittest.TestCase):
         self.assertEqual(terminal.count("[data-palette="), 34)
 
 
+class TestHubLanguageAdapter(unittest.TestCase):
+    """dec 13 rollout: hub-language adapter generalized from
+    gigglebitch's for the direction-04 properties (hub, plates,
+    essays, journal, living-wiki, lyrics, markus, suno, ipa,
+    barback). one vendored stylesheet reskins all of them."""
+
+    def test_hub_and_paper_map_onto_hub_vars(self):
+        adapter = g.load_adapter("hub-language")
+        hub = rule_vars(g.generate(load("hub.json"), adapter),
+                        ':root[data-theme="hub"]')
+        self.assertEqual(hub["--bg"], "#050505")
+        self.assertEqual(hub["--ink"], "#eceade")
+        self.assertEqual(hub["--acc"], "#00ff66")
+        self.assertEqual(hub["--pane-bg"], "#0b0b0a")
+        paper = rule_vars(g.generate(load("paper.json"), adapter),
+                          ':root[data-theme="paper"]')
+        # legacy light pole lands on paper: light ground, dark ink
+        self.assertEqual(paper["--bg"], "#f7f2e7")
+        self.assertEqual(paper["--ink"], "#26221a")
+
+    def test_whole_catalogue_generates_with_palettes(self):
+        adapter = g.load_adapter("hub-language")
+        paths = glob.glob(os.path.join(ROOT, "themes", "*.json"))
+        self.assertEqual(len(paths), 14)
+        for path in paths:
+            with open(path) as f:
+                theme = json.load(f)
+            css = g.generate(theme, adapter)
+            self.assertIn(f':root[data-theme="{theme["id"]}"]', css)
+            for var in ("--bg:", "--ink:", "--topbar-bg:", "--acc:"):
+                self.assertIn(var, css, theme["id"])
+        terminal = g.generate(load("terminal.json"), adapter)
+        self.assertEqual(terminal.count("[data-palette="), 34)
+        bbs = g.generate(load("bbs.json"), adapter)
+        self.assertEqual(bbs.count("[data-palette="), 8)
+
+
 class TestTokenCoverage(unittest.TestCase):
     def test_canonical_emits_every_token(self):
         css = g.generate(load("playa.json"))

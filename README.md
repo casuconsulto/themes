@@ -81,6 +81,11 @@ state of the extraction (dec 11, 2026):
    adapters live in `adapters/<project>.json` and map canonical color
    tokens onto the project's variable names. the player adapter is
    the worked example. translation, not a renaming ceremony.
+   `adapters/hub-language.json` (dec 13 2026 rollout) is the shared
+   one for every direction-04 hub-language property — one vendored
+   stylesheet (`shared/css/themes-hub.css` in vercel-apps, built by
+   `shared/build-themes-hub.py`, synced by `shared/sync-themes.py`)
+   reskins all of them; bespoke properties keep one adapter each.
 
 3. link the vendored file, set `data-theme` (and `data-palette`) on
    `<html>`, and wire your picker to the theme's preferred font slug.
