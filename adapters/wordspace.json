@@ -1,5 +1,5 @@
 {
-    "_comment": "wordspace adapter: canonical tokens -> the standalone index vars (--bg/--panel/--ink/--accent/--good/--warn). --accent is the amber/brown accent so it takes warning, --warn takes danger; family colours (--c-*), graph edges and node stroke are _derived from canonical hues so the graph reskins with palettes. info/highlight/positive-on-* have no direct var beyond --good; canonical aliases in index.html derive the rest for selector.css. shadow/radius bind to structure tokens.",
+    "_comment": "wordspace adapter: canonical tokens -> the standalone index vars (--bg/--panel/--ink/--accent/--good/--warn). --accent is the amber/brown accent so it takes warning, --warn takes danger; family colours (--c-*), graph edges and node stroke are _derived from canonical hues so the graph reskins with palettes. info/highlight/positive-on-* have no direct var beyond --good; canonical aliases in index.html derive the rest for selector.css. shadow/radius bind to structure tokens. dec 13 2026 material batch: _structureVars bind the hub-language material set (border roles/width, texture/motion/heading/card rendered vars, radius trio, shadow) so vendoring material.css reskins materially.",
     "_derived": {
         "--accent-ink": "color-mix(in srgb, {warning} 72%, {text})",
         "--bg2": "color-mix(in srgb, {surface} 55%, {background})",
@@ -36,8 +36,21 @@
         "onHighlight"
     ],
     "_structureVars": {
+        "--border-control-style": "border.controlStyle",
+        "--border-panel-style": "border.panelStyle",
+        "--border-separator-style": "border.separatorStyle",
+        "--border-width": "border.width",
+        "--card-backdrop-filter": "@card-backdrop-filter",
+        "--card-shadow": "@card-shadow",
+        "--heading-text-shadow": "@heading-text-shadow",
+        "--motion-animation": "@motion-animation",
         "--radius": "radius.card",
-        "--shadow": "shadow.value"
+        "--radius-control": "radius.control",
+        "--radius-sheet": "radius.sheet",
+        "--shadow": "shadow.value",
+        "--texture-image": "@texture-image",
+        "--texture-opacity": "@texture-opacity",
+        "--texture-size": "@texture-size"
     },
     "attention": "--accent-bg",
     "background": "--bg",

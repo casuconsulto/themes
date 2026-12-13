@@ -1,5 +1,5 @@
 {
-    "_comment": "ozmos-343 adapter: canonical tokens -> the studio chrome variables in style.css (--bg-color/--text-primary/--text-muted/--accent-*). 343 keeps its own engine language (shared/README: do not touch its visuals) \u2014 this adapter reskins only the chrome vars that already exist; the webgl canvas colours inside engine.js are not variables and do not reskin. surface/border vars are translucent over the canvas, so they ride as _derived color-mix with transparent to keep that translucency in every theme. --accent-purple has no canonical token; derived from highlight+info. the rest of the canonical vocabulary rides as _derived so canonical --theme-* aliases resolve.",
+    "_comment": "ozmos-343 adapter: canonical tokens -> the studio chrome variables in style.css (--bg-color/--text-primary/--text-muted/--accent-*). 343 keeps its own engine language (shared/README: do not touch its visuals) \u2014 this adapter reskins only the chrome vars that already exist; the webgl canvas colours inside engine.js are not variables and do not reskin. surface/border vars are translucent over the canvas, so they ride as _derived color-mix with transparent to keep that translucency in every theme. --accent-purple has no canonical token; derived from highlight+info. the rest of the canonical vocabulary rides as _derived so canonical --theme-* aliases resolve. dec 13 2026 material batch: _structureVars bind the hub-language material set (border roles/width, texture/motion/heading/card rendered vars, radius trio, shadow) so vendoring material.css reskins materially.",
     "_derived": {
         "--accent-purple": "color-mix(in srgb, {highlight} 55%, {info})",
         "--amber-bg": "{attention}",
@@ -30,10 +30,21 @@
         "info"
     ],
     "_structureVars": {
+        "--border-control-style": "border.controlStyle",
+        "--border-panel-style": "border.panelStyle",
+        "--border-separator-style": "border.separatorStyle",
+        "--border-width": "border.width",
+        "--card-backdrop-filter": "@card-backdrop-filter",
+        "--card-shadow": "@card-shadow",
+        "--heading-text-shadow": "@heading-text-shadow",
+        "--motion-animation": "@motion-animation",
         "--radius": "radius.card",
         "--radius-control": "radius.control",
         "--radius-sheet": "radius.sheet",
-        "--shadow": "shadow.value"
+        "--shadow": "shadow.value",
+        "--texture-image": "@texture-image",
+        "--texture-opacity": "@texture-opacity",
+        "--texture-size": "@texture-size"
     },
     "background": "--bg-color",
     "highlight": "--accent-magenta",

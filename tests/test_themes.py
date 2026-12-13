@@ -222,7 +222,7 @@ class TestGigglebitchAdapter(unittest.TestCase):
     def test_whole_catalogue_generates(self):
         adapter = g.load_adapter("gigglebitch")
         paths = glob.glob(os.path.join(ROOT, "themes", "*.json"))
-        self.assertEqual(len(paths), 16)
+        self.assertEqual(len(paths), 24)
         for path in paths:
             with open(path) as f:
                 theme = json.load(f)
@@ -256,7 +256,7 @@ class TestHubLanguageAdapter(unittest.TestCase):
     def test_whole_catalogue_generates_with_palettes(self):
         adapter = g.load_adapter("hub-language")
         paths = glob.glob(os.path.join(ROOT, "themes", "*.json"))
-        self.assertEqual(len(paths), 16)
+        self.assertEqual(len(paths), 24)
         for path in paths:
             with open(path) as f:
                 theme = json.load(f)
@@ -272,7 +272,7 @@ class TestHubLanguageAdapter(unittest.TestCase):
 
 class TestEveryAdapter(unittest.TestCase):
     """dec 13 rollout: every adapter in adapters/ must generate
-    the whole catalogue (16 themes, palettes included) without
+    the whole catalogue (24 themes, palettes included) without
     error — a broken adapter is a project that silently stops
     reskinning on the next regeneration."""
 
@@ -283,7 +283,7 @@ class TestEveryAdapter(unittest.TestCase):
         for path in glob.glob(os.path.join(ROOT, "themes", "*.json")):
             with open(path) as f:
                 themes.append(json.load(f))
-        self.assertEqual(len(themes), 16)
+        self.assertEqual(len(themes), 24)
         for apath in adapters:
             name = os.path.basename(apath)[:-5]
             adapter = g.load_adapter(name)
@@ -739,3 +739,207 @@ class TestMaterialAdapters(unittest.TestCase):
                     g.load_adapter("bad")
             finally:
                 g.HERE = orig
+
+
+# dec 13 2026 material batch (oz approved ~15:58 cst): the pilot
+# proved the layer on six themes; the batch gives every remaining
+# central theme a material identity, extracts trackist's remaining
+# eight themes as central definitions, and binds the material roles
+# in every adapter. these tests are the batch's spec, written
+# before the definitions (red first, tdd process).
+BATCH_CENTRAL = ["hub", "phosphor", "terminal", "bbs", "classic",
+                 "c64", "midnight", "synthwave", "studio", "helm"]
+BATCH_TRACKIST = ["renoise", "fasttracker2", "impulse", "protracker",
+                  "milky", "famitracker", "deflemask", "sunvox"]
+ALL_THEMES = (["hub", "phosphor", "terminal", "bbs", "classic",
+               "gameboy", "c64", "vhs", "paper", "midnight",
+               "synthwave", "studio", "helm", "playa", "lsdj",
+               "nanoloop"] + BATCH_TRACKIST)
+
+
+class TestBatchDistinctness(TestPilotDistinctness):
+    """pairwise distinctness across the whole 24-theme catalogue,
+    same sixteen material properties as the pilot signature.
+    exceptions, if a pair ever needs one, are named here with the
+    reason — silently lowering the floor is not an option."""
+
+    # (a, b) -> reason the pair is allowed below four differing
+    # properties. empty: the batch identities clear the floor
+    # outright, tracker cousins included.
+    EXCEPTIONS = {}
+
+    def test_all_24_pairwise_distinct(self):
+        sigs = {tid: self.signature(tid) for tid in ALL_THEMES}
+        self.assertEqual(len(sigs), 24)
+        for i, a in enumerate(ALL_THEMES):
+            for b in ALL_THEMES[i + 1:]:
+                differing = sum(1 for x, y in zip(sigs[a], sigs[b])
+                                if x != y)
+                floor = 0 if (a, b) in self.EXCEPTIONS else 4
+                self.assertGreaterEqual(
+                    differing, floor,
+                    f"{a} vs {b}: only {differing} material "
+                    f"properties differ")
+
+
+class TestCentralMaterialIdentities(unittest.TestCase):
+    """the ten remaining central themes state a material identity:
+    border roles, texture, motion, and chrome are explicit in the
+    definition (no neutral defaults left unexplained). pins are
+    the identity's load-bearing tokens, not every value."""
+
+    # tid -> (panel, control, separator, texture kind, motion kind,
+    #         chrome card)
+    IDENTITIES = {
+        "hub": ("solid", "solid", "solid", "halftone", "none",
+                "boxed"),
+        "phosphor": ("solid", "solid", "solid", "scanlines",
+                     "flicker", "plain"),
+        "terminal": ("solid", "solid", "solid", "scanlines", "none",
+                     "flat"),
+        "bbs": ("double", "solid", "double", "none", "none",
+                "boxed"),
+        "classic": ("groove", "outset", "ridge", "paper", "none",
+                    "beveled"),
+        "c64": ("solid", "solid", "double", "grid", "none",
+                "boxed-sections"),
+        "midnight": ("solid", "solid", "solid", "none", "none",
+                     "glass"),
+        "synthwave": ("solid", "solid", "dashed", "grid",
+                      "tracking-drift", "plain"),
+        "studio": ("groove", "outset", "groove", "halftone", "none",
+                   "accent-edge"),
+        "helm": ("solid", "solid", "dashed", "grid", "none",
+                 "glass"),
+    }
+
+    def test_identities_stated_and_pinned(self):
+        for tid, (panel, control, separator, texture, motion,
+                  card) in self.IDENTITIES.items():
+            theme = load(f"{tid}.json")
+            structure = theme["structure"]
+            with self.subTest(theme=tid):
+                # stated, not inherited: the batch rule
+                self.assertEqual(
+                    structure["border"]["panelStyle"], panel)
+                self.assertEqual(
+                    structure["border"]["controlStyle"], control)
+                self.assertEqual(
+                    structure["border"]["separatorStyle"], separator)
+                self.assertEqual(structure["texture"]["kind"],
+                                 texture)
+                self.assertEqual(structure["motion"]["kind"], motion)
+                self.assertEqual(structure["chrome"]["card"], card)
+                self.assertLessEqual(
+                    structure["texture"]["intensity"],
+                    g.TEXTURE_INTENSITY_MAX)
+
+
+class TestTrackistBatchExtractions(unittest.TestCase):
+    """trackist's remaining eight themes as central definitions:
+    origin trackist, single default palette each (the 34-palette
+    library stays trackist-local, open call), ids and fonts
+    identical to trackist's js/themes.js THEMES, colors from each
+    theme's default palette in tools/palettes.json through the
+    gen-themes.py derivation (surface = bg toward text 7%, etc.),
+    muted brightened where the derivation failed the contrast
+    gate (documented in schema.md)."""
+
+    # tid -> (font, background, text) from trackist source
+    EXPECTED = {
+        "renoise": ("gohu", "#121214", "#d0d0d8"),
+        "fasttracker2": ("proggyclean", "#000000", "#ffffff"),
+        "impulse": ("3270", "#1d1f21", "#c5c8c6"),
+        "protracker": ("bigblueterm", "#0055aa", "#ffffff"),
+        "milky": ("mononoki", "#21252b", "#abb2bf"),
+        "famitracker": ("departuremono", "#101014", "#fcfcfc"),
+        "deflemask": ("hack", "#011627", "#d6deeb"),
+        "sunvox": ("monoid", "#161616", "#f2f4f8"),
+    }
+
+    # tid -> (panel, control, separator, texture, chrome card),
+    # distilled from the deep reskins in trackist style.css
+    IDENTITIES = {
+        "renoise": ("solid", "solid", "solid", "none", "plain"),
+        "fasttracker2": ("double", "inset", "double", "none",
+                         "boxed"),
+        "impulse": ("inset", "outset", "groove", "paper",
+                    "beveled"),
+        "protracker": ("solid", "outset", "solid", "halftone",
+                       "boxed"),
+        "milky": ("solid", "solid", "solid", "none", "plain"),
+        "famitracker": ("solid", "solid", "solid", "scanlines",
+                        "boxed"),
+        "deflemask": ("solid", "solid", "solid", "grid",
+                      "accent-edge"),
+        "sunvox": ("dashed", "dashed", "dashed", "halftone",
+                   "plain"),
+    }
+
+    def test_extractions(self):
+        for tid, (font, background, text) in self.EXPECTED.items():
+            theme = load(f"{tid}.json")
+            with self.subTest(theme=tid):
+                self.assertEqual(theme["id"], tid)
+                self.assertEqual(theme["origin"], "trackist")
+                self.assertEqual(theme["font"]["preferred"], font)
+                self.assertEqual(theme["palettes"], [])
+                self.assertEqual(theme["colors"]["background"],
+                                 background)
+                self.assertEqual(theme["colors"]["text"], text)
+                g.validate(theme)  # contrast gate included
+                panel, control, separator, texture, card = \
+                    self.IDENTITIES[tid]
+                structure = theme["structure"]
+                self.assertEqual(
+                    structure["border"]["panelStyle"], panel)
+                self.assertEqual(
+                    structure["border"]["controlStyle"], control)
+                self.assertEqual(
+                    structure["border"]["separatorStyle"], separator)
+                self.assertEqual(structure["texture"]["kind"],
+                                 texture)
+                self.assertEqual(structure["chrome"]["card"], card)
+
+    def test_trackist_adapter_maps_batch_themes(self):
+        adapter = g.load_adapter("trackist")
+        renoise = rule_vars(
+            g.generate(load("renoise.json"), adapter),
+            ':root[data-theme="renoise"]')
+        self.assertEqual(renoise["--bg-dark"], "#121214")
+        self.assertEqual(renoise["--text-main"], "#d0d0d8")
+        self.assertEqual(renoise["--accent-amber"], "#e5a00d")
+        sunvox = g.generate(load("sunvox.json"), adapter)
+        self.assertIn("--border-panel-style: dashed;", sunvox)
+
+
+class TestEveryAdapterBindsMaterial(unittest.TestCase):
+    """batch: every adapter binds the hub-language material set
+    (border roles/width, texture/motion/heading/card rendered
+    vars, radius trio, shadow) so any project vendoring
+    material.css reskins materially. hub-language was the pilot
+    pattern; no adapter is left as a colors-only mapping."""
+
+    MATERIAL_VARS = [
+        "--radius", "--radius-control", "--radius-sheet",
+        "--shadow", "--border-width", "--border-panel-style",
+        "--border-control-style", "--border-separator-style",
+        "--texture-image", "--texture-size", "--texture-opacity",
+        "--motion-animation", "--heading-text-shadow",
+        "--card-shadow", "--card-backdrop-filter",
+    ]
+
+    def test_every_adapter_binds_material_roles(self):
+        for apath in sorted(glob.glob(
+                os.path.join(ROOT, "adapters", "*.json"))):
+            name = os.path.basename(apath)[:-5]
+            adapter = g.load_adapter(name)
+            bound = adapter.get("_structureVars") or {}
+            for var in self.MATERIAL_VARS:
+                self.assertIn(var, bound, f"{name} missing {var}")
+            css = g.generate(load("vhs.json"), adapter)
+            self.assertIn(
+                "--texture-image: var(--theme-texture-image);", css,
+                name)
+            self.assertIn("--border-separator-style: dashed;", css,
+                          name)

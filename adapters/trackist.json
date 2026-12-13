@@ -1,5 +1,5 @@
 {
-    "_comment": "trackist adapter (dec 13 2026 material pilot): canonical tokens -> trackist's variable vocabulary (--bg-dark/--bg-panel/--text-main/--border-color/--accent-*), so trackist can consume the shared lsdj/nanoloop definitions instead of keeping private copies. separator/dim have no direct var (border-color serves; text-dim is muted). derived vars approximate trackist's generated shades from resolved colors \u2014 exact for the extracted lsdj/nanoloop values where noted in schema.md, close elsewhere; trackist's 34-palette library stays local (open call, CONTRACT.md). _structureVars bind border roles + rendered material vars via @name.",
+    "_comment": "trackist adapter (dec 13 2026 material pilot): canonical tokens -> trackist's variable vocabulary (--bg-dark/--bg-panel/--text-main/--border-color/--accent-*), so trackist can consume the shared trackist definitions (lsdj/nanoloop pilot, the remaining eight in the dec 13 batch) instead of keeping private copies. separator/dim have no direct var (border-color serves; text-dim is muted). derived vars approximate trackist's generated shades from resolved colors \u2014 exact for the extracted values where noted in schema.md, close elsewhere; trackist's 34-palette library stays local (open call, CONTRACT.md). _structureVars bind border roles + rendered material vars via @name. dec 13 2026 material batch: _structureVars bind the hub-language material set (border roles/width, texture/motion/heading/card rendered vars, radius trio, shadow) so vendoring material.css reskins materially.",
     "_order": [
         "background",
         "surface",
@@ -38,6 +38,9 @@
     },
     "_structureVars": {
         "--radius": "radius.card",
+        "--radius-control": "radius.control",
+        "--radius-sheet": "radius.sheet",
+        "--shadow": "shadow.value",
         "--border-width": "border.width",
         "--border-panel-style": "border.panelStyle",
         "--border-control-style": "border.controlStyle",
