@@ -52,9 +52,31 @@
     "onHighlight": "#eceee8"
   },
   "structure": {
+    "border": {
+      "width": "2px",
+      "emphasisWidth": "2px",
+      "panelStyle": "groove",
+      "controlStyle": "outset",
+      "separatorStyle": "ridge"
+    },
     "shadow": {
       "style": "soft",
       "value": "0 6px 24px #28302104"
+    },
+    "typography": {
+      "headingCase": "none",
+      "headingLetterSpacing": "0",
+      "buttonCase": "none",
+      "buttonLetterSpacing": "0",
+      "headingShadow": "none",
+      "lineHeight": 1.55
+    },
+    "markers": {
+      "section": ""
+    },
+    "selection": {
+      "background": "default",
+      "color": "default"
     },
     "density": {
       "scale": "roomy",
@@ -62,12 +84,20 @@
     },
     "chrome": {
       "topbar": "plain",
-      "card": "plain"
+      "card": "beveled"
     },
     "radius": {
       "card": "16px",
       "control": "10px",
       "sheet": "16px"
+    },
+    "texture": {
+      "kind": "paper",
+      "intensity": 0.1,
+      "scale": "6px"
+    },
+    "motion": {
+      "kind": "none"
     }
   },
   "palettes": []

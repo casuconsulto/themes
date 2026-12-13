@@ -45,6 +45,9 @@
     "typography": {
       "headingCase": "uppercase",
       "headingLetterSpacing": ".07em",
+      "buttonCase": "uppercase",
+      "buttonLetterSpacing": ".05em",
+      "headingShadow": "none",
       "lineHeight": 1.45
     },
     "markers": {
@@ -61,12 +64,21 @@
       "rowPaddingY": "10px"
     },
     "chrome": {
-      "topbar": "pane"
+      "topbar": "pane",
+      "card": "boxed"
     },
     "radius": {
       "card": "0px",
       "control": "0px",
       "sheet": "0px"
+    },
+    "texture": {
+      "kind": "none",
+      "intensity": 0,
+      "scale": "6px"
+    },
+    "motion": {
+      "kind": "none"
     }
   },
   "palettes": [

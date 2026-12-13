@@ -32,7 +32,10 @@
   "structure": {
     "border": {
       "width": "2px",
-      "emphasisWidth": "2px"
+      "emphasisWidth": "2px",
+      "panelStyle": "solid",
+      "controlStyle": "solid",
+      "separatorStyle": "solid"
     },
     "shadow": {
       "style": "hard",
@@ -46,9 +49,12 @@
       "kind": "halftone"
     },
     "typography": {
+      "headingCase": "none",
+      "headingLetterSpacing": "0",
       "buttonCase": "uppercase",
       "buttonLetterSpacing": ".04em",
-      "headingShadow": "chroma"
+      "headingShadow": "chroma",
+      "lineHeight": 1.5
     },
     "markers": {
       "section": "▸ ",
@@ -59,7 +65,16 @@
       "color": "background"
     },
     "focus": {
-      "outlineColor": "info"
+      "outlineWidth": "2px",
+      "outlineColor": "info",
+      "outlineOffset": "2px"
+    },
+    "density": {
+      "scale": "normal",
+      "rowPaddingY": "12px"
+    },
+    "chrome": {
+      "card": "boxed"
     },
     "radius": {
       "card": "3px",
@@ -70,6 +85,9 @@
       "kind": "halftone",
       "intensity": 0.25,
       "scale": "6px"
+    },
+    "motion": {
+      "kind": "none"
     }
   },
   "palettes": []

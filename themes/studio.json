@@ -31,8 +31,11 @@
   },
   "structure": {
     "border": {
-      "width": "1px",
-      "emphasisWidth": "6px"
+      "width": "2px",
+      "emphasisWidth": "6px",
+      "panelStyle": "groove",
+      "controlStyle": "outset",
+      "separatorStyle": "groove"
     },
     "shadow": {
       "style": "inset",
@@ -40,7 +43,11 @@
     },
     "typography": {
       "headingCase": "uppercase",
-      "headingLetterSpacing": ".09em"
+      "headingLetterSpacing": ".09em",
+      "buttonCase": "uppercase",
+      "buttonLetterSpacing": ".06em",
+      "headingShadow": "none",
+      "lineHeight": 1.45
     },
     "markers": {
       "section": "● "
@@ -61,6 +68,14 @@
       "card": "6px",
       "control": "4px",
       "sheet": "6px"
+    },
+    "texture": {
+      "kind": "halftone",
+      "intensity": 0.12,
+      "scale": "4px"
+    },
+    "motion": {
+      "kind": "none"
     }
   },
   "palettes": []

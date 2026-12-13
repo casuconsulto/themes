@@ -30,6 +30,13 @@
     "onHighlight": "#b9ffc9"
   },
   "structure": {
+    "border": {
+      "width": "1px",
+      "emphasisWidth": "1px",
+      "panelStyle": "solid",
+      "controlStyle": "solid",
+      "separatorStyle": "solid"
+    },
     "shadow": {
       "style": "glow",
       "value": "0 0 18px rgba(0,255,102,.13)"
@@ -39,6 +46,10 @@
       "intensity": 0.5
     },
     "typography": {
+      "headingCase": "uppercase",
+      "headingLetterSpacing": ".06em",
+      "buttonCase": "uppercase",
+      "buttonLetterSpacing": ".04em",
       "headingShadow": "glow",
       "lineHeight": 1.55
     },
@@ -49,6 +60,13 @@
       "background": "positive",
       "color": "background"
     },
+    "density": {
+      "scale": "normal",
+      "rowPaddingY": "12px"
+    },
+    "chrome": {
+      "card": "plain"
+    },
     "radius": {
       "card": "8px",
       "control": "5px",
@@ -58,6 +76,10 @@
       "kind": "scanlines",
       "intensity": 0.3,
       "scale": "3px"
+    },
+    "motion": {
+      "kind": "flicker",
+      "duration": "4s"
     }
   },
   "palettes": [
