@@ -284,13 +284,62 @@
               "enum": [
                 "solid",
                 "double",
-                "dashed"
+                "dashed",
+                "dotted"
               ],
               "default": "solid"
             },
             "emphasisWidth": {
               "type": "string",
               "default": "1px"
+            },
+            "panelStyle": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "dashed",
+                "dotted",
+                "double",
+                "groove",
+                "ridge",
+                "inset",
+                "outset",
+                "none"
+              ],
+              "default": "solid",
+              "description": "material layer border role; omitted = inherits border.style"
+            },
+            "controlStyle": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "dashed",
+                "dotted",
+                "double",
+                "groove",
+                "ridge",
+                "inset",
+                "outset",
+                "none"
+              ],
+              "default": "solid",
+              "description": "material layer border role; omitted = inherits border.style"
+            },
+            "separatorStyle": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "dashed",
+                "dotted",
+                "double",
+                "groove",
+                "ridge",
+                "inset",
+                "outset",
+                "none"
+              ],
+              "default": "solid",
+              "description": "material layer border role; omitted = inherits border.style"
             }
           }
         },
@@ -387,7 +436,8 @@
               "enum": [
                 "none",
                 "chroma",
-                "glow"
+                "glow",
+                "offset"
               ],
               "default": "none"
             },
@@ -492,6 +542,9 @@
               "type": "string",
               "enum": [
                 "plain",
+                "flat",
+                "boxed",
+                "beveled",
                 "accent-edge",
                 "glass",
                 "boxed-sections"
@@ -501,6 +554,57 @@
             "cardBlur": {
               "type": "string",
               "default": "0"
+            }
+          }
+        },
+        "texture": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "none",
+                "halftone",
+                "ruled",
+                "scanlines",
+                "tracking",
+                "grid",
+                "paper"
+              ],
+              "default": "none"
+            },
+            "intensity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.6,
+              "default": 0.2,
+              "description": "legibility cap 0.6; generator rejects above"
+            },
+            "scale": {
+              "type": "string",
+              "default": "6px",
+              "description": "css length: texture period"
+            }
+          }
+        },
+        "motion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "none",
+                "tracking-drift",
+                "flicker"
+              ],
+              "default": "none"
+            },
+            "duration": {
+              "type": "string",
+              "default": "8s",
+              "description": "css time; material.css always respects prefers-reduced-motion"
             }
           }
         }

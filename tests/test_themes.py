@@ -520,3 +520,105 @@ class TestOrigin(unittest.TestCase):
         theme["origin"] = "La Playa!"
         with self.assertRaises(g.ThemeError):
             g.validate(theme)
+
+
+class TestMaterialLayer(unittest.TestCase):
+    """dec 13 2026 material-layer pilot (oz approved): themes felt
+    like palette+font swaps because structure tokens were emitted
+    as vars nobody rendered. border roles, texture, and motion are
+    now tokens the generator renders into material vars, and the
+    shared material.css binds them to generic roles."""
+
+    def test_bad_material_values_rejected(self):
+        cases = [
+            {"border": {"panelStyle": "wavy"}},
+            {"border": {"separatorStyle": "groovy"}},
+            {"texture": {"kind": "sparkles"}},
+            {"texture": {"kind": "scanlines", "intensity": 0.61}},
+            {"texture": {"kind": "scanlines", "intensity": -0.1}},
+            {"texture": {"scale": "huge"}},
+            {"motion": {"kind": "spin"}},
+            {"motion": {"kind": "flicker", "duration": "fast"}},
+            {"chrome": {"card": "floating"}},
+            {"typography": {"headingShadow": "neon"}},
+        ]
+        for structure in cases:
+            theme = load("playa.json")
+            theme["structure"].update(structure)
+            with self.subTest(structure=structure):
+                with self.assertRaises(g.ThemeError):
+                    g.validate(theme)
+
+    def test_texture_intensity_at_cap_validates(self):
+        theme = load("playa.json")
+        theme["structure"]["texture"] = {"kind": "tracking",
+                                         "intensity": 0.6}
+        g.validate(theme)
+
+    def test_role_styles_inherit_legacy_border_style(self):
+        theme = load("playa.json")
+        theme["structure"]["border"] = {"style": "dotted"}
+        resolved = g.resolved_structure(theme)["border"]
+        self.assertEqual(resolved["panelStyle"], "dotted")
+        self.assertEqual(resolved["controlStyle"], "dotted")
+        self.assertEqual(resolved["separatorStyle"], "dotted")
+        # an explicit role wins over the legacy style
+        theme["structure"]["border"]["separatorStyle"] = "dashed"
+        resolved = g.resolved_structure(theme)["border"]
+        self.assertEqual(resolved["separatorStyle"], "dashed")
+        self.assertEqual(resolved["panelStyle"], "dotted")
+        # no border group at all: neutral solid
+        del theme["structure"]["border"]
+        resolved = g.resolved_structure(theme)["border"]
+        self.assertEqual(resolved["panelStyle"], "solid")
+
+    def test_material_vars_rendered_canonical_and_adapter(self):
+        theme = load("playa.json")
+        theme["structure"]["texture"] = {"kind": "tracking",
+                                         "intensity": 0.4,
+                                         "scale": "6px"}
+        theme["structure"]["motion"] = {"kind": "tracking-drift",
+                                        "duration": "7s"}
+        theme["structure"]["typography"]["headingShadow"] = "chroma"
+        for adapter in (None, g.load_adapter("hub-language")):
+            css = g.generate(theme, adapter)
+            for var in ("--theme-texture-image:",
+                        "--theme-texture-size:",
+                        "--theme-texture-opacity: 0.4;",
+                        "--theme-motion-animation:",
+                        "theme-tracking-drift 7s",
+                        "--theme-heading-text-shadow:",
+                        "--theme-card-shadow:",
+                        "--theme-card-backdrop-filter:",
+                        "--theme-border-panel-style:",
+                        "--theme-border-control-style:",
+                        "--theme-border-separator-style:"):
+                self.assertIn(var, css, var)
+        # texture recipe is baked from theme colors (adapter output
+        # has no --theme-* color vars to reference)
+        self.assertIn("#ff00c8", g.generate(
+            theme, g.load_adapter("hub-language")))
+
+    def test_neutral_defaults_render_neutral_material(self):
+        css = g.generate(load("playa.json"))
+        self.assertIn("--theme-texture-image: none;", css)
+        self.assertIn("--theme-texture-opacity: 0;", css)
+        self.assertIn("--theme-motion-animation: none;", css)
+        self.assertIn("--theme-heading-text-shadow: none;", css)
+        self.assertIn("--theme-card-backdrop-filter: none;", css)
+
+    def test_material_css_contract(self):
+        with open(os.path.join(ROOT, "material.css")) as f:
+            css = f.read()
+        self.assertIn("prefers-reduced-motion", css)
+        self.assertIn("pointer-events: none", css)
+        self.assertIn("body::before", css)
+        self.assertIn("var(--theme-texture-image", css)
+        self.assertIn("var(--theme-motion-animation", css)
+        self.assertIn("@keyframes theme-tracking-drift", css)
+        self.assertIn("@keyframes theme-flicker", css)
+        # no per-theme selectors: material.css renders from vars only
+        self.assertNotIn("data-theme", css)
+        # no external fonts
+        self.assertNotIn("@font-face", css)
+        self.assertNotIn("http", css)

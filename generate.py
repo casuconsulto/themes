@@ -65,7 +65,13 @@ CONTRAST_PAIRS = [("text", "background"), ("text", "surface"),
 # states only what makes it itself.
 STRUCTURE_DEFAULTS = {
     "radius": {"card": "8px", "control": "8px", "sheet": "14px"},
-    "border": {"width": "1px", "style": "solid", "emphasisWidth": "1px"},
+    # border role styles (panel/control/separator) are the material
+    # layer: one legacy style for everything is how dotted settings
+    # borders stayed a local hack. defaults here are placeholders —
+    # resolved_structure inherits the legacy style per role.
+    "border": {"width": "1px", "style": "solid", "emphasisWidth": "1px",
+               "panelStyle": "solid", "controlStyle": "solid",
+               "separatorStyle": "solid"},
     "shadow": {"style": "soft", "value": "0 8px 28px rgba(0,0,0,.65)"},
     "overlay": {"kind": "none", "intensity": 0.2},
     "background": {"kind": "flat"},
@@ -81,23 +87,46 @@ STRUCTURE_DEFAULTS = {
               "outlineOffset": "2px"},
     "density": {"scale": "normal", "rowPaddingY": "12px"},
     "chrome": {"topbar": "plain", "card": "plain", "cardBlur": "0"},
+    # material layer (dec 13 2026 pilot): texture is the surface
+    # grain (tracking lines, ruled paper, halftone dots), motion is
+    # how that grain moves. intensity is capped at 0.6 — past that
+    # the texture stops being material and starts eating the text.
+    "texture": {"kind": "none", "intensity": 0.2, "scale": "6px"},
+    "motion": {"kind": "none", "duration": "8s"},
 }
+
+# legibility cap for texture.intensity (schema.md, material layer)
+TEXTURE_INTENSITY_MAX = 0.6
+
+# the css-native border-style family. groove/ridge/inset/outset are
+# the bevels: they render from the border color alone, no extra
+# tokens, which is why the role enum is exactly this set.
+BORDER_STYLES = ["solid", "dashed", "dotted", "double", "groove",
+                 "ridge", "inset", "outset", "none"]
 
 ENUMS = {
     "scheme": ["dark", "light", "auto"],
-    "structure.border.style": ["solid", "double", "dashed"],
+    "structure.border.style": ["solid", "double", "dashed", "dotted"],
+    "structure.border.panelStyle": BORDER_STYLES,
+    "structure.border.controlStyle": BORDER_STYLES,
+    "structure.border.separatorStyle": BORDER_STYLES,
     "structure.shadow.style": ["none", "hard", "soft", "glow", "inset"],
     "structure.overlay.kind": ["none", "scanlines", "halftone",
                                "halftone-scanlines", "grid-floor", "frame"],
     "structure.background.kind": ["flat", "halftone", "gradient"],
     "structure.typography.headingCase": ["none", "uppercase", "lowercase"],
     "structure.typography.buttonCase": ["none", "uppercase", "lowercase"],
-    "structure.typography.headingShadow": ["none", "chroma", "glow"],
+    "structure.typography.headingShadow": ["none", "chroma", "glow",
+                                           "offset"],
     "structure.markers.cursor": ["none", "block-blink"],
     "structure.density.scale": ["compact", "normal", "roomy"],
     "structure.chrome.topbar": ["plain", "pane", "boxed", "titlebar-dots"],
-    "structure.chrome.card": ["plain", "accent-edge", "glass",
-                              "boxed-sections"],
+    "structure.chrome.card": ["plain", "flat", "boxed", "beveled",
+                              "accent-edge", "glass", "boxed-sections"],
+    "structure.texture.kind": ["none", "halftone", "ruled",
+                               "scanlines", "tracking", "grid",
+                               "paper"],
+    "structure.motion.kind": ["none", "tracking-drift", "flicker"],
 }
 
 TOP_KEYS = {"id", "name", "description", "origin", "scheme",
@@ -110,6 +139,7 @@ COLOR = re.compile(
     r"^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%]+\)|color-mix\(.+\)|"
     r"var\(--[a-z0-9-]+\)|transparent)$")
 LENGTH = re.compile(r"^-?(\d+(\.\d+)?|\.\d+)(px|em|rem|%|vh|vw)?$")
+TIME = re.compile(r"^(\d+(\.\d+)?|\.\d+)(ms|s)$")
 
 
 class ThemeError(Exception):
@@ -285,10 +315,20 @@ def _check_structure(structure):
                     raise ThemeError(
                         f"{path}: {value!r} not in {ENUMS[path]}")
             elif token in ("intensity", "lineHeight"):
-                if not isinstance(value, (int, float)):
+                if not isinstance(value, (int, float)) or \
+                        isinstance(value, bool):
                     raise ThemeError(f"{path}: must be a number")
+                if group == "texture" and token == "intensity" and \
+                        not 0 <= value <= TEXTURE_INTENSITY_MAX:
+                    raise ThemeError(
+                        f"{path}: texture intensity must be "
+                        f"0-{TEXTURE_INTENSITY_MAX} (legibility cap)")
                 if token == "intensity" and not 0 <= value <= 1:
                     raise ThemeError(f"{path}: intensity must be 0-1")
+            elif group == "motion" and token == "duration":
+                if not isinstance(value, str) or not TIME.match(value):
+                    raise ThemeError(
+                        f"{path}: not a css time: {value!r}")
             elif group == "markers":
                 if not isinstance(value, str):
                     raise ThemeError(f"{path}: must be a string")
@@ -412,6 +452,13 @@ def resolved_structure(theme):
     for group, defaults in STRUCTURE_DEFAULTS.items():
         out[group] = dict(defaults)
         out[group].update(given.get(group) or {})
+    # border roles inherit the legacy style when omitted, so every
+    # pre-material definition keeps its exact borders (paper dashed
+    # everywhere, bbs double everywhere) until it states roles.
+    given_border = given.get("border") or {}
+    for role in ("panelStyle", "controlStyle", "separatorStyle"):
+        if role not in given_border:
+            out["border"][role] = out["border"]["style"]
     return out
 
 
@@ -447,6 +494,188 @@ def _header(theme, adapter):
         f"{theme['font']['preferred']}). */",
         "",
     ]
+
+
+def _mix(color, pct):
+    """color at pct% over transparent, as a css color-mix."""
+    return f"color-mix(in srgb, {color} {pct}%, transparent)"
+
+
+def material_vars(structure, colors):
+    """rendered material vars: tokens -> css material.css can paint.
+
+    the diagnosis behind the material layer (dec 13 2026): structure
+    tokens were emitted as vars and then nothing rendered them, so
+    themes felt like palette+font swaps. these vars are the rendered
+    form — gradient recipes, animation shorthands, text shadows —
+    computed here so material.css needs no per-theme selectors and
+    no knowledge of token semantics. recipes bake the resolved
+    colors in (adapter output has no --theme-* color vars to
+    reference); palette switches recolor components but not the
+    grain, which is acceptable: grain is identity, not palette.
+
+    alpha is capped twice: recipe colors sit at fixed mixes and
+    --theme-texture-opacity carries texture.intensity (<= 0.6), so
+    the layer can never out-shout the text above it.
+    """
+    tex = structure["texture"]
+    kind, scale = tex["kind"], tex["scale"]
+    text, info = colors["text"], colors["info"]
+    highlight, danger = colors["highlight"], colors["danger"]
+    if kind == "none":
+        image, size, opacity = "none", "auto", "0"
+    elif kind == "scanlines":
+        image = (f"repeating-linear-gradient(0deg, "
+                 f"{_mix(text, 65)} 0 1px, transparent 1px {scale})")
+        size, opacity = "auto", str(tex["intensity"])
+    elif kind == "tracking":
+        # vhs: a fat mis-tracked band in the hot accent crawling
+        # over fine scanlines in the info accent. two layers, one
+        # drift animation (motion.tracking-drift) moves both.
+        image = (
+            f"repeating-linear-gradient(0deg, "
+            f"{_mix(highlight, 50)} 0 2px, transparent 2px "
+            f"calc({scale} * 14)), "
+            f"repeating-linear-gradient(0deg, "
+            f"{_mix(info, 45)} 0 1px, transparent 1px {scale})")
+        size, opacity = "auto", str(tex["intensity"])
+    elif kind == "halftone":
+        image = (f"radial-gradient(circle, {_mix(text, 60)} 1px, "
+                 f"transparent 1.6px)")
+        size, opacity = f"{scale} {scale}", str(tex["intensity"])
+    elif kind == "grid":
+        line = _mix(text, 45)
+        image = (f"linear-gradient({line} 1px, transparent 1px), "
+                 f"linear-gradient(90deg, {line} 1px, "
+                 f"transparent 1px)")
+        size, opacity = f"{scale} {scale}", str(tex["intensity"])
+    elif kind == "ruled":
+        # notebook ruling plus the margin rule: a vertical line in
+        # the danger accent at a fixed 3.5rem. fixed, not tokenized
+        # — margin position is page furniture, and a token nobody
+        # varies is dead weight.
+        image = (
+            f"linear-gradient(90deg, transparent 0 3.5rem, "
+            f"{_mix(danger, 55)} 3.5rem calc(3.5rem + 1px), "
+            f"transparent calc(3.5rem + 1px)), "
+            f"repeating-linear-gradient(0deg, transparent 0 "
+            f"calc({scale} - 1px), {_mix(info, 55)} "
+            f"calc({scale} - 1px) {scale})")
+        size, opacity = "auto", str(tex["intensity"])
+    else:  # paper: fibrous cross-hatch, much fainter than ruling
+        image = (
+            f"repeating-linear-gradient(0deg, {_mix(text, 20)} "
+            f"0 1px, transparent 1px 3px), "
+            f"repeating-linear-gradient(90deg, {_mix(text, 14)} "
+            f"0 1px, transparent 1px 4px)")
+        size, opacity = "auto", str(tex["intensity"])
+
+    motion = structure["motion"]
+    if motion["kind"] == "none":
+        animation = "none"
+    elif motion["kind"] == "tracking-drift":
+        animation = (f"theme-tracking-drift {motion['duration']} "
+                     f"linear infinite")
+    else:  # flicker
+        animation = (f"theme-flicker {motion['duration']} "
+                     f"steps(1, end) infinite")
+
+    heading_shadow = {
+        "none": "none",
+        "chroma": (f"2px 0 {_mix(highlight, 75)}, "
+                   f"-2px 0 {_mix(info, 75)}"),
+        "glow": (f"0 0 12px {_mix(info, 65)}, "
+                 f"0 0 3px {_mix(info, 65)}"),
+        # offset: the hard-shadow themes' heading treatment — a
+        # solid misregistered copy, no blur (gameboy/lsdj).
+        "offset": f"3px 3px 0 {_mix(highlight, 80)}",
+    }[structure["typography"]["headingShadow"]]
+
+    chrome = structure["chrome"]
+    shadow = structure["shadow"]
+    base_shadow = shadow["value"] if shadow["style"] != "none" \
+        else "none"
+    card = chrome["card"]
+    if card == "flat":
+        card_shadow, backdrop = "none", "none"
+        card_background = colors["surface"]
+        card_border_width = structure["border"]["width"]
+        card_border_color = colors["border"]
+    elif card == "glass":
+        blur = chrome["cardBlur"] if chrome["cardBlur"] != "0" \
+            else "5px"
+        card_shadow, backdrop = base_shadow, f"blur({blur})"
+        card_background = _mix(colors["surface"], 72)
+        card_border_width = structure["border"]["width"]
+        card_border_color = colors["borderStrong"]
+    elif card == "beveled":
+        bevel = (f"inset 1px 1px 0 {_mix(colors['surfaceRaised'], 90)}, "
+                 f"inset -1px -1px 0 {_mix(colors['borderStrong'], 90)}")
+        card_shadow = bevel if base_shadow == "none" \
+            else f"{bevel}, {base_shadow}"
+        backdrop = "none"
+        card_background = colors["surface"]
+        card_border_width = structure["border"]["emphasisWidth"]
+        card_border_color = colors["borderStrong"]
+    elif card == "accent-edge":
+        edge = (f"inset {structure['border']['emphasisWidth']} 0 0 "
+                f"{highlight}")
+        card_shadow = edge if base_shadow == "none" \
+            else f"{edge}, {base_shadow}"
+        backdrop = "none"
+        card_background = colors["surface"]
+        card_border_width = structure["border"]["width"]
+        card_border_color = colors["border"]
+    elif card in ("boxed", "boxed-sections"):
+        card_shadow, backdrop = base_shadow, "none"
+        card_background = colors["surface"]
+        card_border_width = structure["border"]["emphasisWidth"]
+        card_border_color = colors["borderStrong"]
+    else:  # plain
+        card_shadow, backdrop = base_shadow, "none"
+        card_background = colors["surface"]
+        card_border_width = structure["border"]["width"]
+        card_border_color = colors["border"]
+
+    selection = structure["selection"]
+    # rendered selection/focus colors: the token vars carry token
+    # *names* (selection.background: "text"), which css cannot
+    # paint. default selection maps to the system colors so
+    # material.css can bind ::selection unconditionally.
+    sel_bg = colors[selection["background"]] \
+        if selection["background"] != "default" else "Highlight"
+    sel_fg = colors[selection["color"]] \
+        if selection["color"] != "default" else "HighlightText"
+
+    return {
+        "--theme-texture-image": image,
+        "--theme-texture-size": size,
+        "--theme-texture-opacity": opacity,
+        "--theme-motion-animation": animation,
+        "--theme-heading-text-shadow": heading_shadow,
+        "--theme-card-shadow": card_shadow,
+        "--theme-card-backdrop-filter": backdrop,
+        "--theme-card-background": card_background,
+        "--theme-card-border-width": card_border_width,
+        "--theme-card-border-color": card_border_color,
+        "--theme-control-border-color": colors["borderStrong"],
+        "--theme-separator-color": colors["separator"],
+        "--theme-selection-bg": sel_bg,
+        "--theme-selection-fg": sel_fg,
+        "--theme-focus-color":
+            colors[structure["focus"]["outlineColor"]],
+    }
+
+
+# names an adapter _structureVars entry may bind with "@<name>"
+# (rendered material vars have no group.token path).
+MATERIAL_VAR_NAMES = {
+    "texture-image", "texture-size", "texture-opacity",
+    "motion-animation", "heading-text-shadow", "card-shadow",
+    "card-backdrop-filter", "card-background", "card-border-width",
+    "card-border-color", "control-border-color", "separator-color",
+    "selection-bg", "selection-fg", "focus-color",
+}
 
 
 def generate(theme, adapter=None):
@@ -529,11 +758,19 @@ def generate(theme, adapter=None):
                     value = json.dumps(value, ensure_ascii=False)  # content strings; css has no \u escapes
                 lines.append(
                     f"  --theme-{group}-{_kebab(token)}: {value};")
+        for var, value in material_vars(
+                structure, resolved_colors(theme)).items():
+            lines.append(f"  {var}: {value};")
         if adapter:
             for var, path in (adapter.get("_structureVars")
                               or {}).items():
-                group, _, token = path.partition(".")
-                lines.append(f"  {var}: {structure[group][token]};")
+                if path.startswith("@"):
+                    # rendered material var, aliased for projects
+                    # whose css speaks other names
+                    lines.append(f"  {var}: var(--theme-{path[1:]});")
+                else:
+                    group, _, token = path.partition(".")
+                    lines.append(f"  {var}: {structure[group][token]};")
         lines.append("}")
         lines.append("")
         sel = structure["selection"]
@@ -602,9 +839,13 @@ def load_adapter(name):
                     f"adapter {name}: _derived {var} references "
                     f"unknown token {ref!r}")
     for var, path in (adapter.get("_structureVars") or {}).items():
-        group, _, token = str(path).partition(".")
-        if not var.startswith("--") or \
-                token not in STRUCTURE_DEFAULTS.get(group, {}):
+        path = str(path)
+        if path.startswith("@"):
+            ok = path[1:] in MATERIAL_VAR_NAMES
+        else:
+            group, _, token = path.partition(".")
+            ok = token in STRUCTURE_DEFAULTS.get(group, {})
+        if not var.startswith("--") or not ok:
             raise ThemeError(
                 f"adapter {name}: bad _structureVars {var!r}: {path!r}")
     return adapter
