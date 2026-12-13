@@ -688,8 +688,9 @@ class TestPilotDistinctness(unittest.TestCase):
 class TestMaterialAdapters(unittest.TestCase):
     """material pilot adapters: hub-language binds the material
     roles into hub vocabulary; trackist gets its own adapter so it
-    can consume the shared lsdj/nanoloop definitions. other
-    adapters are batch work (CONTRACT.md)."""
+    can consume the shared lsdj/nanoloop definitions (the batch
+    added the other eight + every adapter's material bindings;
+    see TestEveryAdapterBindsMaterial)."""
 
     def test_hub_language_binds_material_roles(self):
         css = g.generate(load("vhs.json"),

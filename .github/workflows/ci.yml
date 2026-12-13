@@ -66,7 +66,7 @@ jobs:
           test -f dist-check/boot-snippet.html
           node -e "
             const c = require('./dist-check/catalogue.json');
-            if (c.themes.length !== 14) {
+            if (c.themes.length !== 24) {
               console.error('catalogue themes:', c.themes.length);
               process.exit(1);
             }
@@ -113,6 +113,6 @@ jobs:
             process.stdin.on('data', (d) => { s += d; });
             process.stdin.on('end', () => {
               const c = JSON.parse(s);
-              if (c.themes.length !== 14) process.exit(1);
+              if (c.themes.length !== 24) process.exit(1);
             });
           "

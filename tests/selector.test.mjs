@@ -346,7 +346,7 @@ test('locking captures the currently effective font', () => {
 
 test('unknown theme: default renders, cookie preserved', () => {
   const cookie = {
-    v: 1, theme: 'renoise', random: false, palettes: {},
+    v: 1, theme: 'not-a-theme', random: false, palettes: {},
     font: 'heavydata', fontLock: true,
   };
   const { window, document } = makePage({ cookie });
@@ -551,7 +551,7 @@ test('boot: applies cookie state pre-paint, writes nothing', () => {
 test('boot: unknown theme falls back to default', () => {
   const document = makeBootPage({
     cookie: {
-      v: 1, theme: 'renoise', random: false, palettes: {},
+      v: 1, theme: 'not-a-theme', random: false, palettes: {},
       font: null, fontLock: false,
     },
     attrs: { host: 'dashboard', defaultTheme: 'hub' },

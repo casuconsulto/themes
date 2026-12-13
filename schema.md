@@ -305,8 +305,11 @@ emitted per theme/palette/dark set with values substituted), and
 (`"--shadow": "shadow.value"`, `"--radius": "radius.card"`) or,
 with an `@` prefix, to rendered material vars
 (`"--texture-image": "@texture-image"` emits
-`var(--theme-texture-image)`). hub-language and trackist bind the
-material roles this way; the other adapters are batch work.
+`var(--theme-texture-image)`). since the dec 13 batch every
+adapter binds the material roles this way (the hub-language set:
+border roles/width, texture/motion/heading/card vars, radius
+trio, shadow), so any project vendoring `material.css` reskins
+materially, not just chromatically.
 
 ## pilot identities (dec 13 2026)
 
@@ -338,5 +341,85 @@ so collapsing two back into palette swaps fails ci, not oz's eye.
   contrast case against lsdj's chunk.
 
 hub/phosphor/terminal/synthwave/bbs gained only trivially
-evidenced grain/roles; the rest keep neutral defaults and render
-as before until a project vendors `material.css`.
+evidenced grain/roles in the pilot; the batch below finished
+them and the rest.
+
+## batch identities (dec 13 2026, oz approved ~15:58 cst)
+
+the pilot proved the layer; the batch gives every theme a
+material identity and extracts trackist's remaining eight themes.
+the signature test now pins all 24 themes pairwise distinct in at
+least four of the sixteen material properties (276 pairs, minimum
+observed 5, no exceptions — closest: bbs/fasttracker2,
+nanoloop/milky, nanoloop/renoise). every definition states border
+roles, texture, motion, and chrome explicitly; no neutral
+defaults left unexplained.
+
+central ten (colors/palettes untouched except midnight's shadow,
+none -> soft):
+
+- **hub** — boxed 2px solid roles, halftone grain (0.25), chroma
+  headings, hard shadow, block cursor. headings stay lowercase.
+- **phosphor** — scanlines (0.3, 3px) + flicker motion (4s,
+  wobbles through the texture opacity, never above it), glow
+  uppercase headings, rounded crt radius.
+- **terminal** — dense plain: faint scanlines eased to 0.12,
+  flat square panels, no shadow, compact 8px rows, `$ ` marker.
+- **bbs** — double panel/separator rules, solid controls, boxed,
+  no grain (the double line is the texture), `[+]`/`[-]` markers.
+- **classic** — retro-os bevels: groove panels, outset controls,
+  ridge separators at 2px, beveled chrome over the soft shadow,
+  faint paper grain (0.1). radius stays modern.
+- **c64** — thick frame: 3px solid panels, double separator as
+  the inner frame line, 16px character-grid grain, offset
+  uppercase headings, compact.
+- **midnight** — glass/soft: glass cards (blur 8px) over a soft
+  shadow, no grain, lowercase headings/buttons, roomy.
+- **synthwave** — 24px grid floor eased to 0.26, drifting slowly
+  (tracking-drift 12s), dashed separators, glow headings.
+- **studio** — console: groove panels/separators, outset
+  controls, 6px accent edge kept, fine 4px halftone grille,
+  dense uppercase.
+- **helm** — hud: glass cards kept (blur 5px, existing evidence),
+  dashed tick separators, 32px hud grid grain, .11em uppercase,
+  compact readouts.
+
+trackist eight (origin `trackist`, single default palette each;
+ids/fonts/default palettes verified against trackist
+`js/themes.js`, colors from `tools/palettes.json` through the
+`gen-themes.py` derivation — surface bg->text 7%, raised 10%,
+separator 16%, border 22%, selected 18%, attention bg->accent
+28%, dim from muted; material distilled from the `style.css`
+deep reskins, component rules stay in trackist):
+
+- **renoise** (gohu, renoise palette) — glossy modern daw: plain
+  rounded panels (6/5/9px), soft shadow, no grain, amber
+  selection. muted `#7a7a80` -> `#8d8d94` for the gate.
+- **fasttracker2** (proggyclean, tango-dark) — dos: double
+  panel/separator, inset controls, boxed, square, dense .14em
+  uppercase, no grain. muted as derived.
+- **impulse** (3270, tomorrow-night) — bevelled slab: inset
+  panels, outset controls, groove separators, beveled chrome,
+  paper grain. muted `#797c7c` -> `#979a9a`.
+- **protracker** (bigblueterm, amiga) — workbench: solid/outset
+  2px, boxed, hard shadow, 4px dither halftone (0.28). muted
+  `#8cb2d9` -> `#d5e3f1` (mid-luminance blue ground; muted ends
+  near-white, unavoidable at 4.5:1).
+- **milky** (mononoki, one-dark) — soft modern: pill controls
+  (999px), 14px floating panels, roomy, no grain, calm headings.
+  muted `#6d737c` -> `#949ba7`.
+- **famitracker** (departuremono, nes) — scanlines (0.22, 4px),
+  boxed 2px, pixel-step hard shadow, offset headings, red
+  selection/focus. muted as derived.
+- **deflemask** (hack, night-owl) — clean console: accent-edge
+  channel bar (6px, highlight hue), faint 16px grid, normal
+  density, big radii. muted `#768493` -> `#828f9e`.
+- **sunvox** (monoid, oxocarbon) — patchbay: dashed roles
+  throughout, 16px dotted halftone ground (0.3), glow shadow +
+  headings, pink selection/focus. muted as derived.
+
+muted adjustments brighten the derived text-dim (text->bg 45%)
+toward text in 12% steps until it clears the gate on surface
+with margin; ratios land 4.75-5.57:1 on surface. the
+34-palette library staying trackist-local remains the open
+call; these are single-default-palette definitions.

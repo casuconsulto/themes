@@ -37,20 +37,23 @@ implements.
 
 ## the set
 
-the global set is 16 themes: the dashboard's 13 (hub, phosphor,
+the global set is 24 themes: the dashboard's 13 (hub, phosphor,
 terminal, bbs, classic, gameboy, c64, vhs, paper, midnight,
-synthwave, studio, helm) plus playa, plus lsdj and nanoloop
-extracted from trackist (dec 13 2026 material pilot). trackist's
-remaining themes and its 34-palette library stay local for now;
-lsdj/nanoloop showed up to the family photo in their own faces.
+synthwave, studio, helm) plus playa, plus trackist's ten (lsdj,
+nanoloop, renoise, fasttracker2, impulse, protracker, milky,
+famitracker, deflemask, sunvox) extracted dec 13 2026 — lsdj/
+nanoloop in the material pilot, the other eight in the batch.
+trackist's 34-palette library stays local for now (open call);
+the trackers showed up to the family photo in their own faces.
 
 state of the extraction (dec 11, 2026):
 
 - **playa** — extracted, first. la.playa vendors it back
   (`assets/themes-playa.css` in the player) as the proof of the loop.
-- lsdj/nanoloop — extracted dec 13, 2026 (material pilot): single
-  shared definitions, origin trackist, `adapters/trackist.json`
-  for trackist to consume them back.
+- trackist ten — extracted dec 13, 2026 (lsdj/nanoloop material
+  pilot, remaining eight batch): single shared definitions,
+  origin trackist, one default palette each,
+  `adapters/trackist.json` for trackist to consume them back.
 - dashboard 13 — migrated dec 11, 2026 (reskin pass): definitions
   with real structure tokens, adapters/dashboard.json, vendored
   generated css in the dashboard. schema additions from that pass:

@@ -219,3 +219,82 @@ deflemask/sunvox) as central definitions + trackist consumption,
 adapter _structureVars for remaining adapters, sync hub-language
 adopters, bind roles per project, distinctness signature tests
 per surface.
+
+## material-layer batch — definitions + adapters (dec 13, 2026, oz approved ~15:58 cst)
+
+**status: batch worker a slice (definitions + adapters) done in
+source; final state — surfaces, syncs, deploys, verification —
+to be completed by the coordinator. nothing here is deployed.**
+
+scope landed in this repo: material identities for the ten
+remaining central themes, trackist's remaining eight themes as
+central definitions (catalogue 16 -> 24), `_structureVars`
+material bindings in every adapter, distinctness signature test
+across all 24, docs. per-project role binding, hub-language sync,
+trackist consumption of the eight, and all deploys are later
+phases.
+
+### definitions table (18 authored this batch)
+
+| theme | origin | font | border roles (panel/control/separator) | texture | motion | chrome | density |
+|---|---|---|---|---|---|---|---|
+| hub | dashboard | gohu | solid/solid/solid 2px | halftone .25/6px | none | boxed | normal 12px |
+| phosphor | dashboard | gohu | solid/solid/solid 1px | scanlines .3/3px | flicker 4s | plain | normal 12px |
+| terminal | dashboard | mononoki | solid/solid/solid 1px | scanlines .12/3px | none | flat | compact 8px |
+| bbs | dashboard | bigblueterm | double/solid/double 3px | none | none | boxed | compact 10px |
+| classic | dashboard | system | groove/outset/ridge 2px | paper .1/6px | none | beveled | roomy 11px |
+| c64 | dashboard | shuretechmono | solid/solid/double 3px | grid .16/16px | none | boxed-sections | compact 10px |
+| midnight | dashboard | lekton | solid/solid/solid 1px | none | none | glass blur 8px | roomy 14px |
+| synthwave | dashboard | fantasquesansm | solid/solid/dashed 1px | grid .26/24px | tracking-drift 12s | plain | normal 12px |
+| studio | dashboard | hack | groove/outset/groove 2px | halftone .12/4px | none | accent-edge 6px | compact 10px |
+| helm | dashboard | 3270 | solid/solid/dashed 1px | grid .16/32px | none | glass blur 5px | compact 10px |
+| renoise | trackist | gohu | solid/solid/solid 1px | none | none | plain | normal 11px |
+| fasttracker2 | trackist | proggyclean | double/inset/double 3px | none | none | boxed | compact 8px |
+| impulse | trackist | 3270 | inset/outset/groove 2px | paper .18/6px | none | beveled | compact 9px |
+| protracker | trackist | bigblueterm | solid/outset/solid 2px | halftone .28/4px | none | boxed | compact 9px |
+| milky | trackist | mononoki | solid/solid/solid 1px | none | none | plain | roomy 13px |
+| famitracker | trackist | departuremono | solid/solid/solid 2px | scanlines .22/4px | none | boxed | compact 9px |
+| deflemask | trackist | hack | solid/solid/solid 1px | grid .1/16px | none | accent-edge 6px | normal 12px |
+| sunvox | trackist | monoid | dashed/dashed/dashed 1px | halftone .3/16px | none | plain | normal 11px |
+
+evidence + per-theme rationale: `schema.md` batch identities.
+trackist ids/fonts/default palettes verified against trackist
+`js/themes.js` + `tools/palettes.json` (read-only reference);
+colors via the `gen-themes.py` derivation, muted brightened for
+the contrast gate on renoise/impulse/protracker/milky/deflemask
+(documented in schema.md). single default palette each; the
+34-palette library stays trackist-local (open call, unchanged).
+
+### adapters
+
+every adapter in `adapters/` now binds the hub-language material
+set in `_structureVars` (border roles/width, texture/motion/
+heading/card rendered vars, radius trio, shadow). hub-language
+unchanged (pilot pattern); recomp keeps radius-lg/md/sm with the
+trio added alongside; no existing binding renamed.
+
+### tests
+
+batch spec written red first (7 tests, 1 failure + 13 errors:
+missing definitions, unstated identities, unbound adapters),
+then green. distinctness: all 276 pairs across 24 themes differ
+in >= 5 of sixteen material properties (floor 4, no exceptions;
+closest bbs/fasttracker2, nanoloop/milky, nanoloop/renoise at 5).
+catalogue/origin/count pins 16 -> 24 in python + node suites;
+ci vendored-build catalogue check corrected 14 -> 24 (stale
+since the pilot). `themes-all.css` regenerated (24 themes).
+
+### held / for the coordinator
+
+- no deploys from this slice; surfaces + sync + preview/prod are
+  the later phases. oz phone check still owed from the pilot,
+  now covering 24 themes.
+- helm kept glass (existing evidence) over a boxed reading of
+  the direction; studio kept accent-edge with groove/outset
+  roles. both documented in schema.md — oz eyeball decides.
+- protracker muted ends near-white (`#d5e3f1`) — the amiga blue
+  ground leaves no room for a muted that is both muted and
+  4.5:1. faithful palette vs legibility call for oz.
+- trackist consumption of the eight new definitions (vendoring
+  through `adapters/trackist.json`) not done here; trackist tree
+  untouched.

@@ -301,22 +301,23 @@ adopter obligations:
 - **motion**: `prefers-reduced-motion` always wins; themes cannot
   opt out, adopters must not re-enable.
 - adapter projects: material vars are canonical `--theme-*` even
-  in adapter output. hub-language and trackist adapters also alias
-  them into project vocabulary via `_structureVars` `@name`
-  bindings; the remaining adapters gaining material bindings is
-  batch work, not done — their projects can still vendor
-  `material.css` against the canonical vars today.
+  in adapter output. since the dec 13 batch every adapter also
+  aliases them into project vocabulary via `_structureVars`
+  `@name` bindings (the hub-language material set), so a project
+  can vendor `material.css` against either vocabulary.
 
-lsdj and nanoloop (dec 13) are single shared definitions with
-origin `trackist`, extracted from trackist's defaults, in the
-catalogue like every other theme: same ids everywhere, so a pick
-in trackist is the same cookie value on the dashboard and back —
-no translation table, no fork. trackist's 34-palette library stays
+trackist's ten themes (lsdj/nanoloop dec 13 pilot, renoise/
+fasttracker2/impulse/protracker/milky/famitracker/deflemask/
+sunvox dec 13 batch) are single shared definitions with origin
+`trackist`, extracted from trackist's defaults, in the catalogue
+like every other theme: same ids everywhere, so a pick in
+trackist is the same cookie value on the dashboard and back — no
+translation table, no fork. trackist's 34-palette library stays
 local to trackist for now; whether palettes extract centrally
-(lsdj/nanoloop as multi-palette themes) is an open call, not
-decided by this pilot. trackist as a consuming surface (vendoring
-the definitions + material.css through `adapters/trackist.json`)
-is its own slice of work.
+(trackist themes as multi-palette themes) is an open call, not
+decided by the pilot or the batch. trackist as a consuming
+surface (vendoring the definitions + material.css through
+`adapters/trackist.json`) is its own slice of work.
 
 ## the gate
 
