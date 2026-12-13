@@ -1,0 +1,40 @@
+{
+    "_comment": "kinesys adapter: canonical tokens -> the playground's css variables (--bg/--surface/--text/--dim/--border/--accent, src/theme.css + tailwind arbitrary values in src/App.tsx; the root upload page speaks the same vars after dec 13 2026 adoption). accent is the active/positive color (active tabs, submit), so positive maps to it; the rest of the canonical vocabulary rides as _derived so canonical --theme-* aliases and palettes reskin everything. --radius binds to the card structure token (App.tsx uses var(--radius) for every control).",
+    "_derived": {
+        "--amber-bg": "{attention}",
+        "--border-strong": "{borderStrong}",
+        "--danger": "{danger}",
+        "--highlight": "{highlight}",
+        "--info": "{info}",
+        "--muted": "{muted}",
+        "--on-accent": "{onPositive}",
+        "--on-highlight": "{onHighlight}",
+        "--on-info": "{onInfo}",
+        "--positive": "{positive}",
+        "--separator": "{separator}",
+        "--surface-2": "{surfaceRaised}",
+        "--surface-3": "{tintActive}",
+        "--tint": "{tint}",
+        "--warning": "{warning}"
+    },
+    "_order": [
+        "background",
+        "surface",
+        "text",
+        "dim",
+        "border",
+        "positive"
+    ],
+    "_structureVars": {
+        "--radius": "radius.card",
+        "--radius-control": "radius.control",
+        "--radius-sheet": "radius.sheet",
+        "--shadow": "shadow.value"
+    },
+    "background": "--bg",
+    "border": "--border",
+    "dim": "--dim",
+    "positive": "--accent",
+    "surface": "--surface",
+    "text": "--text"
+}

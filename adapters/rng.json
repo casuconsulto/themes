@@ -1,0 +1,37 @@
+{
+    "_comment": "rng adapter: canonical tokens -> assets/site.css vars (--bg/--surface/--card/--text/--accent/--danger). --accent is the pressed/accent-button ground, so it takes highlight; --danger-text stays its authored white (text on the danger ground in every theme). surfaceRaised is --card (cards sit on --surface chrome). other tokens have no project var; canonical aliases in index.html derive them for selector.css. radius binds to the card structure token.",
+    "_derived": {},
+    "_order": [
+        "background",
+        "surface",
+        "surfaceRaised",
+        "border",
+        "borderStrong",
+        "dim",
+        "text",
+        "muted",
+        "positive",
+        "warning",
+        "attention",
+        "highlight",
+        "info",
+        "danger",
+        "tint",
+        "tintActive",
+        "onPositive",
+        "onInfo",
+        "onHighlight"
+    ],
+    "_structureVars": {
+        "--radius": "radius.card"
+    },
+    "background": "--bg",
+    "border": "--border",
+    "danger": "--danger",
+    "highlight": "--accent",
+    "muted": "--muted",
+    "surface": "--surface",
+    "surfaceRaised": "--card",
+    "text": "--text",
+    "tint": "--chip"
+}

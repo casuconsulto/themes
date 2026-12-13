@@ -1,0 +1,49 @@
+{
+    "_comment": "recomp-launcher (recomp) adapter: canonical tokens -> style.css vars (--bg-main/--bg-card/--text-main/--accent-*). danger/attention/tint/on-* have no project var; canonical aliases in index.html derive them for selector.css. glows, input ground, focus border and the unused blue accent are _derived; radii bind to structure tokens.",
+    "_derived": {
+        "--accent-amber-glow": "color-mix(in srgb, {warning} 15%, transparent)",
+        "--accent-blue": "{info}",
+        "--accent-cyan-glow": "color-mix(in srgb, {info} 20%, transparent)",
+        "--accent-emerald-glow": "color-mix(in srgb, {positive} 20%, transparent)",
+        "--bg-input": "color-mix(in srgb, {background} 82%, black)",
+        "--border-focus": "{info}"
+    },
+    "_order": [
+        "background",
+        "surface",
+        "surfaceRaised",
+        "border",
+        "borderStrong",
+        "dim",
+        "text",
+        "muted",
+        "positive",
+        "warning",
+        "attention",
+        "highlight",
+        "info",
+        "danger",
+        "tint",
+        "tintActive",
+        "onPositive",
+        "onInfo",
+        "onHighlight"
+    ],
+    "_structureVars": {
+        "--radius-lg": "radius.sheet",
+        "--radius-md": "radius.card",
+        "--radius-sm": "radius.control"
+    },
+    "background": "--bg-main",
+    "border": "--border-subtle",
+    "dim": "--text-dim",
+    "highlight": "--accent-purple",
+    "info": "--accent-cyan",
+    "muted": "--text-muted",
+    "positive": "--accent-emerald",
+    "surface": "--bg-card",
+    "surfaceRaised": "--bg-card-hover",
+    "text": "--text-main",
+    "tintActive": "--bg-surface",
+    "warning": "--accent-amber"
+}

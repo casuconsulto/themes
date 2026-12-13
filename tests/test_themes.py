@@ -270,6 +270,29 @@ class TestHubLanguageAdapter(unittest.TestCase):
         self.assertEqual(bbs.count("[data-palette="), 8)
 
 
+class TestEveryAdapter(unittest.TestCase):
+    """dec 13 rollout: every adapter in adapters/ must generate
+    the whole catalogue (14 themes, palettes included) without
+    error — a broken adapter is a project that silently stops
+    reskinning on the next regeneration."""
+
+    def test_every_adapter_generates_whole_catalogue(self):
+        adapters = sorted(glob.glob(os.path.join(ROOT, "adapters", "*.json")))
+        self.assertGreaterEqual(len(adapters), 10)
+        themes = []
+        for path in glob.glob(os.path.join(ROOT, "themes", "*.json")):
+            with open(path) as f:
+                themes.append(json.load(f))
+        self.assertEqual(len(themes), 14)
+        for apath in adapters:
+            name = os.path.basename(apath)[:-5]
+            adapter = g.load_adapter(name)
+            for theme in themes:
+                css = g.generate(theme, adapter)
+                self.assertIn(f':root[data-theme="{theme["id"]}"]', css,
+                              f"{name}/{theme['id']}")
+
+
 class TestTokenCoverage(unittest.TestCase):
     def test_canonical_emits_every_token(self):
         css = g.generate(load("playa.json"))
