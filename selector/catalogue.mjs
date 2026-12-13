@@ -10,19 +10,20 @@
 // order matters: the selector groups by origin, host first, other
 // origins in catalogue first-appearance order. ORDER below is the
 // canonical set order (dashboard 13 in their settled order, then
-// playa, then the trackist extractions lsdj/nanoloop — dec 13
-// material pilot; one shared definition each, trackist's local
-// palette library stays local); themes not listed append
-// alphabetically so a new
-// definition slots in deterministically instead of depending on
-// filesystem order.
+// playa, then the ten trackist extractions — lsdj/nanoloop in the
+// dec 13 material pilot, the remaining eight in the dec 13 batch,
+// in trackist's own theme order; one shared definition each,
+// trackist's 34-palette library stays local); themes not listed
+// append alphabetically so a new definition slots in
+// deterministically instead of depending on filesystem order.
 
 export const CONTRACT_VERSION = 1;
 
 export const ORDER = [
   'hub', 'phosphor', 'terminal', 'bbs', 'classic', 'gameboy', 'c64',
   'vhs', 'paper', 'midnight', 'synthwave', 'studio', 'helm', 'playa',
-  'lsdj', 'nanoloop',
+  'lsdj', 'nanoloop', 'renoise', 'fasttracker2', 'impulse',
+  'protracker', 'milky', 'famitracker', 'deflemask', 'sunvox',
 ];
 
 // swatch tokens shown on theme cards: ground, panel, ink, and the

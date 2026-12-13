@@ -87,13 +87,22 @@ function click(window, node) {
 
 // ---- catalogue ---------------------------------------------------
 
-test('catalogue: 16 themes, canonical order, fonts union', () => {
-  assert.equal(catalogue.themes.length, 16);
+test('catalogue: 24 themes, canonical order, fonts union', () => {
+  assert.equal(catalogue.themes.length, 24);
   assert.equal(catalogue.themes[0].id, 'hub');
-  assert.equal(catalogue.themes.at(-1).id, 'nanoloop');
-  // dec 13 material pilot: trackist extractions join the set,
-  // origin trackist, single default palette each
-  for (const id of ['lsdj', 'nanoloop']) {
+  assert.equal(catalogue.themes.at(-1).id, 'sunvox');
+  // dec 13 material pilot + batch: all ten trackist themes are
+  // central definitions now (lsdj/nanoloop pilot, the other eight
+  // in the batch), origin trackist, single default palette each,
+  // ids identical to trackist's own so the cookie needs no
+  // translation table. trackist order after nanoloop.
+  assert.deepEqual(catalogue.themes.slice(-10).map((t) => t.id), [
+    'lsdj', 'nanoloop', 'renoise', 'fasttracker2', 'impulse',
+    'protracker', 'milky', 'famitracker', 'deflemask', 'sunvox',
+  ]);
+  for (const id of ['lsdj', 'nanoloop', 'renoise', 'fasttracker2',
+                    'impulse', 'protracker', 'milky', 'famitracker',
+                    'deflemask', 'sunvox']) {
     const t = catalogue.themes.find((x) => x.id === id);
     assert.equal(t.origin, 'trackist', id);
     assert.equal(t.palettes.length, 0, id);
@@ -626,7 +635,7 @@ test('vendored build emits the four static files', () => {
   const { catalogue: built, files } = buildVendored(out, {
     host: 'dashboard', defaultTheme: 'hub',
   }, ROOT);
-  assert.equal(built.themes.length, 16);
+  assert.equal(built.themes.length, 24);
   for (const f of ['selector.js', 'selector.css',
     'catalogue.json', 'boot-snippet.html']) {
     assert.ok(files.includes(f) && existsSync(join(out, f)), f);

@@ -29,13 +29,13 @@ test('selector.css: component styles, edge-cached', () => {
   assert.ok(out.body.includes('.casu-selector'));
 });
 
-test('catalogue.json: 16 themes, cors open, edge-cached', () => {
+test('catalogue.json: 24 themes, cors open, edge-cached', () => {
   const out = route('/catalogue.json', ROOT);
   assert.equal(out.status, 200);
   assert.equal(out.headers['Access-Control-Allow-Origin'], '*');
   assert.equal(out.headers['Cache-Control'], CACHE);
   const catalogue = JSON.parse(out.body);
-  assert.equal(catalogue.themes.length, 16);
+  assert.equal(catalogue.themes.length, 24);
   assert.equal(catalogue.version, 1);
 });
 
