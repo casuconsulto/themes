@@ -645,6 +645,14 @@ class TestPilotDistinctness(unittest.TestCase):
         # halftone must count, not collapse into the resting recipe
         "--theme-texture-kind", "--theme-living-density",
         "--theme-living-effects",
+        # animation slots (dec 13 2026 pilot): how a theme moves
+        # is material identity — synthwave scrolling vs paper
+        # still must count, not collapse into texture alone
+        "--theme-anim-ambient-name",
+        "--theme-anim-theme-enter-name", "--theme-anim-hover-name",
+        "--theme-anim-press-name", "--theme-anim-focus-name",
+        "--theme-anim-open-name", "--theme-anim-close-name",
+        "--theme-anim-select-name", "--theme-anim-toggle-name",
     ]
 
     def signature(self, tid):
@@ -801,8 +809,10 @@ class TestCentralMaterialIdentities(unittest.TestCase):
         # living background is the identity, halftone resting)
         "hub": ("solid", "solid", "solid", "living", "none",
                 "boxed"),
+        # phosphor/synthwave motion column is the ambient
+        # animation name now (motion token retired, dec 13 pilot)
         "phosphor": ("solid", "solid", "solid", "scanlines",
-                     "flicker", "plain"),
+                     "anim:flicker", "plain"),
         "terminal": ("solid", "solid", "solid", "scanlines", "none",
                      "flat"),
         "bbs": ("double", "solid", "double", "none", "none",
@@ -814,7 +824,7 @@ class TestCentralMaterialIdentities(unittest.TestCase):
         "midnight": ("solid", "solid", "solid", "none", "none",
                      "glass"),
         "synthwave": ("solid", "solid", "dashed", "grid",
-                      "tracking-drift", "plain"),
+                      "anim:grid-scroll", "plain"),
         "studio": ("groove", "outset", "groove", "halftone", "none",
                    "accent-edge"),
         "helm": ("solid", "solid", "dashed", "grid", "none",
@@ -836,7 +846,15 @@ class TestCentralMaterialIdentities(unittest.TestCase):
                     structure["border"]["separatorStyle"], separator)
                 self.assertEqual(structure["texture"]["kind"],
                                  texture)
-                self.assertEqual(structure["motion"]["kind"], motion)
+                if motion.startswith("anim:"):
+                    # migrated: motion token gone, ambient stated
+                    self.assertNotIn("motion", structure)
+                    self.assertEqual(
+                        theme["animation"]["ambient"]["name"],
+                        motion[5:])
+                else:
+                    self.assertEqual(
+                        structure["motion"]["kind"], motion)
                 self.assertEqual(structure["chrome"]["card"], card)
                 self.assertLessEqual(
                     structure["texture"]["intensity"],
@@ -1039,3 +1057,421 @@ class TestLivingTexture(unittest.TestCase):
         css = g.generate(self.living(), adapter)
         self.assertIn(
             "--living-density: var(--theme-living-density);", css)
+
+
+# dec 13 2026 animation-slots pilot (oz approved): per-theme
+# animation per interaction — ambient/theme-enter/hover/press/
+# focus/open/close/select/toggle, drag explicitly out, omitted
+# slot = stillness identity. spec in schema.md "animation slots"
+# + CONTRACT.md "animation slots"; these tests are that spec,
+# written before the implementation (red first).
+ANIM_PILOTS = ["synthwave", "vhs", "phosphor", "paper", "gameboy"]
+
+
+class TestAnimationSlots(unittest.TestCase):
+    def theme(self, animation=None, motion=None):
+        theme = load("playa.json")
+        theme["structure"].pop("motion", None)
+        if motion is not None:
+            theme["structure"]["motion"] = motion
+        if animation is not None:
+            theme["animation"] = animation
+        return theme
+
+    def test_slots_and_library_shape(self):
+        self.assertEqual(
+            g.ANIMATION_SLOTS,
+            ["ambient", "theme-enter", "hover", "press", "focus",
+             "open", "close", "select", "toggle"])
+        self.assertNotIn("drag", g.ANIMATION_SLOTS)
+        for name in ("grid-scroll", "glow-bloom", "tracking-roll",
+                     "tracking-settle", "chroma-jitter", "flicker",
+                     "scan-crawl", "ink-bleed", "page-unfold",
+                     "sprite-hop", "shadow-collapse", "grid-rush",
+                     "crt-warmup"):
+            self.assertIn(name, g.ANIMATION_LIBRARY)
+            for slot in g.ANIMATION_LIBRARY[name]:
+                self.assertIn(slot, g.ANIMATION_SLOTS)
+
+    def test_bad_animation_values_rejected(self):
+        cases = [
+            {"drag": {"name": "sprite-hop", "duration": "200ms"}},
+            {"hover": {"name": "sparkle", "duration": "200ms"}},
+            # library name in a slot it does not declare
+            {"press": {"name": "grid-scroll", "duration": "200ms"}},
+            {"hover": {"name": "glow-bloom"}},  # duration required
+            {"hover": {"name": "glow-bloom", "duration": "fast"}},
+            {"hover": {"name": "glow-bloom", "duration": "0ms"}},
+            {"hover": {"name": "glow-bloom", "duration": "601ms"}},
+            {"press": {"name": "shadow-collapse",
+                       "duration": "1s"}},
+            {"focus": {"name": "scan-crawl", "duration": "601ms"}},
+            {"select": {"name": "glow-bloom", "duration": "601ms"}},
+            {"toggle": {"name": "glow-bloom", "duration": "601ms"}},
+            {"open": {"name": "page-unfold", "duration": "901ms"}},
+            {"close": {"name": "page-unfold", "duration": "901ms"}},
+            {"theme-enter": {"name": "ink-bleed",
+                             "duration": "1601ms"}},
+            # ambient strobe floor + sanity ceiling
+            {"ambient": {"name": "flicker", "duration": "1999ms"}},
+            {"ambient": {"name": "flicker", "duration": "121s"}},
+            {"ambient": {"name": "flicker", "duration": "4s",
+                         "intensity": 0.61}},
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "intensity": 1.01}},
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "intensity": 0}},
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "intensity": "lots"}},
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "easing": "bouncy"}},
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "easing": "cubic-bezier(2, 0, 0, 1)"}},
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "easing": "steps(0, end)"}},
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "direction": "sideways"}},
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "delay": "151ms"}},
+            {"open": {"name": "page-unfold", "duration": "300ms",
+                      "delay": "301ms"}},
+            {"theme-enter": {"name": "ink-bleed",
+                             "duration": "300ms", "delay": "1001ms"}},
+            # infinite only ambient + focus
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "iteration": "infinite"}},
+            {"theme-enter": {"name": "ink-bleed",
+                             "duration": "300ms",
+                             "iteration": "infinite"}},
+            {"open": {"name": "page-unfold", "duration": "300ms",
+                      "iteration": "infinite"}},
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "iteration": 0}},
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "iteration": 11}},
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "speed": "fast"}},  # unknown field
+            {"hover": {"duration": "200ms"}},  # neither name nor kf
+            {"hover": {"name": "glow-bloom", "duration": "200ms",
+                       "keyframes": {"0%": {"opacity": 0},
+                                     "100%": {"opacity": 1}}}},
+            "hover",  # not an object
+        ]
+        for animation in cases:
+            with self.subTest(animation=animation):
+                with self.assertRaises(g.ThemeError):
+                    g.validate(self.theme(animation))
+
+    def test_custom_keyframes_rejections(self):
+        def hover(kf):
+            return {"hover": {"duration": "300ms", "keyframes": kf}}
+        cases = [
+            {"0%": {"width": "10px"}, "100%": {"width": "20px"}},
+            {"0%": {"margin-top": "0"}, "100%": {"opacity": 1}},
+            {"0%": {"top": "0"}, "100%": {"opacity": 1}},
+            {"0%": {"color": "red"}, "100%": {"opacity": 1}},
+            {"0%": {"transform": "translateY(0); color: red"},
+             "100%": {"opacity": 1}},
+            {"0%": {"filter": "url(evil.svg)"},
+             "100%": {"opacity": 1}},
+            {"0%": {"transform": "translateX(var(--secret))"},
+             "100%": {"opacity": 1}},
+            {"0%": {"opacity": "1 !important"},
+             "100%": {"opacity": 1}},
+            {"0%": {"opacity": 2}, "100%": {"opacity": 1}},
+            {"0%": {"opacity": 0}},  # one stop only
+            {"from": {"opacity": 0}, "0%": {"opacity": 1},
+             "100%": {"opacity": 1}},  # duplicate after normalize
+            {"120%": {"opacity": 0}, "100%": {"opacity": 1}},
+            {"middle": {"opacity": 0}, "100%": {"opacity": 1}},
+            {"0%": {}, "100%": {"opacity": 1}},
+        ]
+        for kf in cases:
+            with self.subTest(keyframes=kf):
+                with self.assertRaises(g.ThemeError):
+                    g.validate(self.theme(hover(kf)))
+
+    def test_at_caps_validates(self):
+        g.validate(self.theme({
+            "ambient": {"name": "flicker", "duration": "2000ms",
+                        "intensity": 0.6, "iteration": "infinite"},
+            "theme-enter": {"name": "crt-warmup",
+                            "duration": "1600ms", "intensity": 1},
+            "hover": {"name": "glow-bloom", "duration": "600ms",
+                      "delay": "150ms"},
+            "focus": {"name": "scan-crawl", "duration": "600ms",
+                      "iteration": "infinite"},
+            "open": {"name": "page-unfold", "duration": "900ms",
+                     "delay": "300ms"},
+            "close": {"name": "page-unfold", "duration": "900ms",
+                      "direction": "reverse"},
+            "press": {"name": "shadow-collapse",
+                      "duration": "120ms",
+                      "easing": "steps(2, end)", "iteration": 2},
+            "select": {"name": "chroma-jitter",
+                       "duration": "240ms",
+                       "easing": "cubic-bezier(0.2, 0.9, 0.3, 1)"},
+            "toggle": {"name": "sprite-hop", "duration": "240ms",
+                       "direction": "alternate"},
+        }))
+
+    def test_generator_emits_slot_vars_canonical_and_adapter(self):
+        theme = self.theme({
+            "ambient": {"name": "grid-scroll", "duration": "12s",
+                        "easing": "linear", "intensity": 0.35},
+            "hover": {"name": "glow-bloom", "duration": "320ms",
+                      "easing": "ease-out", "intensity": 0.7},
+        })
+        for adapter in (None, g.load_adapter("hub-language")):
+            css = g.generate(theme, adapter)
+            for var in (
+                    "--theme-anim-ambient: theme-anim-grid-scroll "
+                    "12s linear 0ms infinite normal none;",
+                    "--theme-anim-ambient-name: grid-scroll;",
+                    "--theme-anim-ambient-duration: 12s;",
+                    "--theme-anim-ambient-easing: linear;",
+                    "--theme-anim-ambient-intensity: 0.35;",
+                    "--theme-anim-hover: theme-anim-glow-bloom "
+                    "320ms ease-out 0ms 1 normal both;",
+                    "--theme-anim-hover-name: glow-bloom;",
+                    # omitted slot = stillness, stated as vars
+                    "--theme-anim-press: none;",
+                    "--theme-anim-press-name: none;",
+                    "--theme-anim-press-duration: 0ms;",
+                    "--theme-anim-press-intensity: 0;",
+                    "--theme-anim-theme-enter: none;"):
+                self.assertIn(var, css, var)
+
+    def test_fill_modes_per_slot(self):
+        theme = self.theme({
+            "theme-enter": {"name": "ink-bleed",
+                            "duration": "900ms"},
+            "open": {"name": "page-unfold", "duration": "520ms"},
+            "close": {"name": "page-unfold", "duration": "520ms"},
+            "focus": {"name": "scan-crawl", "duration": "600ms"},
+        })
+        css = g.generate(theme)
+        self.assertIn("theme-anim-ink-bleed 900ms ease-out 0ms 1 "
+                      "normal backwards;", css)
+        self.assertIn("theme-anim-page-unfold 520ms ease-out 0ms "
+                      "1 normal backwards;", css)
+        self.assertIn("theme-anim-page-unfold 520ms ease-out 0ms "
+                      "1 normal forwards;", css)
+        self.assertIn("theme-anim-scan-crawl 600ms ease-out 0ms "
+                      "infinite normal none;", css)
+
+    def test_custom_keyframes_emitted_namespaced(self):
+        theme = self.theme({"hover": {
+            "duration": "300ms", "intensity": 0.6,
+            "keyframes": {
+                "from": {"transform": "translateY(0)"},
+                "50%": {"transform":
+                        "translateY(calc(-4px * "
+                        "var(--theme-anim-intensity)))",
+                        "opacity": 0.9},
+                "to": {"transform": "translateY(0)"}}}})
+        for adapter in (None, g.load_adapter("hub-language")):
+            css = g.generate(theme, adapter)
+            self.assertIn("@keyframes theme-anim-playa-hover", css)
+            self.assertIn("--theme-anim-hover: "
+                          "theme-anim-playa-hover 300ms", css)
+            self.assertIn("--theme-anim-hover-name: custom;", css)
+            self.assertIn("50% {", css)
+
+    def test_adapter_can_bind_anim_vars(self):
+        adapter = g.load_adapter("hub-language")
+        adapter["_structureVars"]["--anim-hover"] = "@anim-hover"
+        css = g.generate(load("synthwave.json"), adapter)
+        self.assertIn("--anim-hover: var(--theme-anim-hover);", css)
+
+    def test_motion_migrates_to_ambient(self):
+        # motion stated, ambient omitted: synthesized ambient,
+        # duration preserved, legacy var unchanged
+        theme = self.theme(motion={"kind": "tracking-drift",
+                                   "duration": "7s"})
+        css = g.generate(theme)
+        self.assertIn("--theme-anim-ambient-name: tracking-roll;",
+                      css)
+        self.assertIn("--theme-anim-ambient-duration: 7s;", css)
+        self.assertIn("--theme-motion-animation: "
+                      "theme-tracking-drift 7s linear infinite;",
+                      css)
+        theme = self.theme(motion={"kind": "flicker",
+                                   "duration": "4s"})
+        css = g.generate(theme)
+        self.assertIn("--theme-anim-ambient-name: flicker;", css)
+        self.assertIn("theme-anim-flicker 4s steps(1, end)", css)
+        # animation stated without ambient still synthesizes
+        theme = self.theme(
+            animation={"hover": {"name": "glow-bloom",
+                                 "duration": "200ms"}},
+            motion={"kind": "tracking-drift", "duration": "9s"})
+        self.assertIn("--theme-anim-ambient-name: tracking-roll;",
+                      g.generate(theme))
+
+    def test_motion_plus_ambient_rejected(self):
+        theme = self.theme(
+            animation={"ambient": {"name": "grid-scroll",
+                                   "duration": "12s"}},
+            motion={"kind": "tracking-drift", "duration": "12s"})
+        with self.assertRaises(g.ThemeError):
+            g.validate(theme)
+
+    def test_legacy_motion_var_derived_from_ambient(self):
+        # motion retired, ambient stated: old vendored
+        # material.css still gets a moving texture layer
+        theme = self.theme(animation={
+            "ambient": {"name": "grid-scroll", "duration": "12s"}})
+        self.assertIn("--theme-motion-animation: "
+                      "theme-tracking-drift 12s linear infinite;",
+                      g.generate(theme))
+        theme = self.theme(animation={
+            "ambient": {"name": "flicker", "duration": "4s"}})
+        self.assertIn("--theme-motion-animation: theme-flicker 4s "
+                      "steps(1, end) infinite;", g.generate(theme))
+        # no ambient, no motion: still, both vocabularies
+        css = g.generate(self.theme())
+        self.assertIn("--theme-motion-animation: none;", css)
+        self.assertIn("--theme-anim-ambient: none;", css)
+
+    def test_pilot_definitions(self):
+        # (slot -> (name, duration, easing, intensity))
+        expected = {
+            "synthwave": {
+                "ambient": ("grid-scroll", "12s", "linear", 0.35),
+                "theme-enter": ("grid-rush", "900ms", "ease-out",
+                                0.8),
+                "hover": ("glow-bloom", "320ms", "ease-out", 0.7)},
+            "vhs": {
+                "ambient": ("tracking-roll", "7s", "linear", 0.45),
+                "theme-enter": ("tracking-settle", "700ms",
+                                "steps(6, end)", 0.8),
+                "hover": ("chroma-jitter", "240ms",
+                          "steps(2, end)", 0.6)},
+            "phosphor": {
+                "ambient": ("flicker", "4s", "steps(1, end)", 0.4),
+                "theme-enter": ("crt-warmup", "1100ms", "ease-out",
+                                0.85),
+                "focus": ("scan-crawl", "600ms", "linear", 0.35)},
+            "paper": {
+                "theme-enter": ("ink-bleed", "900ms", "ease-out",
+                                0.6),
+                "open": ("page-unfold", "520ms", "ease-out", 0.7)},
+            "gameboy": {
+                "theme-enter": ("sprite-hop", "480ms",
+                                "steps(4, end)", 0.9),
+                "hover": ("sprite-hop", "240ms", "steps(2, end)",
+                          0.35),
+                "press": ("shadow-collapse", "120ms",
+                          "steps(2, end)", 1.0)},
+        }
+        for tid, slots in expected.items():
+            theme = load(f"{tid}.json")
+            with self.subTest(theme=tid):
+                self.assertEqual(set(theme["animation"]),
+                                 set(slots))
+                for slot, (name, dur, easing, inten) in \
+                        slots.items():
+                    got = theme["animation"][slot]
+                    self.assertEqual(got["name"], name)
+                    self.assertEqual(got["duration"], dur)
+                    self.assertEqual(got["easing"], easing)
+                    self.assertEqual(got["intensity"], inten)
+                g.validate(theme)
+        # paper stillness is the spec: no hover et al, pinned
+        paper = load("paper.json")["animation"]
+        for slot in ("ambient", "hover", "press", "focus",
+                     "close", "select", "toggle"):
+            self.assertNotIn(slot, paper)
+        # migrated three retired their motion tokens
+        for tid in ("synthwave", "vhs", "phosphor"):
+            self.assertNotIn(
+                "motion", load(f"{tid}.json")["structure"], tid)
+        # the other nineteen state no animation yet (stillness)
+        for tid in ALL_THEMES:
+            if tid not in ANIM_PILOTS:
+                self.assertNotIn("animation", load(f"{tid}.json"),
+                                 tid)
+
+    def test_pilot_five_distinct_including_animation(self):
+        sig = TestPilotDistinctness()
+        sigs = {tid: sig.signature(tid) for tid in ANIM_PILOTS}
+        anim_idx = [i for i, p in enumerate(sig.MATERIAL_PROPS)
+                    if p.startswith("--theme-anim-")]
+        self.assertEqual(len(anim_idx), 9)
+        for i, a in enumerate(ANIM_PILOTS):
+            for b in ANIM_PILOTS[i + 1:]:
+                differing = sum(1 for x, y in zip(sigs[a], sigs[b])
+                                if x != y)
+                self.assertGreaterEqual(differing, 4, f"{a} vs {b}")
+                anim_diff = sum(1 for j in anim_idx
+                                if sigs[a][j] != sigs[b][j])
+                self.assertGreaterEqual(
+                    anim_diff, 1,
+                    f"{a} vs {b}: animation identical")
+
+    def test_material_css_animation_contract(self):
+        with open(os.path.join(ROOT, "material.css")) as f:
+            css = f.read()
+        # every library name has keyframes; vars only, no themes
+        for name in g.ANIMATION_LIBRARY:
+            self.assertIn(f"@keyframes theme-anim-{name}", css, name)
+        self.assertNotIn("data-theme", css)
+        # role bindings + hooks (CONTRACT.md animation slots)
+        for needle in (
+                "var(--theme-anim-ambient",
+                "var(--theme-motion-animation",  # legacy fallback
+                "html.theme-enter body",
+                "var(--theme-anim-theme-enter",
+                "var(--theme-anim-hover",
+                "var(--theme-anim-press",
+                "var(--theme-anim-focus",
+                "var(--theme-anim-open",
+                "var(--theme-anim-close",
+                "var(--theme-anim-select",
+                "var(--theme-anim-toggle",
+                ".material-open", ".material-close",
+                ".material-selected", ".material-on",
+                'data-material-state="open"',
+                'aria-selected="true"', 'aria-pressed="true"',
+                "--theme-anim-intensity"):
+            self.assertIn(needle, css, needle)
+        # reduced motion kills every slot binding
+        m = re.search(r"@media \(prefers-reduced-motion: reduce\)"
+                      r" \{(.*?)\n\}", css, re.S)
+        self.assertIsNotNone(m, "reduced-motion block")
+        block = m.group(1)
+        self.assertIn("animation: none !important", block)
+        for needle in ("body::before", "html.theme-enter body",
+                       ":hover", ":active", ":focus-visible",
+                       ".material-open", ".material-close",
+                       ".material-selected", ".material-on"):
+            self.assertIn(needle, block, needle)
+        # library keyframes animate only whitelisted properties:
+        # no layout shift, ever
+        allowed = {"transform", "opacity", "filter", "clip-path",
+                   "background-position"}
+        for name, body in re.findall(
+                r"@keyframes ([\w-]+) \{((?:[^{}]|\{[^{}]*\})*)\}",
+                css):
+            for prop in re.findall(r"([a-z-]+)\s*:", body):
+                self.assertIn(prop, allowed,
+                              f"{name} animates {prop}")
+
+    def test_living_retune_reads_ambient_name(self):
+        # hub-site weather keeps its emphasis after the pilot
+        # three retire their motion tokens
+        with open(os.path.join(ROOT, "living-background.js")) as f:
+            js = f.read()
+        self.assertIn("--theme-anim-ambient-name", js)
+
+    def test_schema_json_animation_matches_generator(self):
+        with open(os.path.join(ROOT, "schema.json")) as f:
+            schema = json.load(f)
+        anim = schema["properties"]["animation"]
+        self.assertEqual(set(anim["properties"]),
+                         set(g.ANIMATION_SLOTS))
+        slot = anim["properties"]["hover"]
+        self.assertEqual(
+            set(slot["properties"]["name"]["enum"]),
+            set(g.ANIMATION_LIBRARY))
