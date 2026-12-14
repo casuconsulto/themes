@@ -467,3 +467,70 @@ wiring, plates preview, and deploys are phase 2.
   enter; oz eyeball on pilot durations/intensities (phosphor
   flicker softness, gameboy hover hop, paper close asymmetry);
   deploys (endpoint/material.css/themes-all) preview-first.
+
+## animation slots pilot — phase 2 (dec 13, 2026 late, oz approved)
+
+selector/boot trigger, shared sync, plates preview, endpoint
+prod. pilot five unchanged from phase 1; other 19 stillness.
+
+- selector: draft pick plays enter (re-pick replays), apply
+  replays, cancel replays committed enter only on
+  theme-changing revert, palette/font previews quiet, mount
+  never (boot owns first paint). catalogue/bootMap carry
+  `enter: {durationMs, delayMs} | null`. cards carry
+  `.material-selected`. node 60/60 (8 new red-first), python
+  87/87. themes a229c4c.
+- boot: saved pilot theme enters on load — class pre-paint
+  after data-theme (fill backwards, no flash), event + removal
+  armed at DOMContentLoaded, `data-enter-boot` marker so a
+  selector enter in the first second is not killed by boot's
+  timer. stillness themes: no class, no event. every
+  navigation re-enters (documented judgment in CONTRACT.md).
+- shared: themes-hub.css regenerated (24 themes + animation
+  library), synced to 10 hub-language adopters (projects-hub,
+  art-plates, essays, journal, living-wiki, lyrics, markus,
+  suno, ipa, rhymecrafter). panel open/close hooks in
+  theme-selector.js; panel + pet appended to <html>, not
+  <body> — measured containing-block jump during enter at
+  scrollY 600 (panel top 28px -> -573px), stable after fix
+  (36px before/during/after). taskitus f7b6bf59.
+- material.css defect found by pixel-diff: texture layer
+  (body::before, z-index -1) painted behind opaque body
+  background — synthwave grid/ambient and paper ruled texture
+  invisible on plates, screencast frames byte-identical.
+  `body { isolation: isolate }` fixes stacking everywhere
+  material.css is vendored. themes b234a8d.
+- plates: boot snippet regenerated in index + 33 subpages via
+  gen.py (themeToggle preserved). adoption 1016/0,
+  distinctness 305/0 (vhs motion anchor now
+  theme-anim-tracking-roll). headless verify
+  (tools/verify-animation.cjs) 28/28: boot enter grid-rush
+  0.9s + removal, per-slot computed names/durations for pilot
+  five (ambient/enter/hover/press/focus/open as stated, paper
+  hover none), hub + milky still, reduced-motion none
+  anywhere, screencast pixel-diff synthwave ambient + enter,
+  selector preview paper ink-bleed + cancel revert grid-rush,
+  paper panel page-unfold. screenshots
+  animation-screenshots/ (static; motion proof is computed +
+  pixel-diff). preview deploy token
+  plates-7apvhmtplg6whlhjvyuwqmc234 verified live at
+  plates.preview.casuconsulto.click; canonical prod untouched,
+  no switch flip, plates prod not shipped.
+- themes endpoint: preview token
+  themes-5esrcj3yehxlfnvbanzl3ymezi (preview origin is
+  static-only, api function not served there — catalogue
+  proof is prod-side), prod token
+  themes-ps4x2maeyiqufffw7zax6oyb4q verified. prod catalogue
+  200, 24 themes, enter timing on pilot five only, origins
+  dashboard 13 / la.playa 1 / trackist 10 (selector grouped);
+  material.css 200 with animation library; selector.js +
+  boot-snippet.txt carry the trigger; /v1/material.css still
+  empty (known residual, unversioned canonical). deploy copy
+  synced from themes repo; taskitus 107e418b.
+- trackist/tunes/hub untouched; definitions they consume
+  validate (suites above).
+- owed: oz eyeball — pilot durations/intensities, boot enter
+  on every navigation (plates subpages especially), texture
+  now visible on all material adopters once they redeploy,
+  phone check. plates prod + adopter redeploys are batched
+  releases, oz's call.
