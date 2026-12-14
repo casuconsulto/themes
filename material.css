@@ -16,15 +16,20 @@
    - vendor this file next to your generated theme css, link both.
      theme css first (it defines the vars), material.css after.
    - stacking: the texture layer is body::before, position fixed,
-     z-index: -1, pointer-events: none. it paints behind body
-     content but above the html background. if your body (or a
-     wrapper) paints its own opaque background, the texture hides
-     behind it — put the page ground on html, or on body with the
-     understanding that body::before at z-index -1 still paints
-     above body's own background but below body's content. do not
-     give body a transform/filter/will-change: that creates a
-     containing block and the fixed layer stops covering the
-     viewport on scroll.
+     z-index: -1, pointer-events: none. this file also sets
+     body { isolation: isolate } so body is a stacking context
+     and the layer paints above body's own background but below
+     body's content. without it, an opaque body background hides
+     the texture entirely (measured on plates dec 13 2026:
+     synthwave grid + ambient invisible, screencast frames
+     byte-identical, until isolation landed). consequence:
+     z-index inside body no longer competes with elements
+     outside body — fixed chrome that must beat page content
+     (the selector panel) belongs on <html>, which also keeps
+     it out of the theme-enter containing block. do not give
+     body a transform/filter/will-change outside theme-enter:
+     that creates a containing block and fixed layers stop
+     covering the viewport on scroll.
    - roles: add .card/.panel/.pane/.sheet or data-material="panel"
      to panels, .material-separator to hairline dividers. headings,
      controls, hr, dialog, ::selection, and :focus-visible bind
@@ -37,6 +42,12 @@
 /* --- texture layer ------------------------------------------------
    behind content, never interactive, animated only when the theme
    asks (motion token -> --theme-motion-animation). */
+body {
+  /* stacking context so body::before (z-index -1) paints above
+     body's background, below content. see header. */
+  isolation: isolate;
+}
+
 body::before {
   content: "";
   position: fixed;

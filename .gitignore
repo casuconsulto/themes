@@ -5,3 +5,6 @@ dist/
 
 # pilot screenshot matrix output (regenerate: node tools/screenshot-pilot.cjs)
 pilot-screenshots/
+
+# animation pilot proof output (regenerate: node tools/verify-animation.cjs)
+animation-screenshots/
