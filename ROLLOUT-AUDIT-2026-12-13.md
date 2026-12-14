@@ -534,3 +534,97 @@ prod. pilot five unchanged from phase 1; other 19 stillness.
   now visible on all material adopters once they redeploy,
   phone check. plates prod + adopter redeploys are batched
   releases, oz's call.
+
+## animation slots batch — remaining 19 (dec 13, 2026 late, oz approved ~20:49 cst)
+
+worker 1 (definitions + library + proof), themes repo only;
+**no deploys, no surfaces touched** — vercel-apps/taskitus/
+trackist/tunes/hub sync + redeploys are the surfaces worker.
+pilot five unchanged; all 24 themes now state animation.
+
+- spec first: schema.md "animation batch identities" +
+  CONTRACT.md batch note. library 13 → 41 names (28 batch:
+  raster-bar, radar-sweep, scanline-drift, dot-drift,
+  dither-shimmer, glyph-settle, type-in, window-unfold,
+  load-stripes, glass-sheen, sweep-in, tide-in, pattern-settle,
+  panel-drop, workbench-open, grid-pop, chip-boot, marker-flip,
+  blink, bevel-press, ripple, bevel-highlight, accent-slide,
+  vu-bounce, wave-sway, reticle-crawl, accent-flash,
+  soft-pulse). no contract change: same slots/caps/hooks/
+  reduced-motion kill, drag still out. c9f8ab6.
+- tests red first: batch library shape, 19 definition pins,
+  stillness pins, all-24 animation-name distinctness (named
+  milky/nanoloop exception), distinctness floor 4 → 5, node
+  stillness theme hub → milky. 8594672.
+- library: generator slot declarations + schema.json enums +
+  material.css keyframes (whitelisted properties only,
+  intensity-scaled, ambient loop distances period-multiples,
+  interaction end states held-safe). e85cd66.
+- definitions (durations/intensities judgment calls, schema.md
+  table): hub glyph-settle enter 700ms/0.55 + ripple press
+  (no ambient: living engine is the ambient); terminal type-in
+  900ms + blink focus 600ms infinite (no hover, pinned); bbs
+  type-in 1100ms/32 steps + marker-flip select; classic
+  window-unfold enter/open + bevel-highlight hover +
+  bevel-press; c64 raster-bar ambient 9s/0.4 + load-stripes
+  enter; midnight glass-sheen open + glow-bloom hover 600ms/
+  0.35 (two slots only, pinned near-still); studio vu-bounce
+  hover + bevel-press switch-thunk (no ambient, pinned); helm
+  radar-sweep ambient 14s/0.3 + sweep-in open + reticle-crawl
+  focus; playa tide-in enter + wave-sway hover (no ambient:
+  texture paints nothing, stated ambient would be a dead
+  token); renoise pattern-settle enter + accent-slide hover;
+  fasttracker2 load-stripes enter + bevel-press 80ms chunky;
+  impulse panel-drop enter + bevel-press 90ms/1.0 slab-thunk;
+  protracker dither-shimmer ambient 5s + workbench-open enter;
+  milky soft-pulse select only (pinned); lsdj grid-pop enter +
+  blink hover/select ×2; famitracker scanline-drift ambient
+  11s/0.3 + blink hover ×3 sprite flicker + bevel-press
+  pixel-step; deflemask chip-boot enter + accent-slide hover;
+  sunvox dot-drift ambient 16s/0.35 + glow-bloom hover +
+  accent-flash select; nanoloop soft-pulse select only
+  (pinned). shared mechanisms share names, numbers
+  differentiate (type-in, load-stripes, bevel-press ×5, blink
+  ×3, accent-slide ×2, soft-pulse ×2). themes-all.css
+  regenerated. 5630ffb.
+- distinctness: 276 pairs, min 5 (milky/nanoloop — both
+  deliberate near-still, same soft-pulse mechanism, numbers
+  differ; next pair 8, was bbs/fasttracker2 at 5 pre-batch).
+  floor pinned at 5 in tests; every other pair differs in ≥1
+  animation slot name.
+- suites: python 91/91 (was 87, +4 batch), node 60/60
+  (stillness assertions moved hub → milky; hub enter timing in
+  catalogue/bootMap).
+- headless proof (tools/verify-animation-batch.cjs, ac99361)
+  36/36: plates served read-only, selector.js/css +
+  themes-hub.css intercepted with locally generated builds
+  (fresh definitions + material.css appended over vendored
+  bundle), fresh boot snippet spliced into served index in
+  memory (plates inline copy stale: hub enter null until
+  surfaces phase regenerates — labeled in check). computed
+  animation-name/duration/iteration per slot, all 24 themes ×
+  9 slots = 216 assertions expected from definitions, all
+  pass; same 216 under prefers-reduced-motion all none; boot
+  saved-hub glyph-settle 0.7s + saved-milky still; selector
+  preview milky no enter/event, hub glyph-settle (mutation-
+  observer computed bodyAnim at class-add; animationstart
+  capture flaky in headless, dropped as proof); screencast
+  pixel-diff ambient c64/sunvox/helm/famitracker/protracker
+  (frames differ + computed background-position moves) and
+  playa tide-in enter (ambient none by design, labeled
+  substitution). screenshots animation-screenshots/
+  plates-<theme>.png ×19 batch themes desktop (static;
+  motion proof is computed + pixel-diff). results
+  animation-screenshots/verify-batch-results.json.
+- owed surfaces phase: regenerate + sync themes-hub.css /
+  vendored material.css / selector builds / boot snippets on
+  adopters (plates inline boot snippet + vendored bundle are
+  stale for the batch; degradation until then is stillness for
+  the 19, pilot five keep moving), endpoint catalogue/material
+  redeploy preview-first, trackist/tunes/hub consumption,
+  plates preview + prod calls are oz's.
+- owed oz eyeball: batch durations/intensities (schema.md
+  table), especially hub glyph-settle vs living engine,
+  terminal cursor blink amplitude, midnight slow glow at cap,
+  playa no-ambient call, milky/nanoloop identical mechanism,
+  bevel-press shared across five themes by numbers only.
