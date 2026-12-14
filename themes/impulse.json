@@ -77,5 +77,19 @@
       "kind": "none"
     }
   },
+  "animation": {
+    "theme-enter": {
+      "name": "panel-drop",
+      "duration": "620ms",
+      "easing": "ease-out",
+      "intensity": 0.85
+    },
+    "press": {
+      "name": "bevel-press",
+      "duration": "90ms",
+      "easing": "steps(2, end)",
+      "intensity": 1.0
+    }
+  },
   "palettes": []
 }

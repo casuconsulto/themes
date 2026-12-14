@@ -77,5 +77,13 @@
       "sheet": "0px"
     }
   },
+  "animation": {
+    "select": {
+      "name": "soft-pulse",
+      "duration": "360ms",
+      "easing": "ease-out",
+      "intensity": 0.7
+    }
+  },
   "palettes": []
 }

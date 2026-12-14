@@ -78,5 +78,19 @@
       "kind": "none"
     }
   },
+  "animation": {
+    "hover": {
+      "name": "glow-bloom",
+      "duration": "600ms",
+      "easing": "ease",
+      "intensity": 0.35
+    },
+    "open": {
+      "name": "glass-sheen",
+      "duration": "700ms",
+      "easing": "ease-out",
+      "intensity": 0.55
+    }
+  },
   "palettes": []
 }

@@ -100,5 +100,31 @@
       "kind": "none"
     }
   },
+  "animation": {
+    "theme-enter": {
+      "name": "window-unfold",
+      "duration": "560ms",
+      "easing": "ease-out",
+      "intensity": 0.7
+    },
+    "hover": {
+      "name": "bevel-highlight",
+      "duration": "180ms",
+      "easing": "ease-out",
+      "intensity": 0.6
+    },
+    "press": {
+      "name": "bevel-press",
+      "duration": "140ms",
+      "easing": "ease-out",
+      "intensity": 0.65
+    },
+    "open": {
+      "name": "window-unfold",
+      "duration": "420ms",
+      "easing": "ease-out",
+      "intensity": 0.8
+    }
+  },
   "palettes": []
 }

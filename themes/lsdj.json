@@ -77,5 +77,27 @@
       "sheet": "0px"
     }
   },
+  "animation": {
+    "theme-enter": {
+      "name": "grid-pop",
+      "duration": "420ms",
+      "easing": "steps(4, end)",
+      "intensity": 0.85
+    },
+    "hover": {
+      "name": "blink",
+      "duration": "360ms",
+      "easing": "steps(1, end)",
+      "intensity": 0.6,
+      "iteration": 2
+    },
+    "select": {
+      "name": "blink",
+      "duration": "480ms",
+      "easing": "steps(1, end)",
+      "intensity": 0.8,
+      "iteration": 2
+    }
+  },
   "palettes": []
 }

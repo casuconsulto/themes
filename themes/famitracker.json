@@ -82,5 +82,26 @@
       "kind": "none"
     }
   },
+  "animation": {
+    "ambient": {
+      "name": "scanline-drift",
+      "duration": "11s",
+      "easing": "linear",
+      "intensity": 0.3
+    },
+    "hover": {
+      "name": "blink",
+      "duration": "300ms",
+      "easing": "steps(1, end)",
+      "intensity": 0.9,
+      "iteration": 3
+    },
+    "press": {
+      "name": "bevel-press",
+      "duration": "100ms",
+      "easing": "steps(2, end)",
+      "intensity": 0.7
+    }
+  },
   "palettes": []
 }

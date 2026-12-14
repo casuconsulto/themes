@@ -82,5 +82,25 @@
       "kind": "none"
     }
   },
+  "animation": {
+    "ambient": {
+      "name": "dot-drift",
+      "duration": "16s",
+      "easing": "linear",
+      "intensity": 0.35
+    },
+    "hover": {
+      "name": "glow-bloom",
+      "duration": "300ms",
+      "easing": "ease-out",
+      "intensity": 0.55
+    },
+    "select": {
+      "name": "accent-flash",
+      "duration": "420ms",
+      "easing": "ease-out",
+      "intensity": 0.85
+    }
+  },
   "palettes": []
 }

@@ -81,5 +81,19 @@
       "kind": "none"
     }
   },
+  "animation": {
+    "ambient": {
+      "name": "raster-bar",
+      "duration": "9s",
+      "easing": "linear",
+      "intensity": 0.4
+    },
+    "theme-enter": {
+      "name": "load-stripes",
+      "duration": "1000ms",
+      "easing": "steps(10, end)",
+      "intensity": 0.85
+    }
+  },
   "palettes": []
 }

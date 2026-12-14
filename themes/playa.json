@@ -87,5 +87,19 @@
       "lineHeight": 1.5
     }
   },
+  "animation": {
+    "theme-enter": {
+      "name": "tide-in",
+      "duration": "950ms",
+      "easing": "ease-out",
+      "intensity": 0.75
+    },
+    "hover": {
+      "name": "wave-sway",
+      "duration": "560ms",
+      "easing": "ease-in-out",
+      "intensity": 0.55
+    }
+  },
   "palettes": []
 }

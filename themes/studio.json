@@ -78,5 +78,19 @@
       "kind": "none"
     }
   },
+  "animation": {
+    "hover": {
+      "name": "vu-bounce",
+      "duration": "420ms",
+      "easing": "ease-out",
+      "intensity": 0.75
+    },
+    "press": {
+      "name": "bevel-press",
+      "duration": "110ms",
+      "easing": "ease-in",
+      "intensity": 0.85
+    }
+  },
   "palettes": []
 }

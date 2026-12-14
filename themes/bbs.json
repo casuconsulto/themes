@@ -81,6 +81,20 @@
       "kind": "none"
     }
   },
+  "animation": {
+    "theme-enter": {
+      "name": "type-in",
+      "duration": "1100ms",
+      "easing": "steps(32, end)",
+      "intensity": 0.85
+    },
+    "select": {
+      "name": "marker-flip",
+      "duration": "280ms",
+      "easing": "steps(4, end)",
+      "intensity": 0.8
+    }
+  },
   "palettes": [
     {
       "id": "ansi",

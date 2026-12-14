@@ -78,5 +78,25 @@
       "kind": "none"
     }
   },
+  "animation": {
+    "ambient": {
+      "name": "radar-sweep",
+      "duration": "14s",
+      "easing": "linear",
+      "intensity": 0.3
+    },
+    "focus": {
+      "name": "reticle-crawl",
+      "duration": "600ms",
+      "easing": "linear",
+      "intensity": 0.5
+    },
+    "open": {
+      "name": "sweep-in",
+      "duration": "640ms",
+      "easing": "ease-out",
+      "intensity": 0.75
+    }
+  },
   "palettes": []
 }

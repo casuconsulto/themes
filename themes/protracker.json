@@ -77,5 +77,19 @@
       "kind": "none"
     }
   },
+  "animation": {
+    "ambient": {
+      "name": "dither-shimmer",
+      "duration": "5s",
+      "easing": "steps(4, end)",
+      "intensity": 0.35
+    },
+    "theme-enter": {
+      "name": "workbench-open",
+      "duration": "640ms",
+      "easing": "steps(6, end)",
+      "intensity": 0.8
+    }
+  },
   "palettes": []
 }

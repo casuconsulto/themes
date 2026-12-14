@@ -83,6 +83,20 @@
       "kind": "none"
     }
   },
+  "animation": {
+    "theme-enter": {
+      "name": "type-in",
+      "duration": "900ms",
+      "easing": "steps(24, end)",
+      "intensity": 0.7
+    },
+    "focus": {
+      "name": "blink",
+      "duration": "600ms",
+      "easing": "steps(1, end)",
+      "intensity": 0.8
+    }
+  },
   "palettes": [
     {
       "id": "afterglow",
