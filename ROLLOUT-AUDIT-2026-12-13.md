@@ -279,6 +279,21 @@ textures on every shot; plates' "living background" control
 renders cream/unthemed under impulse. plates boot data-fonts
 omits departuremono/monoid, so famitracker/sunvox font may fall
 back in real selection even though shots set data-font directly.
+**fixed in source dec 13 2026 evening** (vercel-apps @ 4c658773):
+index boot data-fonts now the full 14; static pages regenerated
+via build/gen.py, which also brought their BOOT map from the
+pilot-era 16 themes to 24 (famitracker/sunvox were absent there
+entirely) and now re-emits the boot comment + plates/index
+#themeToggle so regen drops neither. adoption test asserts the
+exact ordered 14-font set + famitracker/sunvox BOOT on all 34
+pages: adoption 497/0, distinctness 305/0. prod ingest bundle
+built replicating the active bundle's exact 102-file list (only
+the 35 intended files differ), token
+`plates-ndyyd2atxocnp6k7yjk7rhd6pi`. proof level: source + tests
++ bundle manifest only — push, preview deploy, and prod ingest
+activation were blocked by read-only egress in the fixing
+session and remain to ship (preview first, switch stays prod);
+no browser/phone check claimed.
 
 ### definitions table (18 authored this batch)
 
