@@ -406,3 +406,64 @@ hub site keeps it under every theme retuned. built same evening.
 - screenshots living-screenshots/ (plates hub desktop+mobile,
   hub hub/vhs/paper/synthwave). oz eyeball + phone check owed:
   plates preview hub pick, hub retune feel, density/quiet zones.
+
+## animation slots pilot — phase 1 (dec 13, 2026 evening, oz approved)
+
+per-theme animation slots: synthwave/vhs/phosphor/paper/gameboy.
+themes repo only; **no deploys in phase 1** — selector/boot trigger
+wiring, plates preview, and deploys are phase 2.
+
+- spec: schema.md "animation slots" + CONTRACT.md "animation
+  slots". slots ambient/theme-enter/hover/press/focus/open/close/
+  select/toggle; drag explicitly out. omitted slot = stillness
+  identity (paper no hover, pinned by test). caps validated not
+  clamped: ambient 2s–120s cycle + intensity ≤0.6, theme-enter
+  ≤1600ms, open/close ≤900ms, hover/press/focus/select/toggle
+  ≤600ms, delay caps, infinite only ambient/focus, finite
+  iteration ≤10. named library (13) + constrained custom
+  keyframes (transform/opacity/filter/clip-path/
+  background-position only, namespaced emission). reduced-motion
+  kills every slot, `!important`, no opt-out. 16f5eff.
+- tests red first: 16 new (validation rejections, generator vars
+  canonical+adapter, fill modes, migration, pilot pins,
+  material.css contract incl keyframe property whitelist,
+  distinctness). c42c87d.
+- generator: strict validation, `--theme-anim-<slot>` shorthand +
+  `-name/-duration/-easing/-intensity` per slot in canonical and
+  adapter output (stillness vars for omitted), custom keyframes
+  namespaced `theme-anim-<id>-<slot>`, adapter `@anim-*` bindings.
+  migration: motion synthesizes ambient when unstated, both stated
+  rejected, legacy `--theme-motion-animation` derived from ambient
+  for old vendored material.css; new material.css falls back to
+  legacy var for old theme css. cookie/boot untouched. 9c76bde.
+- material.css: 13 library keyframes (grid-scroll, tracking-roll,
+  flicker, grid-rush, crt-warmup, tracking-settle, ink-bleed,
+  page-unfold, glow-bloom, chroma-jitter, scan-crawl, sprite-hop,
+  shadow-collapse), role bindings (ambient texture layer,
+  html.theme-enter body, control focus/hover/press, open/close/
+  select/toggle hooks), amplitude via `--theme-anim-intensity`.
+  living retune reads `--theme-anim-ambient-name`. 81bbb4e.
+- pilot definitions (durations/intensities are judgment calls,
+  table in schema.md): synthwave grid-scroll 12s/0.35 +
+  grid-rush 900ms/0.8 + glow-bloom 320ms/0.7; vhs tracking-roll
+  7s/0.45 + tracking-settle 700ms/0.8 + chroma-jitter 240ms/0.6
+  ×2; phosphor flicker 4s/0.4 (dip softer than legacy) +
+  crt-warmup 1100ms/0.85 + scan-crawl focus 600ms/0.35; paper
+  ink-bleed 900ms/0.6 + page-unfold open 520ms/0.7, nothing else;
+  gameboy sprite-hop enter 480ms/0.9 + hover 240ms/0.35 (decision:
+  sprite bounces, glow is synthwave's language) +
+  shadow-collapse press 120ms/1.0. motion tokens retired on
+  synthwave/vhs/phosphor; other 19 themes state no animation.
+  themes-all.css regenerated. 16f8127.
+- distinctness: signature 19 → 28 props (nine slot names), all-24
+  floor holds (276 pairs, min 5, bbs/fasttracker2), pilot five
+  pairwise animation diffs ≥3.
+- suites: python 87/87 (was 71), node 52/52, all 24 definitions
+  validate, vendored-build smoke ok.
+- owed phase 2: selector/boot add `theme-enter` class to <html>
+  + dispatch `casu:theme-enter` + remove on animationend/timeout
+  (contract in CONTRACT.md); plates preview proving slots +
+  selector preview; fixed-chrome containing-block eyeball during
+  enter; oz eyeball on pilot durations/intensities (phosphor
+  flicker softness, gameboy hover hop, paper close asymmetry);
+  deploys (endpoint/material.css/themes-all) preview-first.
