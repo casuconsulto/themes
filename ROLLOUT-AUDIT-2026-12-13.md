@@ -736,3 +736,19 @@ the failure, lyrics pages regenerated directly).
   when tree cleans; living-wiki registry; gen.py lyrics step
   repair; gigglebitch test file in prod bundle is pre-fix
   (test-only, next bundle picks it up).
+
+## plates prod ship — living + animation (oz approved Dec 14 ~00:33 CST)
+- preview fresh token plates-ewbuunvnynxhyds3yukzhter4i verified
+  (index+01 living-engine markers, data-fonts 14, themes-hub.css
+  grid-scroll/glyph-settle/raster-bar).
+- prod ingest bundle bb43788fc618d4fde4c4da1aa25597d6cb131c8a47374cab1a299eebdd7388eb,
+  token plates-ot6r7oduhtsqmsyq2pvmb6rdnu, commit 84a6cf68.
+  file list = previous active 102 + living-engine.css/js (104);
+  38 files differ (34 html boot/loader, themes-hub.css,
+  theme-selector.js, site.css, gen.py), no drift/smuggling.
+- verified canonical: / + /plates/01.html 200, x-served-from
+  prod (no flip), x-ingest-bundle bb43788f…, api active token
+  matches, living-engine markers + full 14 fonts both pages,
+  living-engine.js 200, themes-hub.css grid-scroll/glyph-settle/
+  isolation present. proof: driver token + curl; headless motion
+  proof from batch; oz phone check owed.
