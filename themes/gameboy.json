@@ -84,5 +84,25 @@
       "card": "boxed"
     }
   },
+  "animation": {
+    "theme-enter": {
+      "name": "sprite-hop",
+      "duration": "480ms",
+      "easing": "steps(4, end)",
+      "intensity": 0.9
+    },
+    "hover": {
+      "name": "sprite-hop",
+      "duration": "240ms",
+      "easing": "steps(2, end)",
+      "intensity": 0.35
+    },
+    "press": {
+      "name": "shadow-collapse",
+      "duration": "120ms",
+      "easing": "steps(2, end)",
+      "intensity": 1.0
+    }
+  },
   "palettes": []
 }

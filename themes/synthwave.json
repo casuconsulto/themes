@@ -79,10 +79,26 @@
       "kind": "grid",
       "intensity": 0.26,
       "scale": "24px"
+    }
+  },
+  "animation": {
+    "ambient": {
+      "name": "grid-scroll",
+      "duration": "12s",
+      "easing": "linear",
+      "intensity": 0.35
     },
-    "motion": {
-      "kind": "tracking-drift",
-      "duration": "12s"
+    "theme-enter": {
+      "name": "grid-rush",
+      "duration": "900ms",
+      "easing": "ease-out",
+      "intensity": 0.8
+    },
+    "hover": {
+      "name": "glow-bloom",
+      "duration": "320ms",
+      "easing": "ease-out",
+      "intensity": 0.7
     }
   },
   "palettes": []

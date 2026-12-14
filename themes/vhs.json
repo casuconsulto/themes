@@ -69,10 +69,27 @@
       "kind": "tracking",
       "intensity": 0.38,
       "scale": "6px"
+    }
+  },
+  "animation": {
+    "ambient": {
+      "name": "tracking-roll",
+      "duration": "7s",
+      "easing": "linear",
+      "intensity": 0.45
     },
-    "motion": {
-      "kind": "tracking-drift",
-      "duration": "7s"
+    "theme-enter": {
+      "name": "tracking-settle",
+      "duration": "700ms",
+      "easing": "steps(6, end)",
+      "intensity": 0.8
+    },
+    "hover": {
+      "name": "chroma-jitter",
+      "duration": "240ms",
+      "easing": "steps(2, end)",
+      "intensity": 0.6,
+      "iteration": 2
     }
   },
   "palettes": []

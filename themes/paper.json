@@ -70,5 +70,19 @@
       "kind": "none"
     }
   },
+  "animation": {
+    "theme-enter": {
+      "name": "ink-bleed",
+      "duration": "900ms",
+      "easing": "ease-out",
+      "intensity": 0.6
+    },
+    "open": {
+      "name": "page-unfold",
+      "duration": "520ms",
+      "easing": "ease-out",
+      "intensity": 0.7
+    }
+  },
   "palettes": []
 }

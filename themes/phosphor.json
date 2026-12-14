@@ -76,10 +76,26 @@
       "kind": "scanlines",
       "intensity": 0.3,
       "scale": "3px"
+    }
+  },
+  "animation": {
+    "ambient": {
+      "name": "flicker",
+      "duration": "4s",
+      "easing": "steps(1, end)",
+      "intensity": 0.4
     },
-    "motion": {
-      "kind": "flicker",
-      "duration": "4s"
+    "theme-enter": {
+      "name": "crt-warmup",
+      "duration": "1100ms",
+      "easing": "ease-out",
+      "intensity": 0.85
+    },
+    "focus": {
+      "name": "scan-crawl",
+      "duration": "600ms",
+      "easing": "linear",
+      "intensity": 0.35
     }
   },
   "palettes": [
