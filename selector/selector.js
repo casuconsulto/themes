@@ -184,6 +184,56 @@
     return { theme: themeId, palette: palette, font: font };
   }
 
+  // ---- theme-enter trigger (CONTRACT.md "animation slots") ----
+  // preview pick plays the draft theme's enter, apply replays it,
+  // cancel replays the committed enter only when the revert
+  // actually changes theme (a palette-only cancel is not an
+  // enter). stillness themes (enter: null) get no class and no
+  // event — paper's neighbours being still is identity, not a
+  // missing animation. mount never plays enter: boot owns first
+  // paint, and a hidden adoption mount must not replay it.
+  var enterTimer = null;
+  var enterHandler = null;
+
+  function clearEnter() {
+    if (enterTimer) { clearTimeout(enterTimer); enterTimer = null; }
+    if (enterHandler && document.body) {
+      document.body.removeEventListener('animationend', enterHandler);
+    }
+    enterHandler = null;
+  }
+
+  function playEnter(themeId) {
+    var root = document.documentElement;
+    // a boot-armed removal must not kill this enter: boot checks
+    // its marker before removing (see boot.js).
+    delete root.dataset.enterBoot;
+    clearEnter();
+    var theme = byId[themeId];
+    if (!theme || !theme.enter) {
+      root.classList.remove('theme-enter');
+      return;
+    }
+    root.classList.remove('theme-enter');
+    void root.offsetWidth; // reflow: re-trigger restarts animation
+    root.classList.add('theme-enter');
+    document.dispatchEvent(new CustomEvent('casu:theme-enter', {
+      detail: { theme: themeId },
+    }));
+    var done = function () {
+      clearEnter();
+      root.classList.remove('theme-enter');
+    };
+    enterHandler = function (e) {
+      if (e.target === document.body) done();
+    };
+    if (document.body) {
+      document.body.addEventListener('animationend', enterHandler);
+    }
+    enterTimer = setTimeout(done,
+      theme.enter.durationMs + theme.enter.delayMs + 50);
+  }
+
   function applyToDocument(resolved) {
     var root = document.documentElement;
     if (resolved.theme) root.dataset.theme = resolved.theme;
@@ -254,8 +304,15 @@
     return s;
   }
 
-  function preview() {
-    applyToDocument(resolve(draftState(), store.config));
+  function preview(forceEnter) {
+    var resolved = resolve(draftState(), store.config);
+    var changed =
+      resolved.theme !== document.documentElement.dataset.theme;
+    applyToDocument(resolved);
+    // theme picks force (re-picking the previewed card replays
+    // its enter — that is how you audition it); palette/font
+    // previews only enter if the theme somehow changed.
+    if (forceEnter || changed) playEnter(resolved.theme);
     renderAll();
   }
 
@@ -295,7 +352,9 @@
     // manual unlocked pick survives Apply locally until theme
     // change (existing model): restore it into the fresh draft.
     if (!state.fontLock && d.font) store.draft.font = d.font;
-    applyToDocument(resolve(draftState(), store.config));
+    var resolved = resolve(draftState(), store.config);
+    applyToDocument(resolved);
+    playEnter(resolved.theme); // apply replays enter, even after preview
     renderAll();
     store.views.forEach(function (view) {
       if (view.onApply) view.onApply(clone(state));
@@ -303,8 +362,13 @@
   }
 
   function cancel() {
+    var wasTheme = document.documentElement.dataset.theme;
     resetDraft();
-    applyToDocument(resolve(store.committed, store.config));
+    var resolved = resolve(store.committed, store.config);
+    applyToDocument(resolved);
+    // reverting to a different theme is itself an enter; a
+    // palette/font-only cancel stays quiet.
+    if (resolved.theme !== wasTheme) playEnter(resolved.theme);
     renderAll();
   }
 
@@ -361,7 +425,7 @@
     store.draft.theme = id;
     store.draft.random = false;
     if (!store.draft.fontLock) store.draft.font = null;
-    preview();
+    preview(true);
   }
 
   function pickRandom() {
@@ -371,7 +435,7 @@
       store.draft.random ? store.draft.theme : null);
     store.draft.random = true;
     if (!store.draft.fontLock) store.draft.font = null;
-    preview();
+    preview(true);
   }
 
   function shuffle() {
@@ -382,7 +446,7 @@
     store.draft.theme = roll(
       offeredThemes(store.config), store.draft.theme);
     if (!store.draft.fontLock) store.draft.font = null;
-    preview();
+    preview(true);
   }
 
   function pickPalette(paletteId) {
@@ -455,7 +519,7 @@
     if (isCurrent) states.push('current');
     if (isPreviewingCard) states.push('previewing');
     var card = el(view.readonly ? 'div' : 'button',
-      'casu-card' + (selected ? ' casu-selected' : '') +
+      'casu-card' + (selected ? ' casu-selected material-selected' : '') +
       (isCurrent ? ' casu-current' : '') +
       (isPreviewingCard ? ' casu-previewing' : ''));
     if (!view.readonly) card.type = 'button';
@@ -530,7 +594,7 @@
       }
       var randomCard = el('button',
         'casu-card casu-random' +
-        (store.draft.random ? ' casu-selected' : '') +
+        (store.draft.random ? ' casu-selected material-selected' : '') +
         (committed.random ? ' casu-current' : ''));
       randomCard.type = 'button';
       if (randomStates.length) {
@@ -598,7 +662,7 @@
         theme.palettes.forEach(function (palette) {
           var btn = el('button', 'casu-card casu-palette' +
             (resolved.palette === palette.id
-              ? ' casu-selected' : ''),
+              ? ' casu-selected material-selected' : ''),
             palette.name);
           btn.type = 'button';
           btn.dataset.paletteId = palette.id;

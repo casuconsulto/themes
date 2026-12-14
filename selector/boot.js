@@ -5,6 +5,22 @@
  * paint. local and synchronous on purpose: it must never wait on
  * the network. it never writes the cookie.
  *
+ * theme-enter (CONTRACT.md "animation slots"): if the resolved
+ * theme has an enter slot, boot adds .theme-enter to <html>
+ * right after data-theme, still pre-paint, so the saved theme
+ * enters on load and the first frame (fill: backwards) is the
+ * painted frame — no flash of un-entered page, then animation.
+ * stillness themes get no class. the casu:theme-enter event and
+ * the removal arming (body animationend, or duration+delay+50ms
+ * timeout) wait for DOMContentLoaded: in <head> there is no body
+ * to listen on and no page script has run yet, but deferred
+ * scripts run before DOMContentLoaded, so listeners exist by
+ * then. the timeout runs from DOMContentLoaded, so the class can
+ * outlive the animation by the parse gap; fill backwards makes
+ * that visually harmless. data-enter-boot marks this enter as
+ * boot's: if the selector plays a newer enter first it deletes
+ * the marker, and boot's removal then leaves the class alone.
+ *
  * config rides on the script tag itself:
  *   <script data-host="dashboard" data-default-theme="hub"
  *           data-themes="hub,playa,terminal"
@@ -137,4 +153,35 @@
   }
   if (font) root.dataset.font = font;
   else delete root.dataset.font;
+
+  if (theme && theme.enter) {
+    root.classList.add('theme-enter');
+    root.dataset.enterBoot = themeId;
+    var enter = theme.enter;
+    var arm = function () {
+      document.dispatchEvent(new CustomEvent('casu:theme-enter', {
+        detail: { theme: themeId },
+      }));
+      var done = function () {
+        if (root.dataset.enterBoot !== themeId) return;
+        delete root.dataset.enterBoot;
+        root.classList.remove('theme-enter');
+        if (document.body) {
+          document.body.removeEventListener('animationend', onEnd);
+        }
+      };
+      var onEnd = function (e) {
+        if (e.target === document.body) done();
+      };
+      if (document.body) {
+        document.body.addEventListener('animationend', onEnd);
+      }
+      setTimeout(done, enter.durationMs + enter.delayMs + 50);
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', arm);
+    } else {
+      arm();
+    }
+  }
 })();

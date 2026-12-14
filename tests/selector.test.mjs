@@ -794,3 +794,145 @@ test('readonly: current badge on committed pick, no previewing', () => {
   assert.equal(
     document.querySelector('.casu-card-previewing'), null);
 });
+
+// ---- animation slots: theme-enter trigger (dec 13 2026 pilot) ---
+// contract: CONTRACT.md "animation slots". preview pick plays
+// enter, apply replays it, cancel replays the committed enter
+// only when the revert actually changes theme; stillness themes
+// (no theme-enter slot) never get the class or the event. mount
+// never plays enter — boot owns first paint.
+
+function enterEvents(document) {
+  const seen = [];
+  document.addEventListener('casu:theme-enter',
+    (e) => seen.push(e.detail.theme));
+  return seen;
+}
+
+test('catalogue + bootMap carry theme-enter timing, null = still', () => {
+  const synth = catalogue.themes.find((t) => t.id === 'synthwave');
+  assert.deepEqual(synth.enter, { durationMs: 900, delayMs: 0 });
+  const hub = catalogue.themes.find((t) => t.id === 'hub');
+  assert.equal(hub.enter, null);
+  const map = bootMap(catalogue);
+  assert.deepEqual(map.synthwave.enter,
+    { durationMs: 900, delayMs: 0 });
+  assert.equal(map.hub.enter, null);
+  assert.deepEqual(map.gameboy.enter,
+    { durationMs: 480, delayMs: 0 });
+});
+
+test('enter: preview pick plays, re-pick re-triggers, still = none', () => {
+  const { window, document } = makePage();
+  const seen = enterEvents(document);
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  assert.deepEqual(seen, [], 'mount must not play enter');
+  assert.ok(!document.documentElement.classList
+    .contains('theme-enter'));
+  click(window, card(document, 'synthwave'));
+  assert.equal(document.documentElement.dataset.theme, 'synthwave');
+  assert.ok(document.documentElement.classList
+    .contains('theme-enter'));
+  assert.deepEqual(seen, ['synthwave']);
+  // re-pick same card: remove + reflow + re-add, event again
+  click(window, card(document, 'synthwave'));
+  assert.deepEqual(seen, ['synthwave', 'synthwave']);
+  assert.ok(document.documentElement.classList
+    .contains('theme-enter'));
+  // stillness theme: no class, no event
+  click(window, card(document, 'hub'));
+  assert.equal(document.documentElement.dataset.theme, 'hub');
+  assert.ok(!document.documentElement.classList
+    .contains('theme-enter'));
+  assert.deepEqual(seen, ['synthwave', 'synthwave']);
+});
+
+test('enter: palette/font preview does not replay enter', () => {
+  const { window, document } = makePage();
+  const seen = enterEvents(document);
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  click(window, card(document, 'phosphor'));
+  assert.deepEqual(seen, ['phosphor']);
+  const palette = document.querySelector(
+    '.casu-palette[data-palette-id="amber"]');
+  click(window, palette);
+  assert.equal(document.documentElement.dataset.palette, 'amber');
+  assert.deepEqual(seen, ['phosphor'],
+    'palette change is not a theme enter');
+});
+
+test('enter: apply replays, cancel replays committed on revert', () => {
+  const { window, document } = makePage();
+  const seen = enterEvents(document);
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  click(window, card(document, 'synthwave'));
+  click(window, document.querySelector('.casu-apply'));
+  assert.deepEqual(seen, ['synthwave', 'synthwave'],
+    'apply plays enter again (commitment, not just preview)');
+  click(window, card(document, 'paper'));
+  assert.deepEqual(seen.at(-1), 'paper');
+  click(window, document.querySelector('.casu-cancel'));
+  assert.equal(document.documentElement.dataset.theme, 'synthwave');
+  assert.equal(seen.at(-1), 'synthwave',
+    'cancel reverting theme replays the committed enter');
+  assert.ok(document.documentElement.classList
+    .contains('theme-enter'));
+});
+
+test('enter: cancel with no theme change plays nothing', () => {
+  const cookie = {
+    v: 1, theme: 'synthwave', random: false,
+    palettes: {}, font: null, fontLock: false,
+  };
+  const { window, document } = makePage({ cookie });
+  const seen = enterEvents(document);
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  const select = document.querySelector('.casu-font-select');
+  select.value = 'gohu';
+  select.dispatchEvent(new window.Event('change', { bubbles: true }));
+  click(window, document.querySelector('.casu-cancel'));
+  assert.deepEqual(seen, []);
+});
+
+test('enter: class removed on body animationend', () => {
+  const { window, document } = makePage();
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  click(window, card(document, 'vhs'));
+  assert.ok(document.documentElement.classList
+    .contains('theme-enter'));
+  document.body.dispatchEvent(new window.Event('animationend',
+    { bubbles: true }));
+  assert.ok(!document.documentElement.classList
+    .contains('theme-enter'));
+});
+
+test('enter: class removed by timeout duration+delay+50', async () => {
+  const { window, document } = makePage();
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  click(window, card(document, 'gameboy')); // 480ms enter
+  assert.ok(document.documentElement.classList
+    .contains('theme-enter'));
+  await new Promise((r) => setTimeout(r, 700));
+  assert.ok(!document.documentElement.classList
+    .contains('theme-enter'), 'timeout must clear a missed end');
+});
+
+test('boot enter: saved pilot theme gets class + event, hub still', () => {
+  const cookie = {
+    v: 1, theme: 'synthwave', random: false,
+    palettes: {}, font: null, fontLock: false,
+  };
+  const document = makeBootPage({
+    cookie, attrs: { host: 'plates', defaultTheme: 'hub' },
+  });
+  assert.equal(document.documentElement.dataset.theme, 'synthwave');
+  assert.ok(document.documentElement.classList
+    .contains('theme-enter'),
+    'boot adds theme-enter pre-paint for a pilot theme');
+  const still = makeBootPage({
+    attrs: { host: 'plates', defaultTheme: 'hub' },
+  });
+  assert.equal(still.documentElement.dataset.theme, 'hub');
+  assert.ok(!still.documentElement.classList
+    .contains('theme-enter'), 'stillness theme: no boot enter');
+});

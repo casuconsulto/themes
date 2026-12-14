@@ -378,9 +378,45 @@ adopter obligations:
   `material.css`. cookie/boot state is unchanged — animation is
   definition data, never preference state.
 
-phase 1 (this section) is themes-repo only: schema, generator,
-library, pilot definitions. phase 2 wires the trigger/hooks
-into selector + boot and the plates preview, and deploys.
+phase 1 was themes-repo only: schema, generator, library, pilot
+definitions. phase 2 (dec 13 2026) wired the trigger/hooks into
+selector + boot and the plates preview, and deployed:
+
+- **catalogue/boot map carry enter timing**: each theme entry
+  gains `enter: {durationMs, delayMs} | null` (null = stillness)
+  so appliers can arm the removal timeout without parsing css.
+- **selector**: draft pick (card, random, shuffle) plays the
+  draft theme's enter — re-picking the previewed card replays
+  it, that is how you audition it. palette/font previews do
+  not. apply replays enter (commitment, not just preview).
+  cancel replays the committed enter only when the revert
+  actually changes theme; a palette/font-only cancel stays
+  quiet, and cancelling back to a stillness theme plays
+  nothing. mount never plays enter — boot owns first paint,
+  and the hidden legacy-adoption mount must not replay it.
+  stillness themes never get the class or the event.
+- **boot**: the resolved theme's enter plays on load. boot adds
+  `.theme-enter` right after `data-theme`, pre-paint, so the
+  first painted frame is the enter's first frame (fill
+  backwards) — no flash of un-entered page. the event dispatch
+  and removal arming wait for DOMContentLoaded (no body, no
+  listeners in `<head>`; deferred scripts run before it, so
+  listeners exist). the removal timeout runs from
+  DOMContentLoaded and can outlive the animation by the parse
+  gap; harmless under fill backwards, and `animationend`
+  normally wins. `data-enter-boot` marks boot's enter so a
+  selector enter played in the first second is not removed by
+  boot's timer. every navigation re-enters: that is the saved
+  theme announcing itself, ≤1600ms, never blocking. a surface
+  that finds it noisy opts out by not regenerating its boot
+  snippet — but then it is off-contract, documented here.
+- **panel hooks**: the shared hub-language mount
+  (`theme-selector.js`) adds `.material-open` when the selector
+  panel opens and `.material-close` when it closes, hiding
+  immediately when the theme has no close animation and on
+  `animationend`/timeout when it does. selector cards carry
+  `.material-selected` alongside `.casu-selected`; the font-lock
+  checkbox binds toggle via `:checked`.
 
 ## the living background
 

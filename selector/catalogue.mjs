@@ -32,6 +32,22 @@ const SWATCH_TOKENS = [
   'background', 'surface', 'text', 'positive', 'highlight', 'info',
 ];
 
+// theme-enter timing for the trigger contract (CONTRACT.md
+// "animation slots"): whoever applies a theme needs duration +
+// delay to arm the class-removal timeout. null = stillness, no
+// class, no event. definitions are validated upstream, so the
+// time strings are well-formed css times.
+function enterTiming(theme) {
+  const slot = theme.animation && theme.animation['theme-enter'];
+  if (!slot) return null;
+  const ms = (v) => {
+    if (v == null) return 0;
+    const n = parseFloat(v);
+    return String(v).trim().endsWith('ms') ? n : n * 1000;
+  };
+  return { durationMs: ms(slot.duration), delayMs: ms(slot.delay) };
+}
+
 function catalogueTheme(theme) {
   const palettes = (theme.palettes || []).map((p) => ({
     id: p.id,
@@ -53,6 +69,7 @@ function catalogueTheme(theme) {
       (palettes.length ? palettes[0].id : null),
     palettes,
     swatches,
+    enter: enterTiming(theme),
   };
 }
 
@@ -86,7 +103,8 @@ export function buildCatalogue(definitions) {
 /**
  * the compact per-theme map the boot snippet needs to resolve state
  * pre-paint without the full catalogue: preferred font, palette
- * ids, default palette. baked into the snippet at generation time.
+ * ids, default palette, theme-enter timing (null = stillness).
+ * baked into the snippet at generation time.
  */
 export function bootMap(catalogue) {
   const map = {};
@@ -95,6 +113,7 @@ export function bootMap(catalogue) {
       font: t.font,
       palettes: t.palettes.map((p) => p.id),
       defaultPalette: t.defaultPalette,
+      enter: t.enter,
     };
   }
   return map;
