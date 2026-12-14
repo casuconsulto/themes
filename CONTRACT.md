@@ -306,6 +306,101 @@ adopter obligations:
   `@name` bindings (the hub-language material set), so a project
   can vendor `material.css` against either vocabulary.
 
+## the living background
+
+dec 13 2026 (oz ~18:31–18:51 cst): the hub's primary identity is
+the living background — glyph field, pockets, pointer
+ripples/tears, matrix column, scan sweep, vhs band/flashes,
+toggle, reduced-motion still. halftone is its resting texture.
+both directions are contract:
+
+1. **the hub theme brings it.** `texture.kind: "living"` in the
+   definition (schema.md) is engine-backed material. picking hub
+   on an engine adopter brings the field; picking anything else
+   removes it and that theme's static texture paints instead.
+2. **the hub site keeps it.** on projects-hub the field persists
+   under all 24 themes; the theme retunes it (glyph color,
+   density, effect emphasis) instead of replacing it. identity of
+   the place, weather from the theme.
+
+the engine is `living-background.js` + `living-background.css` in
+this repo — one parameterized implementation, vendored per
+project like `material.css`, never hotlinked for first paint (the
+resting texture covers first paint; the engine fades in over it).
+it reads the picked theme from computed `--theme-*` vars and
+re-derives on `data-theme`/`data-palette` mutation, so selector
+preview retunes live. `window.CasuLiving.state()` exposes
+`{active, theme, density, glyphColor, effects, off}` for tests.
+
+adoption modes, declared on the script tag:
+
+```html
+<!-- theme mode: lazy-load only when a living theme is picked.
+     the inline loader is the whole integration; other themes
+     download nothing. -->
+<script>
+(function(){var L=false;function go(){if(L)return;L=true;
+var s=document.createElement('script');
+s.src='/assets/shared/js/living-background.js';
+s.dataset.mode='theme';s.dataset.quietSel='.panel,.card';
+s.dataset.off='hide';s.dataset.storageKey='plates:living-bg';
+document.body.appendChild(s);}
+function check(){if(document.documentElement.dataset.theme==='hub')go();}
+check();new MutationObserver(check).observe(document.documentElement,
+{attributes:true,attributeFilter:['data-theme']});})();
+</script>
+
+<!-- site mode: hub only. always on, retuned per theme. -->
+<script src="/assets/shared/js/living-background.js"
+        data-mode="site" data-off="freeze"
+        data-quiet-sel=".toolbar,.card,..."
+        data-storage-key="hub:living-bg"></script>
+```
+
+surface config (data attributes): `data-mode` (`theme`|`site`),
+`data-quiet-sel` (pane selectors muted behind text),
+`data-mute-prob` / `data-mute-alpha` (quiet-zone multipliers;
+hub 0.22/0.30, la.playa 0.55/0.65 — oz: good how it is),
+`data-off` (`freeze`|`hide`, below), `data-storage-key`
+(toggle persistence, per surface), `data-toggle-sel` (existing
+toggle button, default `#bgToggle`).
+
+rules:
+
+- **off semantics are the surface's, and they differ on
+  purpose.** hub: `freeze` — the field is the base texture, so
+  off stills it and the frozen glyphs stay (oz-confirmed).
+  elsewhere: `hide` — the base is the theme's static texture, so
+  off removes the canvas and the resting texture shows (la.playa
+  lesson, dec 10). the toggle persists per surface; it is not
+  part of the `casu-theme` cookie.
+- **reduced motion always wins**: field draws once, still; no
+  twinkle, pockets, ripples, matrix, scan, or flashes. themes
+  and adopters cannot opt out.
+- **hidden tab pauses** every timer; pointer ripples are
+  passive and `pointer-events: none` — clicks and scroll are
+  never intercepted. layers sit behind content and below
+  popovers/modals (selector included).
+- **phone budget**: dpr capped at 1.5, glyph cells capped, twinkle
+  batch capped; density derives down on narrow viewports.
+- **retune derivation** (site mode, and theme mode's parameters
+  come from the definition): glyph color from the theme's `text`
+  token, accents from `positive`/`highlight`/`info`; density from
+  texture kind + intensity (ruled/paper sparse ink, grid denser,
+  tracking/scanlines mid, none calm); effect emphasis from
+  texture/motion (tracking + tracking-drift → vhs band/flashes
+  forward; scanlines/flicker → scan sweep + matrix; grid →
+  matrix; ruled/paper → pockets/ripples only, no matrix/vhs/scan
+  — ink doesn't scan). no per-theme hand table; a derivation
+  that reads wrong gets a documented judgment call, not a fork.
+- **degradation**: an adopter without the engine paints the
+  resting texture (hub → halftone) from the same generated vars.
+  that is a supported state, not breakage — but it is not the
+  hub identity, and surfaces claiming hub must run the engine.
+- while the engine is active it sets `living-on` on `<html>` and
+  `material.css` suppresses the static texture layer, so grain
+  and field never double-paint.
+
 trackist's ten themes (lsdj/nanoloop dec 13 pilot, renoise/
 fasttracker2/impulse/protracker/milky/famitracker/deflemask/
 sunvox dec 13 batch) are single shared definitions with origin

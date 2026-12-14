@@ -214,9 +214,44 @@ generator renders both into material vars (below) and the shared
 
 | token | type | default | evidence |
 |---|---|---|---|
-| `structure.texture.kind` | `none` \| `halftone` \| `ruled` \| `scanlines` \| `tracking` \| `grid` \| `paper` | `none` | vhs tracking, paper ruled, gameboy/hub halftone, phosphor/terminal scanlines, synthwave/lsdj grid; `paper` is fibrous cross-hatch for sheet-like surfaces that aren't ruled |
+| `structure.texture.kind` | `none` \| `halftone` \| `ruled` \| `scanlines` \| `tracking` \| `grid` \| `paper` \| `living` | `none` | vhs tracking, paper ruled, gameboy halftone, phosphor/terminal scanlines, synthwave/lsdj grid; `paper` is fibrous cross-hatch for sheet-like surfaces that aren't ruled; `living` is engine-backed (below) |
 | `structure.texture.intensity` | number 0–0.6 | `0.2` | legibility cap: past 0.6 the grain eats the text. the generator rejects above it, it does not clamp — a definition asking for more is a definition to fix |
 | `structure.texture.scale` | css length | `6px` | texture period: scanline pitch, dot pitch, ruling height (paper 28px) |
+| `structure.texture.density` | number 0–0.4 | `0.16` | living only: glyph-field fill fraction (hub's field runs at the mockup's 16%). rejected above 0.4 — past that the field is a wall, not weather |
+| `structure.texture.glyph` | color token name | `text` | living only: token the pale base glyphs paint in. accent glyphs derive from `positive` / `highlight` / `info` |
+| `structure.texture.effects` | space-separated subset of `pockets ripples matrix scan vhs` | all five | living only: which weather tiers run. unknown or duplicated tiers are rejected |
+| `structure.texture.resting` | static texture kind (not `living`) | `halftone` | living only: the static recipe emitted as `--theme-texture-image` — what non-engine adopters, engine-off, and reduced-motion surfaces paint. halftone is hub's resting texture, not its identity |
+
+### living texture (dec 13 2026, oz ~18:31–18:51 cst)
+
+oz's ruling: **the hub's primary identity is the living
+background** — glyph field twinkling, pockets of signal, pointer
+ripples/tears, one slow matrix column, scan sweep, vhs tracking
+band and rare flashes, toggle, reduced-motion still. halftone is
+only its resting/base texture. and **both** directions hold: the
+hub theme brings the living background wherever it's picked, and
+the hub site keeps the living background under every theme,
+retuned by the theme rather than replaced.
+
+`texture.kind: "living"` is therefore not a gradient recipe; it
+is an engine-backed material. the definition states the engine's
+parameters (`density`, `glyph`, `effects`, `resting`, plus the
+shared `intensity` cap); the generator emits them as
+`--theme-living-*` vars and renders the *resting* recipe into
+`--theme-texture-image`, so a surface without the engine degrades
+to the resting texture instead of to nothing. stating
+`density`/`glyph`/`effects`/`resting` on a non-living texture is
+rejected — dead tokens are how recolorings happen.
+
+the engine itself (`living-background.js` + `living-background.css`
+in this repo, vendored like `material.css`) and the two adoption
+modes (`theme`: active only while a living theme is picked,
+lazy-loaded; `site`: always active, parameters retuned from the
+picked theme's tokens) are specified in CONTRACT.md, "the living
+background". retune parameters derive from the picked theme's
+texture kind/intensity, motion, and colors — not from a per-theme
+hand table — so a new theme retunes correctly by stating its
+material honestly.
 | `structure.motion.kind` | `none` \| `tracking-drift` \| `flicker` | `none` | vhs tracking band crawls; flicker is crt brightness wobble through the texture's own opacity |
 | `structure.motion.duration` | css time | `8s` | one drift/flicker cycle. `material.css` always disables motion under `prefers-reduced-motion` — the token cannot opt out |
 
@@ -358,8 +393,12 @@ defaults left unexplained.
 central ten (colors/palettes untouched except midnight's shadow,
 none -> soft):
 
-- **hub** — boxed 2px solid roles, halftone grain (0.25), chroma
-  headings, hard shadow, block cursor. headings stay lowercase.
+- **hub** — boxed 2px solid roles, chroma headings, hard shadow,
+  block cursor, headings lowercase. texture was written here as
+  halftone grain (0.25); oz corrected that dec 13 ~18:31 cst —
+  the living background is the identity, halftone its resting
+  texture. definition now states `texture.kind: "living"`
+  (density 0.16, all five effect tiers, resting halftone).
 - **phosphor** — scanlines (0.3, 3px) + flicker motion (4s,
   wobbles through the texture opacity, never above it), glow
   uppercase headings, rounded crt radius.

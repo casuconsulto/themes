@@ -640,6 +640,11 @@ class TestPilotDistinctness(unittest.TestCase):
         "--theme-typography-heading-case",
         "--theme-typography-heading-letter-spacing",
         "--theme-density-row-padding-y", "--theme-selection-bg",
+        # living material (dec 13 2026): kind + engine params are
+        # material differences — hub's living field vs a static
+        # halftone must count, not collapse into the resting recipe
+        "--theme-texture-kind", "--theme-living-density",
+        "--theme-living-effects",
     ]
 
     def signature(self, tid):
@@ -792,7 +797,9 @@ class TestCentralMaterialIdentities(unittest.TestCase):
     # tid -> (panel, control, separator, texture kind, motion kind,
     #         chrome card)
     IDENTITIES = {
-        "hub": ("solid", "solid", "solid", "halftone", "none",
+        # hub texture: living, not halftone (oz dec 13 ~18:31 —
+        # living background is the identity, halftone resting)
+        "hub": ("solid", "solid", "solid", "living", "none",
                 "boxed"),
         "phosphor": ("solid", "solid", "solid", "scanlines",
                      "flicker", "plain"),
@@ -944,3 +951,91 @@ class TestEveryAdapterBindsMaterial(unittest.TestCase):
                 name)
             self.assertIn("--border-separator-style: dashed;", css,
                           name)
+
+
+class TestLivingTexture(unittest.TestCase):
+    """dec 13 2026 (oz ~18:31-18:51 cst): the hub's primary
+    identity is the living background; halftone is its resting
+    texture. texture.kind "living" is engine-backed material:
+    density/glyph/effects/resting params in the definition,
+    resting recipe emitted for non-engine surfaces. red first."""
+
+    def living(self, **tex):
+        theme = load("hub.json")
+        base = {"kind": "living", "intensity": 0.25, "scale": "6px",
+                "density": 0.16, "glyph": "text",
+                "effects": "pockets ripples matrix scan vhs",
+                "resting": "halftone"}
+        base.update(tex)
+        theme["structure"]["texture"] = base
+        return theme
+
+    def test_hub_definition_is_living(self):
+        tex = load("hub.json")["structure"]["texture"]
+        self.assertEqual(tex["kind"], "living")
+        self.assertEqual(tex["resting"], "halftone")
+        self.assertEqual(tex["density"], 0.16)
+        self.assertEqual(set(tex["effects"].split()),
+                         {"pockets", "ripples", "matrix", "scan",
+                          "vhs"})
+
+    def test_living_vars_and_resting_recipe_emitted(self):
+        css = g.generate(self.living())
+        self.assertIn("--theme-texture-kind: living;", css)
+        self.assertIn("--theme-living-density: 0.16;", css)
+        self.assertIn("--theme-living-effects: pockets ripples "
+                      "matrix scan vhs;", css)
+        self.assertIn("--theme-living-resting: halftone;", css)
+        # glyph token resolved to the hub text color
+        self.assertIn("--theme-living-glyph: #eceade;", css)
+        # resting recipe paints where the engine doesn't run
+        self.assertIn("--theme-texture-image: radial-gradient", css)
+        self.assertIn("--theme-texture-opacity: 0.25;", css)
+
+    def test_non_living_emits_neutral_living_vars(self):
+        css = g.generate(load("vhs.json"))
+        self.assertIn("--theme-living-density: 0;", css)
+        self.assertIn("--theme-living-effects: none;", css)
+        self.assertIn("--theme-living-resting: none;", css)
+
+    def test_bad_living_values_rejected(self):
+        cases = [
+            {"density": 0.41},          # field becomes a wall
+            {"density": -0.1},
+            {"density": "dense"},
+            {"glyph": "sparkle"},       # not a color token
+            {"effects": "pockets lasers"},
+            {"effects": "pockets pockets"},
+            {"effects": ""},
+            {"resting": "living"},      # resting must be static
+            {"resting": "sparkles"},
+            {"intensity": 0.61},        # shared legibility cap
+        ]
+        for tex in cases:
+            with self.subTest(tex=tex):
+                with self.assertRaises(g.ThemeError):
+                    g.validate(self.living(**tex))
+
+    def test_living_params_on_static_texture_rejected(self):
+        # dead tokens: density stated where no engine will read it
+        for token, value in (("density", 0.16), ("glyph", "text"),
+                             ("effects", "pockets"),
+                             ("resting", "halftone")):
+            theme = load("vhs.json")
+            theme["structure"]["texture"][token] = value
+            with self.subTest(token=token):
+                with self.assertRaises(g.ThemeError):
+                    g.validate(theme)
+
+    def test_living_at_caps_validates(self):
+        g.validate(self.living(density=0.4, intensity=0.6))
+        g.validate(self.living(effects="pockets"))
+        g.validate(self.living(resting="none"))
+
+    def test_adapter_can_bind_living_vars(self):
+        adapter = g.load_adapter("hub-language")
+        adapter["_structureVars"]["--living-density"] = \
+            "@living-density"
+        css = g.generate(self.living(), adapter)
+        self.assertIn(
+            "--living-density: var(--theme-living-density);", css)

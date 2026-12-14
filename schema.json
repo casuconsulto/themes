@@ -570,7 +570,8 @@
                 "scanlines",
                 "tracking",
                 "grid",
-                "paper"
+                "paper",
+                "living"
               ],
               "default": "none"
             },
@@ -585,6 +586,37 @@
               "type": "string",
               "default": "6px",
               "description": "css length: texture period"
+            },
+            "density": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.4,
+              "default": 0.16,
+              "description": "living only: glyph-field fill fraction"
+            },
+            "glyph": {
+              "type": "string",
+              "default": "text",
+              "description": "living only: color token name for pale base glyphs"
+            },
+            "effects": {
+              "type": "string",
+              "default": "pockets ripples matrix scan vhs",
+              "description": "living only: space-separated subset of pockets ripples matrix scan vhs"
+            },
+            "resting": {
+              "type": "string",
+              "enum": [
+                "none",
+                "halftone",
+                "ruled",
+                "scanlines",
+                "tracking",
+                "grid",
+                "paper"
+              ],
+              "default": "halftone",
+              "description": "living only: static resting texture for non-engine surfaces"
             }
           }
         },

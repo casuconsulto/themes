@@ -91,12 +91,26 @@ STRUCTURE_DEFAULTS = {
     # grain (tracking lines, ruled paper, halftone dots), motion is
     # how that grain moves. intensity is capped at 0.6 — past that
     # the texture stops being material and starts eating the text.
-    "texture": {"kind": "none", "intensity": 0.2, "scale": "6px"},
+    # living texture (dec 13 2026, oz): kind "living" is
+    # engine-backed material — the hub's primary identity is the
+    # living background, halftone only its resting texture.
+    # density/glyph/effects/resting are the engine's parameters;
+    # they are rejected on static textures (dead tokens).
+    "texture": {"kind": "none", "intensity": 0.2, "scale": "6px",
+                "density": 0.16, "glyph": "text",
+                "effects": "pockets ripples matrix scan vhs",
+                "resting": "halftone"},
     "motion": {"kind": "none", "duration": "8s"},
 }
 
 # legibility cap for texture.intensity (schema.md, material layer)
 TEXTURE_INTENSITY_MAX = 0.6
+
+# living texture caps/tiers (schema.md, living texture): density
+# is glyph-field fill; past 0.4 the field is a wall, not weather.
+LIVING_DENSITY_MAX = 0.4
+LIVING_EFFECTS = ["pockets", "ripples", "matrix", "scan", "vhs"]
+LIVING_TOKENS = ("density", "glyph", "effects", "resting")
 
 # the css-native border-style family. groove/ridge/inset/outset are
 # the bevels: they render from the border color alone, no extra
@@ -125,7 +139,10 @@ ENUMS = {
                               "accent-edge", "glass", "boxed-sections"],
     "structure.texture.kind": ["none", "halftone", "ruled",
                                "scanlines", "tracking", "grid",
-                               "paper"],
+                               "paper", "living"],
+    "structure.texture.resting": ["none", "halftone", "ruled",
+                                  "scanlines", "tracking", "grid",
+                                  "paper"],
     "structure.motion.kind": ["none", "tracking-drift", "flicker"],
 }
 
@@ -314,6 +331,26 @@ def _check_structure(structure):
                 if value not in ENUMS[path]:
                     raise ThemeError(
                         f"{path}: {value!r} not in {ENUMS[path]}")
+            elif group == "texture" and token == "density":
+                if not isinstance(value, (int, float)) or \
+                        isinstance(value, bool) or \
+                        not 0 <= value <= LIVING_DENSITY_MAX:
+                    raise ThemeError(
+                        f"{path}: living density must be a number "
+                        f"0-{LIVING_DENSITY_MAX}")
+            elif group == "texture" and token == "glyph":
+                if value not in COLOR_TOKENS:
+                    raise ThemeError(
+                        f"{path}: must be a color token name, "
+                        f"got {value!r}")
+            elif group == "texture" and token == "effects":
+                tiers = value.split() if isinstance(value, str) \
+                    else []
+                if not tiers or len(set(tiers)) != len(tiers) or \
+                        any(t not in LIVING_EFFECTS for t in tiers):
+                    raise ThemeError(
+                        f"{path}: must be a space-separated subset "
+                        f"of {LIVING_EFFECTS}, got {value!r}")
             elif token in ("intensity", "lineHeight"):
                 if not isinstance(value, (int, float)) or \
                         isinstance(value, bool):
@@ -343,6 +380,15 @@ def _check_structure(structure):
             else:  # lengths
                 if not isinstance(value, str) or not LENGTH.match(value):
                     raise ThemeError(f"{path}: not a css length: {value!r}")
+    # living parameters on a static texture are dead tokens — the
+    # exact failure the material layer exists to kill. reject.
+    tex = structure.get("texture") or {}
+    if tex.get("kind", "none") != "living":
+        dead = [t for t in LIVING_TOKENS if t in tex]
+        if dead:
+            raise ThemeError(
+                f"structure.texture: {dead} only meaningful with "
+                f"kind 'living' (dead tokens on a static texture)")
 
 
 def validate(theme):
@@ -520,6 +566,13 @@ def material_vars(structure, colors):
     """
     tex = structure["texture"]
     kind, scale = tex["kind"], tex["scale"]
+    # living is engine-backed: the static recipe emitted here is
+    # the resting texture (hub: halftone), painted by surfaces
+    # without the engine, engine-off, and reduced-motion. the
+    # engine parameters ride as --theme-living-* vars below.
+    living = kind == "living"
+    if living:
+        kind = tex["resting"]
     text, info = colors["text"], colors["info"]
     highlight, danger = colors["highlight"], colors["danger"]
     if kind == "none":
@@ -664,6 +717,16 @@ def material_vars(structure, colors):
         "--theme-selection-fg": sel_fg,
         "--theme-focus-color":
             colors[structure["focus"]["outlineColor"]],
+        # living engine parameters (neutral on static themes, so
+        # the engine can read vars unconditionally and retune
+        # derivation keys off texture kind, not var presence)
+        "--theme-living-density":
+            str(tex["density"]) if living else "0",
+        "--theme-living-glyph": colors[tex["glyph"]],
+        "--theme-living-effects":
+            tex["effects"] if living else "none",
+        "--theme-living-resting":
+            tex["resting"] if living else "none",
     }
 
 
@@ -675,6 +738,8 @@ MATERIAL_VAR_NAMES = {
     "card-backdrop-filter", "card-background", "card-border-width",
     "card-border-color", "control-border-color", "separator-color",
     "selection-bg", "selection-fg", "focus-color",
+    "living-density", "living-glyph", "living-effects",
+    "living-resting",
 }
 
 

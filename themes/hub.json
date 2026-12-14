@@ -1,7 +1,7 @@
 {
   "id": "hub",
   "name": "Hub",
-  "description": "The site language — halftone, hard shadows.",
+  "description": "The site language — living background, hard shadows.",
   "origin": "dashboard",
   "scheme": "dark",
   "font": {
@@ -82,9 +82,13 @@
       "sheet": "3px"
     },
     "texture": {
-      "kind": "halftone",
+      "kind": "living",
       "intensity": 0.25,
-      "scale": "6px"
+      "scale": "6px",
+      "density": 0.16,
+      "glyph": "text",
+      "effects": "pockets ripples matrix scan vhs",
+      "resting": "halftone"
     },
     "motion": {
       "kind": "none"
