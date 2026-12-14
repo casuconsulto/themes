@@ -13,6 +13,8 @@
 //   GET /selector.css     GET /v1/selector.css
 //   GET /catalogue.json   GET /v1/catalogue.json   (cors *)
 //   GET /boot-snippet.txt GET /v1/boot-snippet.txt
+//   GET /material.css     GET /v1/material.css
+//   GET /living-background.js/.css (+ /v1/...)
 //   GET /healthz
 // landing page + og image are static files (index.html,
 // og-image.png); vercel.json rewrites only the routes above here.
@@ -42,6 +44,11 @@ function loadAll(root) {
       join(root, 'selector', 'selector.css'), 'utf8'),
     bootSource: readFileSync(
       join(root, 'selector', 'boot.js'), 'utf8'),
+    materialCss: readFileSync(join(root, 'material.css'), 'utf8'),
+    livingJs: readFileSync(
+      join(root, 'living-background.js'), 'utf8'),
+    livingCss: readFileSync(
+      join(root, 'living-background.css'), 'utf8'),
   };
 }
 
@@ -70,7 +77,8 @@ export function route(pathname, root = process.cwd()) {
 
   const known = [
     '/selector.js', '/selector.css', '/catalogue.json',
-    '/boot-snippet.txt', '/healthz',
+    '/boot-snippet.txt', '/healthz', '/material.css',
+    '/living-background.js', '/living-background.css',
   ];
   if (!known.includes(path)) {
     return {
@@ -95,8 +103,8 @@ export function route(pathname, root = process.cwd()) {
     };
   }
 
-  const { catalogue, selectorSource, selectorCss, bootSource } =
-    loadAll(root);
+  const { catalogue, selectorSource, selectorCss, bootSource,
+    materialCss, livingJs, livingCss } = loadAll(root);
 
   switch (path) {
     case '/selector.js':
@@ -132,6 +140,27 @@ export function route(pathname, root = process.cwd()) {
           'attributes on the script tag.\n' +
           '// contract: CONTRACT.md in ozmos343/themes.\n' +
           renderBootSnippet(bootSource, catalogue) + '\n',
+        headers: { 'Cache-Control': CACHE },
+      };
+    case '/material.css':
+      return {
+        status: 200,
+        contentType: 'text/css; charset=utf-8',
+        body: materialCss,
+        headers: { 'Cache-Control': CACHE },
+      };
+    case '/living-background.js':
+      return {
+        status: 200,
+        contentType: 'text/javascript; charset=utf-8',
+        body: livingJs,
+        headers: { 'Cache-Control': CACHE },
+      };
+    case '/living-background.css':
+      return {
+        status: 200,
+        contentType: 'text/css; charset=utf-8',
+        body: livingCss,
         headers: { 'Cache-Control': CACHE },
       };
     default:

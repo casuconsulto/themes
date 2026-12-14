@@ -78,6 +78,15 @@ body::before {
   }
 }
 
+/* living texture: while the engine runs it sets .living-on on
+   <html> and the static (resting) texture layer stands down, so
+   grain and glyph field never double-paint. engine off / absent /
+   reduced-motion: the resting recipe above is what paints. */
+html.living-on body::before {
+  opacity: 0;
+  animation: none;
+}
+
 /* --- headings ------------------------------------------------------
    case, spacing, and the rendered shadow (chroma/glow/offset/none
    are already resolved into --theme-heading-text-shadow). */

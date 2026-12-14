@@ -75,3 +75,18 @@ test('healthz: ok, never cached', () => {
   assert.equal(out.headers['Cache-Control'], 'no-store');
   assert.equal(JSON.parse(out.body).ok, true);
 });
+
+test('material.css + living engine: served, edge-cached', () => {
+  const mat = route('/material.css', ROOT);
+  assert.equal(mat.status, 200);
+  assert.match(mat.contentType, /text\/css/);
+  assert.ok(mat.body.includes('living-on'));
+  const js = route('/living-background.js', ROOT);
+  assert.equal(js.status, 200);
+  assert.match(js.contentType, /text\/javascript/);
+  assert.ok(js.body.includes('CasuLiving'));
+  const css = route('/living-background.css', ROOT);
+  assert.equal(css.status, 200);
+  assert.ok(css.body.includes('#glyphField'));
+  assert.equal(route('/v1/living-background.js', ROOT).status, 200);
+});
