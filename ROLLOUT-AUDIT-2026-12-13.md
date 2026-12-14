@@ -361,3 +361,48 @@ since the pilot). `themes-all.css` regenerated (24 themes).
 - 34-palette library stays trackist-local; centralizing it is
   the standing open call (single default palette per extracted
   theme).
+
+## living background — both directions (dec 13, 2026, oz ~18:31–18:51 cst)
+
+oz: the hub's primary identity is the living background, halftone
+its resting texture; both — hub theme brings it wherever picked,
+hub site keeps it under every theme retuned. built same evening.
+
+- schema: `texture.kind: "living"` engine-backed, params
+  density (<=0.4) / glyph / effects (pockets ripples matrix scan
+  vhs) / resting; dead-token rejection on static textures;
+  resting recipe + `--theme-living-*` vars emitted; distinctness
+  signature counts living (19 props, floor holds). hub definition
+  living, density 0.16, resting halftone. themes 48fc6c2.
+- engine: one parameterized `living-background.js/css` in themes
+  repo, theme|site modes, freeze (hub) vs hide (elsewhere) off
+  semantics, retune derived from theme tokens (no hand table),
+  toggle persisted per surface, reduced-motion still (stills, not
+  off), hidden-tab pause, phone caps. f986752 + reduced-motion fix.
+- plates: hub pick brings field (lazy loader, other themes
+  download nothing), preview token plates-ua4nsil5af4tsd3qv2kwd4ce5y
+  verified; canonical prod untouched — feature, ready to ship on
+  oz's call. adoption 1016/0, distinctness 305/0, headless cookie
+  boots hub/vhs/paper + reduced-motion still.
+- hub site: site mode wired in index + api/_hub-shell.html mirror,
+  headless retune proof hub/vhs/paper/synthwave (active all,
+  density/glyph/effects differ, paper sparse pockets+ripples,
+  vhs emphasis 2.08), tests 35+80+21+16 green. preview deploy
+  BLOCKED: working tree carries other chats' unshipped work
+  (registry/boot, cad-pems deletion, hub.json…); driver preview
+  ships the tree. deploy when clean. prod held as before.
+- tunes: verified against definition, unchanged — hub-gated,
+  toggle player:living-bg, off=hide, quiet 0.55/0.65. deviation:
+  old port, not new engine; aligning waits for player tree to clear.
+- shared themes-hub.css regenerated + synced to 10 adopters;
+  non-engine adopters paint resting halftone (documented
+  degradation). endpoint preview themes-vwm2vnvzgcjjhrxbzwi4qxnhhe,
+  prod themes-ci5elhooa2zarvt4l3opcrmoei token-verified;
+  material.css + living js/css 200, catalogue 24. incident:
+  first prod deploy 500'd catalogue/selector (includeFiles comma
+  glob invalidated function bundle); safeRead + proven glob
+  restored same hour. /v1/material.css serves empty (root assets
+  not in function bundle; unversioned static path is canonical).
+- screenshots living-screenshots/ (plates hub desktop+mobile,
+  hub hub/vhs/paper/synthwave). oz eyeball + phone check owed:
+  plates preview hub pick, hub retune feel, density/quiet zones.
