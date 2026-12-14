@@ -777,9 +777,11 @@ class TestBatchDistinctness(TestPilotDistinctness):
     exceptions, if a pair ever needs one, are named here with the
     reason — silently lowering the floor is not an option."""
 
-    # (a, b) -> reason the pair is allowed below four differing
-    # properties. empty: the batch identities clear the floor
-    # outright, tracker cousins included.
+    # (a, b) -> reason the pair is allowed below the floor.
+    # empty: the identities clear it outright, tracker cousins
+    # included. floor raised 4 -> 5 with the animation batch
+    # (dec 13 2026): observed min was already 5 across 276 pairs
+    # and animation slot names only add differences.
     EXCEPTIONS = {}
 
     def test_all_24_pairwise_distinct(self):
@@ -789,7 +791,7 @@ class TestBatchDistinctness(TestPilotDistinctness):
             for b in ALL_THEMES[i + 1:]:
                 differing = sum(1 for x, y in zip(sigs[a], sigs[b])
                                 if x != y)
-                floor = 0 if (a, b) in self.EXCEPTIONS else 4
+                floor = 0 if (a, b) in self.EXCEPTIONS else 5
                 self.assertGreaterEqual(
                     differing, floor,
                     f"{a} vs {b}: only {differing} material "
@@ -1387,11 +1389,10 @@ class TestAnimationSlots(unittest.TestCase):
         for tid in ("synthwave", "vhs", "phosphor"):
             self.assertNotIn(
                 "motion", load(f"{tid}.json")["structure"], tid)
-        # the other nineteen state no animation yet (stillness)
+        # batch (dec 13 2026): all 24 state animation now; the
+        # nineteen are pinned in TestAnimationBatch below
         for tid in ALL_THEMES:
-            if tid not in ANIM_PILOTS:
-                self.assertNotIn("animation", load(f"{tid}.json"),
-                                 tid)
+            self.assertIn("animation", load(f"{tid}.json"), tid)
 
     def test_pilot_five_distinct_including_animation(self):
         sig = TestPilotDistinctness()
@@ -1475,3 +1476,203 @@ class TestAnimationSlots(unittest.TestCase):
         self.assertEqual(
             set(slot["properties"]["name"]["enum"]),
             set(g.ANIMATION_LIBRARY))
+
+
+# dec 13 2026 animation batch (oz approved ~20:49 cst): the
+# remaining nineteen themes get identities through the pilot
+# slot system; library grows 13 -> 41. spec: schema.md
+# "animation batch identities". tests written before the
+# definitions/library (red first). stillness pins are the spec:
+# milky/nanoloop select-only, midnight two slots, terminal no
+# hover, studio/hub/playa no ambient (studio deliberate, hub =
+# living engine, playa texture paints nothing).
+ANIM_BATCH = ["hub", "terminal", "bbs", "classic", "c64",
+              "midnight", "studio", "helm", "playa", "renoise",
+              "fasttracker2", "impulse", "protracker", "milky",
+              "lsdj", "famitracker", "deflemask", "sunvox",
+              "nanoloop"]
+
+# tid -> slot -> (name, duration, easing, intensity[, iteration])
+ANIM_BATCH_EXPECTED = {
+    "hub": {
+        "theme-enter": ("glyph-settle", "700ms",
+                        "steps(7, end)", 0.55),
+        "press": ("ripple", "320ms", "ease-out", 0.7)},
+    "terminal": {
+        "theme-enter": ("type-in", "900ms", "steps(24, end)",
+                        0.7),
+        "focus": ("blink", "600ms", "steps(1, end)", 0.8)},
+    "bbs": {
+        "theme-enter": ("type-in", "1100ms", "steps(32, end)",
+                        0.85),
+        "select": ("marker-flip", "280ms", "steps(4, end)",
+                   0.8)},
+    "classic": {
+        "theme-enter": ("window-unfold", "560ms", "ease-out",
+                        0.7),
+        "open": ("window-unfold", "420ms", "ease-out", 0.8),
+        "hover": ("bevel-highlight", "180ms", "ease-out", 0.6),
+        "press": ("bevel-press", "140ms", "ease-out", 0.65)},
+    "c64": {
+        "ambient": ("raster-bar", "9s", "linear", 0.4),
+        "theme-enter": ("load-stripes", "1000ms",
+                        "steps(10, end)", 0.85)},
+    "midnight": {
+        "open": ("glass-sheen", "700ms", "ease-out", 0.55),
+        "hover": ("glow-bloom", "600ms", "ease", 0.35)},
+    "studio": {
+        "hover": ("vu-bounce", "420ms", "ease-out", 0.75),
+        "press": ("bevel-press", "110ms", "ease-in", 0.85)},
+    "helm": {
+        "ambient": ("radar-sweep", "14s", "linear", 0.3),
+        "open": ("sweep-in", "640ms", "ease-out", 0.75),
+        "focus": ("reticle-crawl", "600ms", "linear", 0.5)},
+    "playa": {
+        "theme-enter": ("tide-in", "950ms", "ease-out", 0.75),
+        "hover": ("wave-sway", "560ms", "ease-in-out", 0.55)},
+    "renoise": {
+        "theme-enter": ("pattern-settle", "800ms",
+                        "steps(8, end)", 0.6),
+        "hover": ("accent-slide", "220ms", "ease-out", 0.5)},
+    "fasttracker2": {
+        "theme-enter": ("load-stripes", "760ms",
+                        "steps(12, end)", 0.7),
+        "press": ("bevel-press", "80ms", "steps(2, end)",
+                  0.95)},
+    "impulse": {
+        "theme-enter": ("panel-drop", "620ms", "ease-out",
+                        0.85),
+        "press": ("bevel-press", "90ms", "steps(2, end)", 1.0)},
+    "protracker": {
+        "ambient": ("dither-shimmer", "5s", "steps(4, end)",
+                    0.35),
+        "theme-enter": ("workbench-open", "640ms",
+                        "steps(6, end)", 0.8)},
+    "milky": {
+        "select": ("soft-pulse", "480ms", "ease-in-out", 0.5)},
+    "lsdj": {
+        "theme-enter": ("grid-pop", "420ms", "steps(4, end)",
+                        0.85),
+        "hover": ("blink", "360ms", "steps(1, end)", 0.6, 2),
+        "select": ("blink", "480ms", "steps(1, end)", 0.8, 2)},
+    "famitracker": {
+        "ambient": ("scanline-drift", "11s", "linear", 0.3),
+        "hover": ("blink", "300ms", "steps(1, end)", 0.9, 3),
+        "press": ("bevel-press", "100ms", "steps(2, end)",
+                  0.7)},
+    "deflemask": {
+        "theme-enter": ("chip-boot", "700ms", "steps(5, end)",
+                        0.8),
+        "hover": ("accent-slide", "200ms", "ease-out", 0.65)},
+    "sunvox": {
+        "ambient": ("dot-drift", "16s", "linear", 0.35),
+        "hover": ("glow-bloom", "300ms", "ease-out", 0.55),
+        "select": ("accent-flash", "420ms", "ease-out", 0.85)},
+    "nanoloop": {
+        "select": ("soft-pulse", "360ms", "ease-out", 0.7)},
+}
+
+# new library names -> slots they declare (schema.md batch rows)
+ANIM_BATCH_LIBRARY = {
+    "raster-bar": ["ambient"],
+    "radar-sweep": ["ambient"],
+    "scanline-drift": ["ambient"],
+    "dot-drift": ["ambient"],
+    "dither-shimmer": ["ambient"],
+    "glyph-settle": ["theme-enter", "open"],
+    "type-in": ["theme-enter", "open"],
+    "window-unfold": ["open", "close", "theme-enter"],
+    "load-stripes": ["theme-enter", "open"],
+    "glass-sheen": ["open", "hover", "theme-enter"],
+    "sweep-in": ["open", "theme-enter", "close"],
+    "tide-in": ["theme-enter", "open"],
+    "pattern-settle": ["theme-enter", "open"],
+    "panel-drop": ["theme-enter", "open", "close"],
+    "workbench-open": ["theme-enter", "open", "close"],
+    "grid-pop": ["theme-enter", "select", "toggle", "hover"],
+    "chip-boot": ["theme-enter", "open"],
+    "marker-flip": ["select", "toggle"],
+    "blink": ["focus", "hover", "select", "toggle"],
+    "bevel-press": ["press", "toggle", "select"],
+    "ripple": ["press", "toggle", "select"],
+    "bevel-highlight": ["hover", "focus", "select"],
+    "accent-slide": ["hover", "select", "focus"],
+    "vu-bounce": ["hover", "select", "toggle"],
+    "wave-sway": ["hover", "select", "toggle"],
+    "reticle-crawl": ["focus", "hover"],
+    "accent-flash": ["select", "toggle", "press"],
+    "soft-pulse": ["select", "toggle", "hover"],
+}
+
+
+class TestAnimationBatch(unittest.TestCase):
+    def test_batch_library_shape(self):
+        self.assertEqual(len(g.ANIMATION_LIBRARY), 41)
+        for name, slots in ANIM_BATCH_LIBRARY.items():
+            self.assertEqual(g.ANIMATION_LIBRARY.get(name), slots,
+                             name)
+
+    def test_batch_definitions(self):
+        self.assertEqual(sorted(ANIM_BATCH_EXPECTED),
+                         sorted(ANIM_BATCH))
+        self.assertEqual(len(ANIM_BATCH), 19)
+        for tid, slots in ANIM_BATCH_EXPECTED.items():
+            theme = load(f"{tid}.json")
+            with self.subTest(theme=tid):
+                self.assertEqual(set(theme["animation"]),
+                                 set(slots))
+                for slot, spec in slots.items():
+                    got = theme["animation"][slot]
+                    self.assertEqual(got["name"], spec[0])
+                    self.assertEqual(got["duration"], spec[1])
+                    self.assertEqual(got["easing"], spec[2])
+                    self.assertEqual(got["intensity"], spec[3])
+                    if len(spec) > 4:
+                        self.assertEqual(got["iteration"],
+                                         spec[4])
+                g.validate(theme)
+
+    def test_batch_stillness_pins(self):
+        # exact slot sets: deliberate stillness, not omission
+        for tid in ("milky", "nanoloop"):
+            self.assertEqual(
+                set(load(f"{tid}.json")["animation"]),
+                {"select"}, tid)
+        self.assertEqual(
+            set(load("midnight.json")["animation"]),
+            {"open", "hover"})
+        # terminal does not react to being pointed at
+        self.assertNotIn("hover",
+                         load("terminal.json")["animation"])
+        # no ambient: studio deliberate, hub = living engine,
+        # playa texture paints nothing (dead token)
+        for tid in ("studio", "hub", "playa"):
+            self.assertNotIn(
+                "ambient", load(f"{tid}.json")["animation"], tid)
+        # texture-less themes state no ambient at all
+        for tid in ALL_THEMES:
+            theme = load(f"{tid}.json")
+            tex = theme.get("structure", {}).get("texture") or {}
+            if tex.get("kind", "none") == "none":
+                self.assertNotIn(
+                    "ambient", theme.get("animation") or {}, tid)
+
+    def test_all_24_animation_distinct(self):
+        # every pair differs in >=1 animation slot name, except
+        # milky/nanoloop: both deliberate near-still, same
+        # soft-pulse mechanism, numbers differ (schema.md)
+        sig = TestPilotDistinctness()
+        sigs = {tid: sig.signature(tid) for tid in ALL_THEMES}
+        anim_idx = [i for i, p in enumerate(sig.MATERIAL_PROPS)
+                    if p.startswith("--theme-anim-")]
+        self.assertEqual(len(anim_idx), 9)
+        for i, a in enumerate(ALL_THEMES):
+            for b in ALL_THEMES[i + 1:]:
+                anim_diff = sum(1 for j in anim_idx
+                                if sigs[a][j] != sigs[b][j])
+                if {a, b} == {"milky", "nanoloop"}:
+                    self.assertEqual(anim_diff, 0)
+                else:
+                    self.assertGreaterEqual(
+                        anim_diff, 1,
+                        f"{a} vs {b}: animation identical")

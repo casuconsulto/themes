@@ -812,12 +812,19 @@ function enterEvents(document) {
 test('catalogue + bootMap carry theme-enter timing, null = still', () => {
   const synth = catalogue.themes.find((t) => t.id === 'synthwave');
   assert.deepEqual(synth.enter, { durationMs: 900, delayMs: 0 });
+  // batch (dec 13 2026): hub enters now (glyph-settle 700ms);
+  // milky is a stillness theme (select-only, no theme-enter)
   const hub = catalogue.themes.find((t) => t.id === 'hub');
-  assert.equal(hub.enter, null);
+  assert.deepEqual(hub.enter, { durationMs: 700, delayMs: 0 });
+  const milky = catalogue.themes.find((t) => t.id === 'milky');
+  assert.equal(milky.enter, null);
   const map = bootMap(catalogue);
   assert.deepEqual(map.synthwave.enter,
     { durationMs: 900, delayMs: 0 });
-  assert.equal(map.hub.enter, null);
+  assert.deepEqual(map.hub.enter, { durationMs: 700, delayMs: 0 });
+  assert.equal(map.milky.enter, null);
+  assert.equal(map.nanoloop.enter, null);
+  assert.equal(map.midnight.enter, null);
   assert.deepEqual(map.gameboy.enter,
     { durationMs: 480, delayMs: 0 });
 });
@@ -839,9 +846,9 @@ test('enter: preview pick plays, re-pick re-triggers, still = none', () => {
   assert.deepEqual(seen, ['synthwave', 'synthwave']);
   assert.ok(document.documentElement.classList
     .contains('theme-enter'));
-  // stillness theme: no class, no event
-  click(window, card(document, 'hub'));
-  assert.equal(document.documentElement.dataset.theme, 'hub');
+  // stillness theme (milky, select-only): no class, no event
+  click(window, card(document, 'milky'));
+  assert.equal(document.documentElement.dataset.theme, 'milky');
   assert.ok(!document.documentElement.classList
     .contains('theme-enter'));
   assert.deepEqual(seen, ['synthwave', 'synthwave']);
@@ -917,7 +924,7 @@ test('enter: class removed by timeout duration+delay+50', async () => {
     .contains('theme-enter'), 'timeout must clear a missed end');
 });
 
-test('boot enter: saved pilot theme gets class + event, hub still', () => {
+test('boot enter: saved pilot theme gets class + event, milky still', () => {
   const cookie = {
     v: 1, theme: 'synthwave', random: false,
     palettes: {}, font: null, fontLock: false,
@@ -930,9 +937,16 @@ test('boot enter: saved pilot theme gets class + event, hub still', () => {
     .contains('theme-enter'),
     'boot adds theme-enter pre-paint for a pilot theme');
   const still = makeBootPage({
-    attrs: { host: 'plates', defaultTheme: 'hub' },
+    attrs: { host: 'plates', defaultTheme: 'milky' },
   });
-  assert.equal(still.documentElement.dataset.theme, 'hub');
+  assert.equal(still.documentElement.dataset.theme, 'milky');
   assert.ok(!still.documentElement.classList
     .contains('theme-enter'), 'stillness theme: no boot enter');
+  // batch: hub default now enters on boot (glyph-settle)
+  const hubBoot = makeBootPage({
+    attrs: { host: 'plates', defaultTheme: 'hub' },
+  });
+  assert.equal(hubBoot.documentElement.dataset.theme, 'hub');
+  assert.ok(hubBoot.documentElement.classList
+    .contains('theme-enter'), 'hub enters on boot after batch');
 });
