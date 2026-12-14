@@ -628,3 +628,111 @@ pilot five unchanged; all 24 themes now state animation.
   terminal cursor blink amplitude, midnight slow glow at cap,
   playa no-ambient call, milky/nanoloop identical mechanism,
   bevel-press shared across five themes by numbers only.
+
+### surfaces phase (worker 2, dec 13 2026 late)
+
+shipped. source: taskitus demo-remote-control 2b93291a..84a6cf68
+(shared regen+sync, per-project boot commits, bespoke vendored
+regen, themes copy 7c010165, gigglebitch dsl mock fix), rng
+20a70f2, docs-site 4593711, trackist-themes 35e6f4e3 — all
+pushed. boot snippets regenerated everywhere stale (most
+adopters were pre-pilot: no enter field at all; plates index +
+33 subpages via gen.py — note gen.py lyrics step assert-fails
+pre-existing, lyrics index has no <style>; pages written before
+the failure, lyrics pages regenerated directly).
+
+- themes endpoint: preview token
+  themes-vyd5ipmcgitri3hi5tx26x66lm, prod token
+  themes-5dtvlkgohatrtny7ywg5t5u3qa, both driver-verified live.
+  catalogue 24, enter timing on 17 themes (still: midnight,
+  studio, helm, milky, famitracker, sunvox, nanoloop),
+  material.css 200 with raster-bar/soft-pulse + reduced-motion
+  kill; /v1/material.css still empty 200 (known residual,
+  unversioned canonical). prod deploy recorded needs_borrow
+  (shadow, donor baph) — budget allotment, not a failure.
+- plates: preview only, token
+  plates-m3q2vdi4pux3ffda6ikh5iudky verified; canonical prod +
+  switch untouched, prod ship still oz's call. headless proof
+  8/8 (local serve of the exact deployed tree — vm chrome
+  cannot reach preview origins through the egress proxy;
+  live preview index curl-verified fresh boot): hub boot
+  glyph-settle 0.7s + class removal, milky still, synthwave
+  grid gradient + grid-scroll ambient + isolation isolate +
+  frame pixel-diff + background-position movement. same 8/8
+  on essays (redeployed adopter synthwave-grid proof).
+- prod token-verified (preview first, every surface):
+  essays essays-mld2ky4v5rtqvxgkop6gyqohye (preview
+  essays-gxss4tpmxhkz3luqddfhufx2em), journal
+  journal-kzrdyjsfa7gglc3lvcbgye3c2a (preview
+  journal-pbhik5ewkmoqn732xlaenyfewm), docs
+  docs-7cir47hvwbuwfqhngq6swsoa7u (preview
+  docs-5q65ljsxxr666x6yhtyrfyjmee) — middleware vercel prod.
+  shell surfaces via ingest bundles replicating the active
+  file list exactly, only theme/boot files differing, verify =
+  canonical hub enter 700 + token: lyrics
+  lyrics-3c5watdqhp62q4apzju7rnd2l4 (308 files), markus
+  markus-bemanu5lgxulq6tkdy4eycghc4 (42), ipa
+  ipa-k7jqscobkmsefqq63d26c45vuq (44), barback
+  barback-glehjaugiejl36447tqpkxrmxe (39), glitch
+  glitch-wlvm3ai3xo272vi47cagezdna4 (111), cybergnosis
+  cybergnosis-gthbub3ntcz24ms4yri2yrxyku (38), orchestration
+  orchestration-cqim6n2bf2jybwatqbj64yuh4y (33), recomp
+  recomp-dsnan27yh6674hgpcx6bdm6ezi (36), rng
+  rng-sqklmtlx3asljmydtv2rqoacq4 (28), wordspace
+  wordspace-mbb5p3llkpxadgmn5qlumgebie (8), kinesys
+  kinesys-aors3cuqnz3g5gqa7f2pqjfwri (39), suno ingest
+  suno-6vpwvtx25ul7szg3b6c7qkkd4q (3) + vercel shell/assets
+  prod suno-hymcxe6jnwtv4lknvwgeelf6mm (themes-hub.css lives
+  in the shell deploy set there), music
+  music-qr6nj3detj537oqotb6dg3duti (654). preview tokens:
+  lyrics-d6374qy6maka7dc4dkerynom2a,
+  markus-oe5zyxt2punob4xwrhftb54z44,
+  suno-xugrpzkzprirdfuxxubunq3tfq,
+  ipa-nha3dmdfo4igdavm4j2jravzia,
+  barback-okyvx6lsma2vbnzurvyvcthdkm,
+  glitch-ccjtp47hqflr4liwrq4hkxrso4,
+  cybergnosis-hjwofzmhybvy634gx6bmlinase,
+  orchestration-dgb26qnpbmfsznwijgvbczwtoa,
+  recomp-cwb2g5eebljzmfaigrbve7pahy,
+  rng-hyuw4knybzfe2oouglokryrqpi,
+  wordspace-wjwns7buy5s46t6yd6j44lv7dm,
+  kinesys-obzedib23oknfhy2cvmhqzuyru,
+  music-pu5sa27zjmtac4bw3k66extzpu.
+- music defect found + fixed in-bundle: active prod bundle
+  omitted assets/themes-music.css, assets/casu-theme.js and
+  assets/fonts/* — all 404 on canonical since the material
+  batch (themes silently broken on music prod). bundle adds
+  those 22 files (632 -> 654), the one deliberate deviation
+  from exact-replicate; css now 200 with raster-bar live.
+- trackist consumption done: themes-material.css regen carries
+  --theme-anim-* vars (495), material.css re-vendored
+  @9388ec0, applyTheme plays theme-enter (class + event +
+  removal; milky/nanoloop still), test-material 131/0 (pins
+  updated: provenance commit, reduced-motion kill shape, hub
+  living/resting-halftone), test-themes 295/0. preview token
+  trackist-twfe7jblttsr2onhvxuvf6jz7u verified; switch
+  untouched, prod/switch still oz's call.
+- holds respected, source synced where clean: projects-hub
+  themes-hub.css synced+committed, no deploy (dirty tree +
+  switch preview); living-wiki synced+boot, no deploy
+  (registry duplicate); dashboard, tunes, ozmos-343, game,
+  hardchats, daily untouched.
+- tests: plates adoption 1016/0 distinctness 305/0; adoption
+  essays 287 journal 482 lyrics 2893 markus 77 suno 22 ipa
+  80/80 barback 80/80 wiki 22 cybergnosis 87 orchestration
+  92 recomp 95 rng 86 wordspace 80 kinesys 11 music 11 docs
+  83/83 gigglebitch dsl 640/0 (boot mocks gained classList +
+  enter/stillness checks in ipa/barback/docs/gigglebitch;
+  gigglebitch lsdj expectation updated to catalogue truth).
+- ledger honesty: budget api flaked through the phase
+  (IncompleteRead / connection closed); several driver/ingest
+  outcomes landed locally for later sync, markus/recomp ingest
+  activated despite exit 4 (verified via canonical + status
+  before any retry; no double-ship). tokens above are all
+  observed live, which is the success criterion.
+- owed: oz eyeball + phone check (batch durations, hub
+  glyph-settle vs living engine, boot enter every navigation
+  now on all surfaces); plates prod ship oz's call; hub deploy
+  when tree cleans; living-wiki registry; gen.py lyrics step
+  repair; gigglebitch test file in prod bundle is pre-fix
+  (test-only, next bundle picks it up).
