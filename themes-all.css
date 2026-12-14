@@ -8,7 +8,7 @@
    model: theme = reskin, palette = color scheme inside a
    theme, font follows theme (preferred: gohu). */
 
-/* hub: The site language — halftone, hard shadows. */
+/* hub: The site language — living background, hard shadows. */
 :root[data-theme="hub"] {
   --theme-background: #050505;
   --theme-surface: #0b0b0a;
@@ -69,9 +69,13 @@
   --theme-chrome-topbar: plain;
   --theme-chrome-card: boxed;
   --theme-chrome-card-blur: 0;
-  --theme-texture-kind: halftone;
+  --theme-texture-kind: living;
   --theme-texture-intensity: 0.25;
   --theme-texture-scale: 6px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: radial-gradient(circle, color-mix(in srgb, #eceade 60%, transparent) 1px, transparent 1.6px);
@@ -89,6 +93,10 @@
   --theme-selection-bg: #e8a020;
   --theme-selection-fg: #050505;
   --theme-focus-color: #00e5d0;
+  --theme-living-density: 0.16;
+  --theme-living-glyph: #eceade;
+  --theme-living-effects: pockets ripples matrix scan vhs;
+  --theme-living-resting: halftone;
 }
 
 :root[data-theme="hub"] ::selection{background: var(--theme-highlight);color: var(--theme-background)}
@@ -238,6 +246,10 @@
   --theme-texture-kind: scanlines;
   --theme-texture-intensity: 0.3;
   --theme-texture-scale: 3px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: flicker;
   --theme-motion-duration: 4s;
   --theme-texture-image: repeating-linear-gradient(0deg, color-mix(in srgb, #b9ffc9 65%, transparent) 0 1px, transparent 1px 3px);
@@ -255,6 +267,10 @@
   --theme-selection-bg: #00ff66;
   --theme-selection-fg: #020a04;
   --theme-focus-color: #00e5a0;
+  --theme-living-density: 0;
+  --theme-living-glyph: #b9ffc9;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="phosphor"] ::selection{background: var(--theme-positive);color: var(--theme-background)}
@@ -1156,6 +1172,10 @@
   --theme-texture-kind: scanlines;
   --theme-texture-intensity: 0.12;
   --theme-texture-scale: 3px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: repeating-linear-gradient(0deg, color-mix(in srgb, #94a3a4 65%, transparent) 0 1px, transparent 1px 3px);
@@ -1173,6 +1193,10 @@
   --theme-selection-bg: #a0b700;
   --theme-selection-fg: #002b36;
   --theme-focus-color: #2eb1a8;
+  --theme-living-density: 0;
+  --theme-living-glyph: #94a3a4;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="terminal"] ::selection{background: var(--theme-positive);color: var(--theme-background)}
@@ -1445,6 +1469,10 @@
   --theme-texture-kind: none;
   --theme-texture-intensity: 0;
   --theme-texture-scale: 6px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: none;
@@ -1462,6 +1490,10 @@
   --theme-selection-bg: #e8e8d0;
   --theme-selection-fg: #00002b;
   --theme-focus-color: #00ffff;
+  --theme-living-density: 0;
+  --theme-living-glyph: #e8e8d0;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="bbs"] ::selection{background: var(--theme-text);color: var(--theme-background)}
@@ -1565,6 +1597,10 @@
   --theme-texture-kind: paper;
   --theme-texture-intensity: 0.1;
   --theme-texture-scale: 6px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: repeating-linear-gradient(0deg, color-mix(in srgb, #242722 20%, transparent) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, color-mix(in srgb, #242722 14%, transparent) 0 1px, transparent 1px 4px);
@@ -1582,6 +1618,10 @@
   --theme-selection-bg: Highlight;
   --theme-selection-fg: HighlightText;
   --theme-focus-color: #315bea;
+  --theme-living-density: 0;
+  --theme-living-glyph: #242722;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="classic"] :focus-visible{outline:2px solid var(--theme-info);outline-offset:2px}
@@ -1656,6 +1696,10 @@
   --theme-texture-kind: halftone;
   --theme-texture-intensity: 0.22;
   --theme-texture-scale: 6px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: radial-gradient(circle, color-mix(in srgb, #0f380f 60%, transparent) 1px, transparent 1.6px);
@@ -1673,6 +1717,10 @@
   --theme-selection-bg: #0f380f;
   --theme-selection-fg: #9bbc0f;
   --theme-focus-color: #0f380f;
+  --theme-living-density: 0;
+  --theme-living-glyph: #0f380f;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="gameboy"] ::selection{background: var(--theme-text);color: var(--theme-background)}
@@ -1750,6 +1798,10 @@
   --theme-texture-kind: grid;
   --theme-texture-intensity: 0.16;
   --theme-texture-scale: 16px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: linear-gradient(color-mix(in srgb, #b8b0e8 45%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, #b8b0e8 45%, transparent) 1px, transparent 1px);
@@ -1767,6 +1819,10 @@
   --theme-selection-bg: #b8b0e8;
   --theme-selection-fg: #352879;
   --theme-focus-color: #b2aae5;
+  --theme-living-density: 0;
+  --theme-living-glyph: #b8b0e8;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="c64"] ::selection{background: var(--theme-highlight);color: var(--theme-background)}
@@ -1844,6 +1900,10 @@
   --theme-texture-kind: tracking;
   --theme-texture-intensity: 0.38;
   --theme-texture-scale: 6px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: tracking-drift;
   --theme-motion-duration: 7s;
   --theme-texture-image: repeating-linear-gradient(0deg, color-mix(in srgb, #ff2fb3 50%, transparent) 0 2px, transparent 2px calc(6px * 14)), repeating-linear-gradient(0deg, color-mix(in srgb, #00e5ff 45%, transparent) 0 1px, transparent 1px 6px);
@@ -1861,6 +1921,10 @@
   --theme-selection-bg: #ff2fb3;
   --theme-selection-fg: #0d0d12;
   --theme-focus-color: #00e5ff;
+  --theme-living-density: 0;
+  --theme-living-glyph: #f2f0fa;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="vhs"] ::selection{background: var(--theme-highlight);color: var(--theme-background)}
@@ -1937,6 +2001,10 @@
   --theme-texture-kind: ruled;
   --theme-texture-intensity: 0.32;
   --theme-texture-scale: 28px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: linear-gradient(90deg, transparent 0 3.5rem, color-mix(in srgb, #b03a2e 55%, transparent) 3.5rem calc(3.5rem + 1px), transparent calc(3.5rem + 1px)), repeating-linear-gradient(0deg, transparent 0 calc(28px - 1px), color-mix(in srgb, #2f4d8a 55%, transparent) calc(28px - 1px) 28px);
@@ -1954,6 +2022,10 @@
   --theme-selection-bg: #705916;
   --theme-selection-fg: #f7f2e7;
   --theme-focus-color: #2f4d8a;
+  --theme-living-density: 0;
+  --theme-living-glyph: #26221a;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="paper"] ::selection{background: var(--theme-warning);color: var(--theme-background)}
@@ -2030,6 +2102,10 @@
   --theme-texture-kind: none;
   --theme-texture-intensity: 0;
   --theme-texture-scale: 6px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: none;
@@ -2047,6 +2123,10 @@
   --theme-selection-bg: #7aa2f7;
   --theme-selection-fg: #0b0e13;
   --theme-focus-color: #7aa2f7;
+  --theme-living-density: 0;
+  --theme-living-glyph: #d7dde6;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="midnight"] ::selection{background: var(--theme-info);color: var(--theme-background)}
@@ -2124,6 +2204,10 @@
   --theme-texture-kind: grid;
   --theme-texture-intensity: 0.26;
   --theme-texture-scale: 24px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: tracking-drift;
   --theme-motion-duration: 12s;
   --theme-texture-image: linear-gradient(color-mix(in srgb, #f5e9ff 45%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, #f5e9ff 45%, transparent) 1px, transparent 1px);
@@ -2141,6 +2225,10 @@
   --theme-selection-bg: #ff2fb3;
   --theme-selection-fg: #160a2e;
   --theme-focus-color: #00e5ff;
+  --theme-living-density: 0;
+  --theme-living-glyph: #f5e9ff;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="synthwave"] ::selection{background: var(--theme-highlight);color: var(--theme-background)}
@@ -2218,6 +2306,10 @@
   --theme-texture-kind: halftone;
   --theme-texture-intensity: 0.12;
   --theme-texture-scale: 4px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: radial-gradient(circle, color-mix(in srgb, #e8e6e1 60%, transparent) 1px, transparent 1.6px);
@@ -2235,6 +2327,10 @@
   --theme-selection-bg: #ffb000;
   --theme-selection-fg: #17181a;
   --theme-focus-color: #ffb000;
+  --theme-living-density: 0;
+  --theme-living-glyph: #e8e6e1;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="studio"] ::selection{background: var(--theme-warning);color: var(--theme-background)}
@@ -2312,6 +2408,10 @@
   --theme-texture-kind: grid;
   --theme-texture-intensity: 0.16;
   --theme-texture-scale: 32px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: linear-gradient(color-mix(in srgb, #d6f4ff 45%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, #d6f4ff 45%, transparent) 1px, transparent 1px);
@@ -2329,6 +2429,10 @@
   --theme-selection-bg: #00e5ff;
   --theme-selection-fg: #04090f;
   --theme-focus-color: #00e5ff;
+  --theme-living-density: 0;
+  --theme-living-glyph: #d6f4ff;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="helm"] ::selection{background: var(--theme-info);color: var(--theme-background)}
@@ -2406,6 +2510,10 @@
   --theme-texture-kind: none;
   --theme-texture-intensity: 0.2;
   --theme-texture-scale: 6px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: none;
@@ -2423,6 +2531,10 @@
   --theme-selection-bg: Highlight;
   --theme-selection-fg: HighlightText;
   --theme-focus-color: #00e5d0;
+  --theme-living-density: 0;
+  --theme-living-glyph: #d8ffe9;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="playa"] :focus-visible{outline:2px solid var(--theme-info);outline-offset:2px}
@@ -2497,6 +2609,10 @@
   --theme-texture-kind: grid;
   --theme-texture-intensity: 0.18;
   --theme-texture-scale: 8px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: linear-gradient(color-mix(in srgb, #0f380f 45%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, #0f380f 45%, transparent) 1px, transparent 1px);
@@ -2514,6 +2630,10 @@
   --theme-selection-bg: #0f380f;
   --theme-selection-fg: #9bbc0f;
   --theme-focus-color: #1f5a4a;
+  --theme-living-density: 0;
+  --theme-living-glyph: #0f380f;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="lsdj"] ::selection{background: var(--theme-text);color: var(--theme-background)}
@@ -2591,6 +2711,10 @@
   --theme-texture-kind: none;
   --theme-texture-intensity: 0;
   --theme-texture-scale: 6px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: none;
@@ -2608,6 +2732,10 @@
   --theme-selection-bg: #e8c96a;
   --theme-selection-fg: #0a0a0a;
   --theme-focus-color: #8fd8e8;
+  --theme-living-density: 0;
+  --theme-living-glyph: #e8e8e8;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="nanoloop"] ::selection{background: var(--theme-warning);color: var(--theme-background)}
@@ -2685,6 +2813,10 @@
   --theme-texture-kind: none;
   --theme-texture-intensity: 0;
   --theme-texture-scale: 6px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: none;
@@ -2702,6 +2834,10 @@
   --theme-selection-bg: #e5a00d;
   --theme-selection-fg: #121214;
   --theme-focus-color: #33aacc;
+  --theme-living-density: 0;
+  --theme-living-glyph: #d0d0d8;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="renoise"] ::selection{background: var(--theme-warning);color: var(--theme-background)}
@@ -2778,6 +2914,10 @@
   --theme-texture-kind: none;
   --theme-texture-intensity: 0;
   --theme-texture-scale: 6px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: none;
@@ -2795,6 +2935,10 @@
   --theme-selection-bg: #c4a000;
   --theme-selection-fg: #000000;
   --theme-focus-color: #06989a;
+  --theme-living-density: 0;
+  --theme-living-glyph: #ffffff;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="fasttracker2"] ::selection{background: var(--theme-warning);color: var(--theme-background)}
@@ -2872,6 +3016,10 @@
   --theme-texture-kind: paper;
   --theme-texture-intensity: 0.18;
   --theme-texture-scale: 6px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: repeating-linear-gradient(0deg, color-mix(in srgb, #c5c8c6 20%, transparent) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, color-mix(in srgb, #c5c8c6 14%, transparent) 0 1px, transparent 1px 4px);
@@ -2889,6 +3037,10 @@
   --theme-selection-bg: #f0c674;
   --theme-selection-fg: #1d1f21;
   --theme-focus-color: #8abeb7;
+  --theme-living-density: 0;
+  --theme-living-glyph: #c5c8c6;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="impulse"] ::selection{background: var(--theme-warning);color: var(--theme-background)}
@@ -2966,6 +3118,10 @@
   --theme-texture-kind: halftone;
   --theme-texture-intensity: 0.28;
   --theme-texture-scale: 4px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: radial-gradient(circle, color-mix(in srgb, #ffffff 60%, transparent) 1px, transparent 1.6px);
@@ -2983,6 +3139,10 @@
   --theme-selection-bg: #ffcc00;
   --theme-selection-fg: #0055aa;
   --theme-focus-color: #66ccff;
+  --theme-living-density: 0;
+  --theme-living-glyph: #ffffff;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="protracker"] ::selection{background: var(--theme-warning);color: var(--theme-background)}
@@ -3060,6 +3220,10 @@
   --theme-texture-kind: none;
   --theme-texture-intensity: 0;
   --theme-texture-scale: 6px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: none;
@@ -3077,6 +3241,10 @@
   --theme-selection-bg: #56b6c2;
   --theme-selection-fg: #21252b;
   --theme-focus-color: #56b6c2;
+  --theme-living-density: 0;
+  --theme-living-glyph: #abb2bf;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="milky"] ::selection{background: var(--theme-info);color: var(--theme-background)}
@@ -3153,6 +3321,10 @@
   --theme-texture-kind: scanlines;
   --theme-texture-intensity: 0.22;
   --theme-texture-scale: 4px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: repeating-linear-gradient(0deg, color-mix(in srgb, #fcfcfc 65%, transparent) 0 1px, transparent 1px 4px);
@@ -3170,6 +3342,10 @@
   --theme-selection-bg: #f83800;
   --theme-selection-fg: #101014;
   --theme-focus-color: #f83800;
+  --theme-living-density: 0;
+  --theme-living-glyph: #fcfcfc;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="famitracker"] ::selection{background: var(--theme-danger);color: var(--theme-background)}
@@ -3247,6 +3423,10 @@
   --theme-texture-kind: grid;
   --theme-texture-intensity: 0.1;
   --theme-texture-scale: 16px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: linear-gradient(color-mix(in srgb, #d6deeb 45%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, #d6deeb 45%, transparent) 1px, transparent 1px);
@@ -3264,6 +3444,10 @@
   --theme-selection-bg: #21c7a8;
   --theme-selection-fg: #011627;
   --theme-focus-color: #21c7a8;
+  --theme-living-density: 0;
+  --theme-living-glyph: #d6deeb;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="deflemask"] ::selection{background: var(--theme-info);color: var(--theme-background)}
@@ -3340,6 +3524,10 @@
   --theme-texture-kind: halftone;
   --theme-texture-intensity: 0.3;
   --theme-texture-scale: 16px;
+  --theme-texture-density: 0.16;
+  --theme-texture-glyph: text;
+  --theme-texture-effects: pockets ripples matrix scan vhs;
+  --theme-texture-resting: halftone;
   --theme-motion-kind: none;
   --theme-motion-duration: 8s;
   --theme-texture-image: radial-gradient(circle, color-mix(in srgb, #f2f4f8 60%, transparent) 1px, transparent 1.6px);
@@ -3357,6 +3545,10 @@
   --theme-selection-bg: #be95ff;
   --theme-selection-fg: #161616;
   --theme-focus-color: #be95ff;
+  --theme-living-density: 0;
+  --theme-living-glyph: #f2f4f8;
+  --theme-living-effects: none;
+  --theme-living-resting: none;
 }
 
 :root[data-theme="sunvox"] ::selection{background: var(--theme-highlight);color: var(--theme-background)}
