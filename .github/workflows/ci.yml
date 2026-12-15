@@ -46,6 +46,11 @@ jobs:
           python3 build_themes_all.py
           git diff --exit-code themes-all.css
 
+      - name: v2 bundles + manifest are current
+        run: |
+          python3 build_v2.py
+          git diff --exit-code v2
+
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
