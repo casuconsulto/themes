@@ -148,6 +148,13 @@ under `/v1/` with the contract version pinned.
 - `api/router.js` — the themes.casuconsulto.click catch-all
   function; generates the component from definitions at request
   time, edge-cached.
+- `build_v2.py` + `v2/` — themes v2 slice 1 (`SPEC-V2.md`):
+  per-theme directory bundles `v2/themes/<id>/{theme.json,style.css}`
+  plus `v2/manifest.json`, generated from the same definitions and
+  committed like `themes-all.css` (ci checks currency). the router
+  serves `/v2/manifest.json` and `/v2/themes/<id>/style.<hash>.css`
+  (immutable) so a page fetches one theme, not all 24. regenerate
+  after any definition change: `python3 build_v2.py`.
 - `tests/` — schema validation, generator equivalence, token
   coverage, component/contract behavior, endpoint routes. run
   them:
