@@ -15,6 +15,10 @@
   'use strict';
 
   var CATALOGUE = /*__CATALOGUE__*/null;
+  // captured now: document.currentScript is null later (defer,
+  // domcontentloaded). the auto-mount below reads its config and
+  // css sibling url off this tag.
+  var SCRIPT = document.currentScript;
   var CONTRACT_VERSION = 1;
   var COOKIE_NAME = 'casu-theme';
   var LEGACY_KEY = 'muse-dash-prefs';
@@ -399,6 +403,7 @@
 
   function pickLabel(pick) {
     var name = byId[pick.theme] ? byId[pick.theme].name : pick.theme;
+    name = String(name).toLowerCase();
     return pick.random ? 'random (' + name + ')' : name;
   }
 
@@ -535,7 +540,7 @@
       });
     card.appendChild(swatches);
     var body = el('span', 'casu-card-body');
-    body.appendChild(el('span', 'casu-card-name', theme.name));
+    body.appendChild(el('span', 'casu-card-name', theme.name.toLowerCase()));
     if (theme.description) {
       body.appendChild(
         el('span', 'casu-card-desc', theme.description));
@@ -602,10 +607,10 @@
       }
       var randomBody = el('span', 'casu-card-body');
       randomBody.appendChild(
-        el('span', 'casu-card-name', 'Random'));
+        el('span', 'casu-card-name', 'random'));
       randomBody.appendChild(el('span', 'casu-card-desc',
         store.draft.random
-          ? 'rolled: ' + byId[store.draft.theme].name
+          ? 'rolled: ' + byId[store.draft.theme].name.toLowerCase()
           : 'a different theme, rolled for you'));
       var randomBadges = badges(randomStates);
       if (randomBadges) randomBody.appendChild(randomBadges);
@@ -622,7 +627,7 @@
       container.appendChild(el('p', 'casu-readonly-note',
         'random — currently ' +
         (byId[store.committed.theme]
-          ? byId[store.committed.theme].name
+          ? byId[store.committed.theme].name.toLowerCase()
           : store.committed.theme)));
     }
 
@@ -650,20 +655,20 @@
     if (theme.palettes.length) {
       var palSection = el('section', 'casu-group');
       palSection.appendChild(el('h3', 'casu-group-title',
-        theme.name + ' palette'));
+        theme.name.toLowerCase() + ' palette'));
       if (view.readonly) {
         var current = theme.palettes.filter(function (p) {
           return p.id === resolved.palette;
         })[0];
         palSection.appendChild(el('p', 'casu-readonly-note',
-          current ? current.name : resolved.palette));
+          current ? current.name.toLowerCase() : resolved.palette));
       } else {
         var grid = el('div', 'casu-grid casu-grid-palettes');
         theme.palettes.forEach(function (palette) {
           var btn = el('button', 'casu-card casu-palette' +
             (resolved.palette === palette.id
               ? ' casu-selected material-selected' : ''),
-            palette.name);
+            palette.name.toLowerCase());
           btn.type = 'button';
           btn.dataset.paletteId = palette.id;
           btn.addEventListener('click', function () {
@@ -779,6 +784,183 @@
       },
     };
   }
+
+  // ---- universal single-include auto-mount (oz dec 15 2026) ----
+  // the whole integration is one tag:
+  //   <script src="https://themes.casuconsulto.click/v1/selector.js"
+  //     defer data-casu-selector data-host="blog"
+  //     data-default-theme="hub" data-fonts="gohu,mononoki"></script>
+  // toggle + one-apply sheet (theme/palette/font) + selector.css
+  // injection + legacy adoption, no per-project wrapper to vendor
+  // or hand-wire. optional: data-themes subset, data-toggle
+  // selector for an existing button (default #themeToggle if the
+  // page has one, else a fixed toggle is created), data-gate="pet"
+  // + data-pokes (hub easter egg), data-css="none" to opt out of
+  // css injection. without data-casu-selector nothing auto-mounts:
+  // CasuThemes.mount stays the manual api (dashboard sheets).
+  function autoMount() {
+    var cfg = (SCRIPT && SCRIPT.dataset) || {};
+    if (!('casuSelector' in cfg)) return;
+    var opts = {
+      host: cfg.host || location.hostname.split('.')[0],
+      defaultTheme: cfg.defaultTheme || 'hub',
+      mode: 'both',
+    };
+    if (cfg.fonts) opts.fonts = cfg.fonts.split(',');
+    if (cfg.themes) opts.themes = cfg.themes.split(',');
+
+    function injectCss() {
+      if (cfg.css === 'none' || !SCRIPT.src) return;
+      var links = document.querySelectorAll('link[rel="stylesheet"]');
+      for (var i = 0; i < links.length; i++) {
+        if (links[i].href.indexOf('selector.css') >= 0) return;
+      }
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = SCRIPT.src.replace(/selector\.js(\?.*)?$/,
+        'selector.css');
+      document.head.appendChild(link);
+    }
+
+    var panel = null, mountEl = null, mounted = null, toggle = null;
+
+    function slotMs(elm) {
+      var cs = window.getComputedStyle(elm);
+      if (!cs || !cs.animationName || cs.animationName === 'none') {
+        return 0;
+      }
+      return ((parseFloat(cs.animationDuration) || 0) +
+        (parseFloat(cs.animationDelay) || 0)) * 1000;
+    }
+    function hookSlot(elm, cls, done) {
+      elm.classList.remove('material-open', 'material-close');
+      void elm.offsetWidth;
+      elm.classList.add(cls);
+      var ms = slotMs(elm);
+      if (!ms) { elm.classList.remove(cls); if (done) done(); return; }
+      var finished = false;
+      var finish = function () {
+        if (finished) return;
+        finished = true;
+        elm.removeEventListener('animationend', onEnd);
+        elm.classList.remove(cls);
+        if (done) done();
+      };
+      var onEnd = function (e) { if (e.target === elm) finish(); };
+      elm.addEventListener('animationend', onEnd);
+      setTimeout(finish, ms + 50);
+    }
+
+    function ensurePanel() {
+      if (panel) return panel;
+      panel = el('section', 'casu-theme-panel');
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-label', 'theme selector');
+      panel.hidden = true;
+      var head = el('div', 'casu-theme-head');
+      head.appendChild(el('h2', null, 'theme · palette · font'));
+      var close = el('button', 'casu-theme-close', '× close');
+      close.type = 'button';
+      close.addEventListener('click', closePanel);
+      head.appendChild(close);
+      mountEl = el('div');
+      panel.appendChild(head);
+      panel.appendChild(mountEl);
+      // on <html>, not <body>: fixed chrome inside the animated
+      // body jumps during theme-enter (measured on plates dec 13).
+      document.documentElement.appendChild(panel);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !panel.hidden) closePanel();
+      });
+      return panel;
+    }
+
+    function openPanel() {
+      ensurePanel();
+      panel.hidden = false;
+      panel.style.pointerEvents = '';
+      if (toggle) toggle.setAttribute('aria-expanded', 'true');
+      hookSlot(panel, 'material-open');
+      if (!mounted) {
+        mountEl.innerHTML = '';
+        var o = {};
+        for (var k in opts) o[k] = opts[k];
+        o.onApply = closePanel;  // one apply commits + closes
+        o.onCancel = closePanel; // cancel reverts + closes
+        mounted = mount(mountEl, o);
+      }
+    }
+
+    function closePanel() {
+      // destroying reverts any unapplied preview; after apply the
+      // draft is clean so destroy reverts nothing.
+      if (mounted) { mounted.destroy(); mounted = null; }
+      if (!panel || panel.hidden) return;
+      if (toggle) toggle.setAttribute('aria-expanded', 'false');
+      panel.style.pointerEvents = 'none';
+      hookSlot(panel, 'material-close', function () {
+        panel.hidden = true;
+        panel.style.pointerEvents = '';
+      });
+    }
+
+    function init() {
+      injectCss();
+      toggle = cfg.toggle
+        ? document.querySelector(cfg.toggle)
+        : document.getElementById('themeToggle');
+      if (!toggle) {
+        toggle = el('button', 'casu-theme-toggle');
+        document.documentElement.appendChild(toggle);
+      }
+      toggle.type = 'button';
+      toggle.textContent = '◐ theme';
+      toggle.setAttribute('aria-label', 'open the theme selector');
+      toggle.setAttribute('aria-haspopup', 'dialog');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.removeAttribute('aria-pressed');
+      toggle.addEventListener('click', openPanel);
+      ensurePanel();
+      if (cfg.gate === 'pet') {
+        toggle.hidden = true;
+        var pet = document.querySelector('.casu-pet');
+        if (!pet) {
+          pet = el('button', 'casu-pet', '◐');
+          pet.type = 'button';
+          pet.setAttribute('aria-label', 'pet mini-glitch');
+          document.documentElement.appendChild(pet);
+        }
+        var pokes = 0;
+        var need = parseInt(cfg.pokes || '7', 10);
+        pet.addEventListener('click', function () {
+          pokes += 1;
+          pet.textContent = pokes % 2 ? '◑' : '◐';
+          if (pokes >= need) {
+            toggle.hidden = false;
+            toggle.focus();
+            openPanel();
+          }
+        });
+      }
+      // legacy adoption on load (contract's one non-apply write):
+      // a hidden mount transcribes it, then goes away.
+      var tmp = el('div');
+      tmp.hidden = true;
+      document.body.appendChild(tmp);
+      var o = {};
+      for (var k in opts) o[k] = opts[k];
+      o.mode = 'themes';
+      var m = mount(tmp, o);
+      m.destroy();
+      tmp.remove();
+    }
+
+    // defer (the documented include) runs after parse: body
+    // exists, init now. a head include without defer waits.
+    if (document.body) init();
+    else document.addEventListener('DOMContentLoaded', init);
+  }
+  autoMount();
 
   window.CasuThemes = {
     version: CONTRACT_VERSION,

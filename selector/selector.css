@@ -72,7 +72,7 @@
   margin: 0 0 8px;
   font-size: 0.85em;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   color: var(--casu-muted);
 }
 
@@ -180,7 +180,7 @@ button.casu-card:hover {
   border-radius: 999px;
   padding: 1px 7px;
   font-size: 0.7em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
@@ -272,3 +272,100 @@ button.casu-card:hover {
     flex: 1;
   }
 }
+
+/* ---- universal single-include sheet (oz dec 15 2026) ----
+   panel/toggle/pet chrome for data-casu-selector auto-mount.
+   canonical --theme-* tokens only, neutral fallbacks: a project
+   that includes one script tag gets a dressed sheet, not bare
+   markup it has to style itself (that styling lived per-project
+   in themes-hub.css before). */
+.casu-theme-panel {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 9999;
+  max-height: 92dvh;
+  overflow: auto;
+  background: var(--theme-background, #111);
+  color: var(--theme-text, #eee);
+  border-top: var(--theme-card-border-width, 2px)
+    var(--theme-border-panel-style, solid)
+    var(--theme-border-strong, #555);
+  border-radius: var(--theme-radius-sheet, 14px)
+    var(--theme-radius-sheet, 14px) 0 0;
+  box-shadow: var(--theme-card-shadow, 0 -8px 32px rgba(0,0,0,.5));
+  padding: 1rem;
+  font: inherit;
+  box-sizing: border-box;
+}
+@media (min-width: 720px) {
+  .casu-theme-panel {
+    inset: 4dvh auto auto 50%;
+    transform: translateX(-50%);
+    width: min(46rem, 94vw);
+    border: var(--theme-card-border-width, 2px)
+      var(--theme-border-panel-style, solid)
+      var(--theme-border-strong, #555);
+    border-radius: var(--theme-radius-sheet, 14px);
+  }
+}
+.casu-theme-panel[hidden] { display: none; }
+.casu-theme-panel .casu-theme-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: .75rem;
+}
+.casu-theme-panel .casu-theme-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  text-transform: lowercase;
+}
+.casu-theme-panel button { min-height: 2.75rem; }
+.casu-theme-close {
+  background: var(--theme-surface, #1a1a1a);
+  color: var(--theme-text, #eee);
+  border: 1px solid var(--theme-border-strong, #555);
+  border-radius: var(--theme-radius-card, 8px);
+  padding: 8px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+/* created toggle only (pages with their own button keep its
+   styling): fixed bottom-left, clear of the under-development
+   pill bottom-right and the pet upper-left. */
+.casu-theme-toggle {
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  z-index: 9998;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: var(--theme-surface, #1a1a1a);
+  color: var(--theme-text, #eee);
+  border: 1px solid var(--theme-border-strong, #555);
+  border-radius: var(--theme-radius-card, 8px);
+  font: inherit;
+  cursor: pointer;
+}
+.casu-theme-toggle[hidden] { display: none; }
+.casu-pet {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  z-index: 9998;
+  background: none;
+  border: 0;
+  color: var(--theme-positive, #00ff66);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  opacity: .85;
+}
+.casu-pet:hover { opacity: 1; }

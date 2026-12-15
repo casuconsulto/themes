@@ -672,7 +672,7 @@ test('previewing: current stays on committed, draft is previewing', () => {
   const note = document.querySelector('.casu-preview-note');
   assert.ok(note, 'preview note present');
   assert.match(note.textContent,
-    /previewing VHS — cancel returns to Hub/);
+    /previewing vhs — cancel returns to hub/);
   // apply commits: vhs becomes current, previewing label + note go
   click(window, document.querySelector('.casu-apply'));
   assert.deepEqual(badgeText(document, 'vhs'), ['current']);
@@ -700,7 +700,7 @@ test('previewing: random draft is previewing, committed stays current', () => {
   assert.deepEqual(badgeText(document, 'hub'), ['current']);
   assert.match(
     document.querySelector('.casu-preview-note').textContent,
-    /previewing random \(.+\) — cancel returns to Hub/);
+    /previewing random \(.+\) — cancel returns to hub/);
 });
 
 test('previewing: committed random keeps current, concrete preview labeled', () => {
@@ -722,7 +722,7 @@ test('previewing: committed random keeps current, concrete preview labeled', () 
     /current/);
   assert.match(
     document.querySelector('.casu-preview-note').textContent,
-    /cancel returns to random \(VHS\)/);
+    /cancel returns to random \(vhs\)/);
 });
 
 test('badge layout: badges in card body flow, css never truncates name', () => {
@@ -949,4 +949,112 @@ test('boot enter: saved pilot theme gets class + event, milky still', () => {
   assert.equal(hubBoot.documentElement.dataset.theme, 'hub');
   assert.ok(hubBoot.documentElement.classList
     .contains('theme-enter'), 'hub enters on boot after batch');
+});
+
+// ---- universal single-include auto-mount (oz dec 15 2026) --------
+// one <script src=".../v1/selector.js" data-casu-selector ...> is
+// the whole integration: toggle + one-apply sheet + css injection +
+// legacy adoption. no per-project wrapper, no hand-wired mount.
+
+function makeAutoPage({ attrs = {}, body = '', legacyCasu } = {}) {
+  const dom = new JSDOM(
+    '<!doctype html><html><head></head><body>' + body +
+    '</body></html>',
+    { url: 'https://blog.casuconsulto.click/',
+      runScripts: 'dangerously' });
+  const { window } = dom;
+  if (legacyCasu) {
+    window.localStorage.setItem('casuconsulto-theme', legacyCasu);
+  }
+  const script = window.document.createElement('script');
+  // a real include has src= and no inline body; jsdom (like a
+  // browser) ignores inline content when src is set, so define
+  // src as a property and keep the generated code inline.
+  Object.defineProperty(script, 'src', {
+    value: 'https://themes.casuconsulto.click/v1/selector.js',
+  });
+  script.dataset.casuSelector = '';
+  script.dataset.host = attrs.host || 'blog';
+  script.dataset.defaultTheme = attrs.defaultTheme || 'hub';
+  if (attrs.fonts) script.dataset.fonts = attrs.fonts;
+  if (attrs.themes) script.dataset.themes = attrs.themes;
+  if (attrs.gate) script.dataset.gate = attrs.gate;
+  if (attrs.pokes) script.dataset.pokes = attrs.pokes;
+  script.textContent = selectorJs;
+  window.document.body.appendChild(script);
+  return { dom, window, document: window.document };
+}
+
+test('auto: single include mounts toggle, sheet, css, 24 themes', () => {
+  const { window, document } = makeAutoPage();
+  const toggle = document.querySelector('.casu-theme-toggle');
+  assert.ok(toggle, 'toggle created when page has none');
+  assert.equal(toggle.textContent, '◐ theme');
+  const css = document.querySelector(
+    'link[href="https://themes.casuconsulto.click/v1/selector.css"]');
+  assert.ok(css, 'selector.css injected from script origin');
+  const panel = document.querySelector('.casu-theme-panel');
+  assert.ok(panel && panel.hidden, 'sheet present, hidden');
+  click(window, toggle);
+  assert.equal(panel.hidden, false);
+  assert.equal(
+    document.querySelectorAll('.casu-card[data-theme-id]').length, 24);
+  // lowercase law: names/descriptions render lowercase
+  assert.equal(card(document, 'hub')
+    .querySelector('.casu-card-name').textContent, 'hub');
+  assert.ok(!/Random/.test(panel.textContent));
+  // palette + font in the same sheet, one apply
+  click(window, card(document, 'terminal'));
+  assert.ok(document.querySelectorAll('.casu-palette').length > 1);
+  assert.ok(document.querySelector('.casu-font-select'));
+  assert.equal(document.querySelectorAll('.casu-apply').length, 1);
+  click(window, document.querySelector('.casu-apply'));
+  assert.equal(readState(document).theme, 'terminal');
+  assert.equal(panel.hidden, true, 'apply closes the sheet');
+});
+
+test('auto: existing #themeToggle reused, css not duplicated', () => {
+  const { document } = makeAutoPage({
+    body: '<button id="themeToggle">old</button>' +
+      '<link rel="stylesheet" ' +
+      'href="https://themes.casuconsulto.click/selector.css">',
+  });
+  assert.ok(!document.querySelector('.casu-theme-toggle'));
+  assert.equal(document.getElementById('themeToggle').textContent,
+    '◐ theme');
+  assert.equal(document.querySelectorAll(
+    'link[href$="selector.css"]').length, 1);
+});
+
+test('auto: legacy pick adopted on load, sheet never opened', () => {
+  const { document } = makeAutoPage({ legacyCasu: 'light' });
+  assert.equal(readState(document).theme, 'paper');
+});
+
+test('auto: close reverts preview, writes no cookie', () => {
+  const { window, document } = makeAutoPage();
+  click(window, document.querySelector('.casu-theme-toggle'));
+  click(window, card(document, 'vhs'));
+  assert.equal(document.documentElement.dataset.theme, 'vhs');
+  click(window, document.querySelector('.casu-theme-close'));
+  assert.equal(document.documentElement.dataset.theme, 'hub');
+  assert.equal(readState(document), null);
+  assert.equal(
+    document.querySelector('.casu-theme-panel').hidden, true);
+});
+
+test('auto: pet gate hides toggle until poked', () => {
+  const { window, document } = makeAutoPage({
+    attrs: { gate: 'pet', pokes: '3' },
+  });
+  const toggle = document.querySelector('.casu-theme-toggle');
+  assert.equal(toggle.hidden, true);
+  const pet = document.querySelector('.casu-pet');
+  assert.ok(pet);
+  click(window, pet); click(window, pet);
+  assert.equal(toggle.hidden, true);
+  click(window, pet);
+  assert.equal(toggle.hidden, false);
+  assert.equal(
+    document.querySelector('.casu-theme-panel').hidden, false);
 });

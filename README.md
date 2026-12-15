@@ -103,21 +103,21 @@ hand-edits to generated css are just future archaeology.
 
 ## the selector
 
-every project gets a theme selector; placement and gating are the
-project's business, the component is shared. include it hosted
-(always fresh) and mount it wherever your selector lives:
+every project gets a theme selector; the component is shared and
+never recreated per project (oz dec 15 2026). one tag is the
+whole integration — toggle, one-apply theme/palette/font sheet,
+css injection, legacy adoption:
 
 ```html
-<link rel="stylesheet" href="https://themes.casuconsulto.click/selector.css">
-<div id="theme-selector"></div>
-<script src="https://themes.casuconsulto.click/selector.js" defer></script>
-<script>
-  CasuThemes.mount(document.getElementById('theme-selector'), {
-    host: 'dashboard', defaultTheme: 'hub',
-    fonts: ['gohu', 'mononoki'], // slugs this project vendors
-  });
-</script>
+<script src="https://themes.casuconsulto.click/v1/selector.js"
+        defer data-casu-selector data-host="blog"
+        data-default-theme="hub"
+        data-fonts="gohu,mononoki"></script>
 ```
+
+surfaces with their own sheet chrome (dashboard) skip
+`data-casu-selector` and call `CasuThemes.mount(el, {...})`
+manually; see CONTRACT.md.
 
 plus the pre-paint boot snippet inline in `<head>` (reads the
 cross-site cookie, sets `data-theme`/`data-palette`/`data-font`
