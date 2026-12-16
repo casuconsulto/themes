@@ -41,6 +41,9 @@ jobs:
       - name: python suite (schema, generator, contrast gate)
         run: python3 -m unittest discover -s tests -v
 
+      - name: subset fonts are current (fonts/ vs manifest)
+        run: python3 tools/subset-fonts.py --check
+
       - name: themes-all.css is current
         run: |
           python3 build_themes_all.py
