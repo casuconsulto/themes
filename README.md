@@ -25,8 +25,11 @@ implements.
   unfinished. some of us commit to the bit.
 - **font follows theme**: picking a theme switches to its preferred
   font; a manual font pick after that sticks until the next theme
-  change. definitions name the preferred font slug only — font files
-  are not hosted here (projects self-host their woff2).
+  change. definitions name the preferred font slug only — full font
+  files are not hosted here (projects self-host their woff2), but
+  the derived subset faces + generated `fonts.css` + preload
+  snippet are canonical in `fonts/` (`tools/subset-fonts.py`,
+  dec 16 2026), so no property serves a ~1mb face first.
 - **tokens carry the structure.** a theme definition is data
   (`themes/<id>.json`): colors plus structure tokens (radius, border,
   shadow, overlay, typography, markers, selection, density, chrome).
