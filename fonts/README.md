@@ -16,12 +16,19 @@ outside the range fall through to the full vendored face
 metric-matched local fallback (`size-adjust` + ascent/descent
 overrides, so a slow swap doesn't re-wrap), then ui-monospace.
 gohu is already 20kb and symbols is fallback-only, so neither
-gets a subset; system has no file. 17 subsets, 326KiB total,
-vs ~19mb of full faces.
+gets a subset; system has no file. 17 catalogue subsets,
+326KiB total, vs ~19mb of full faces. superset properties
+(dashboard/hardchats/player/trackist, 21 fonts) also get the
+7 extra faces (profont, hurmit, monofur, mplus,
+iosevkatermslab, opendyslexic, terminess; 13 more subsets,
+iosevka ~101kb vs 2.6mb full) under manifest `extraFaces` —
+render those with `--include-extra`; the default `fonts.css`
+stays catalogue-only.
 
 ## what's here
 
-- `*-subset.woff2` — the 17 subset faces (generated).
+- `*-subset.woff2` — the 30 subset faces (17 catalogue +
+  13 superset-extra, generated).
 - `fonts.css` — generated `@font-face` set (subset + full +
   metric fallback) and the `data-font` → `--font-mono` stacks.
   url prefix `../../fonts/` matches the vendored layout
@@ -38,7 +45,9 @@ full faces are **not** here: font files stay per-project
 (CONTRACT.md), and their source set is gigglebitch's
 (`vercel-apps/gigglebitch/assets/fonts`, provenance in its
 `FONTS.md`). regenerating subsets reads that set
-(`tools/subset-fonts.py [--src DIR]`, needs fonttools+brotli);
+(`tools/subset-fonts.py [--src DIR] [--extra-src DIR]`,
+extra faces read dashboard's font dir by default; needs
+fonttools+brotli);
 `--check` and the css/snippet variant printers work from
 `manifest.json` alone, no fonttools, and ci runs `--check`.
 
