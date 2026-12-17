@@ -5,6 +5,10 @@ Splits the existing catalogue into per-theme bundles:
 
     v2/themes/<id>/theme.json   byte copy of themes/<id>.json
     v2/themes/<id>/style.css    generate.py canonical css, verbatim
+    v2/themes/<id>/pet.js       theme-carried pet feature+toy
+                                (oz dec 16 2026), generated from
+                                pet.js FEATURES — that registry is
+                                source of truth, bundles mirror it
     v2/manifest.json            picker-facing index (spec schema)
 
 The v1 definitions in themes/<id>.json stay the authoring source of
@@ -122,6 +126,7 @@ def manifest_theme(theme, css_bytes):
         "enter": enter_timing(theme),
         "css": f"/v2/themes/{theme['id']}/style.{css_hash(css_bytes)}.css",
         "bytes": len(css_bytes),
+        "pet": f"/v2/themes/{theme['id']}/pet.js",
     }
 
 
@@ -141,6 +146,47 @@ def load_definitions():
     return ordered
 
 
+def pet_feature(theme_id):
+    """extract one theme's pet feature+toy from pet.js FEATURES.
+
+    pet.js is the source of truth (vendored into hub/dashboard);
+    the bundle pet.js mirrors it so a v2 consumer can negotiated-
+    load only the active theme's js (oz dec 16 2026). fail loud
+    if the registry and catalogue disagree."""
+    import re
+    src = (ROOT / "pet.js").read_text()
+    m = re.search(r"^    " + re.escape(theme_id) +
+                  r":\s+\{([^}]*)\}", src, re.M)
+    if not m:
+        raise SystemExit(f"pet.js FEATURES missing theme {theme_id}")
+    body = m.group(1)
+    fields = {}
+    for key in ("toy", "color", "motion", "accessory", "bg"):
+        km = re.search(key + r":\s*'([^']*)'", body)
+        if km:
+            fields[key] = km.group(1)
+    gm = re.search(r"glyphs:\s*(FULL|'[^']*')", body)
+    fields["glyphs"] = "full-95" if gm and gm.group(1) == "FULL" \
+        else (gm.group(1).strip("'") if gm else "")
+    return fields
+
+
+def pet_bundle_js(theme_id):
+    feat = pet_feature(theme_id)
+    return (
+        "/* " + theme_id + " theme — pet feature + toy, generated "
+        "from\n   ozmos343/themes pet.js FEATURES (source of "
+        "truth; regenerate\n   with build_v2.py, don't hand-edit). "
+        "theme-carried js per\n   SPEC-V2.md: negotiated-load only "
+        "the active theme. */\n"
+        "(function (g) {\n"
+        "  g.CasuThemePet = g.CasuThemePet || {};\n"
+        "  g.CasuThemePet[" + json.dumps(theme_id) + "] = " +
+        json.dumps(feat, sort_keys=True) + ";\n"
+        "})(typeof window !== 'undefined' ? window : globalThis);\n"
+    ).encode()
+
+
 def build(out_dir):
     """write bundles + manifest under out_dir; return the manifest."""
     entries = []
@@ -151,6 +197,7 @@ def build(out_dir):
         bundle.mkdir(parents=True, exist_ok=True)
         (bundle / "theme.json").write_bytes(path.read_bytes())
         (bundle / "style.css").write_bytes(css)
+        (bundle / "pet.js").write_bytes(pet_bundle_js(theme["id"]))
         entries.append(manifest_theme(theme, css))
 
     manifest = {

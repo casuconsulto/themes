@@ -1,6 +1,6 @@
 {
   "v": 2,
-  "generated": "2026-12-15T21:24:15Z",
+  "generated": "2026-12-17T02:23:56Z",
   "themes": [
     {
       "id": "hub",
@@ -25,7 +25,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/hub/style.3a8dcfeac7a6.css",
-      "bytes": 5504
+      "bytes": 5504,
+      "pet": "/v2/themes/hub/pet.js"
     },
     {
       "id": "phosphor",
@@ -66,7 +67,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/phosphor/style.079f0f294386.css",
-      "bytes": 7727
+      "bytes": 7727,
+      "pet": "/v2/themes/phosphor/pet.js"
     },
     {
       "id": "terminal",
@@ -262,7 +264,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/terminal/style.3a6b988c2294.css",
-      "bytes": 28260
+      "bytes": 28260,
+      "pet": "/v2/themes/terminal/pet.js"
     },
     {
       "id": "bbs",
@@ -328,7 +331,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/bbs/style.7b60a90264bd.css",
-      "bytes": 10696
+      "bytes": 10696,
+      "pet": "/v2/themes/bbs/pet.js"
     },
     {
       "id": "classic",
@@ -353,7 +357,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/classic/style.e9dd3994c5ef.css",
-      "bytes": 6234
+      "bytes": 6234,
+      "pet": "/v2/themes/classic/pet.js"
     },
     {
       "id": "gameboy",
@@ -378,7 +383,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/gameboy/style.fe20df997b44.css",
-      "bytes": 5628
+      "bytes": 5628,
+      "pet": "/v2/themes/gameboy/pet.js"
     },
     {
       "id": "c64",
@@ -403,7 +409,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/c64/style.41c8dd4ba1eb.css",
-      "bytes": 5612
+      "bytes": 5612,
+      "pet": "/v2/themes/c64/pet.js"
     },
     {
       "id": "vhs",
@@ -428,7 +435,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/vhs/style.597d01b3e76e.css",
-      "bytes": 5745
+      "bytes": 5745,
+      "pet": "/v2/themes/vhs/pet.js"
     },
     {
       "id": "paper",
@@ -453,7 +461,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/paper/style.657c8ec07b7f.css",
-      "bytes": 5540
+      "bytes": 5540,
+      "pet": "/v2/themes/paper/pet.js"
     },
     {
       "id": "midnight",
@@ -475,7 +484,8 @@
       "material": "css",
       "enter": null,
       "css": "/v2/themes/midnight/style.85befa787b15.css",
-      "bytes": 5434
+      "bytes": 5434,
+      "pet": "/v2/themes/midnight/pet.js"
     },
     {
       "id": "synthwave",
@@ -500,7 +510,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/synthwave/style.361b3dc326a8.css",
-      "bytes": 5824
+      "bytes": 5824,
+      "pet": "/v2/themes/synthwave/pet.js"
     },
     {
       "id": "studio",
@@ -522,7 +533,8 @@
       "material": "css",
       "enter": null,
       "css": "/v2/themes/studio/style.43e52cdac7d9.css",
-      "bytes": 5524
+      "bytes": 5524,
+      "pet": "/v2/themes/studio/pet.js"
     },
     {
       "id": "helm",
@@ -544,7 +556,8 @@
       "material": "css",
       "enter": null,
       "css": "/v2/themes/helm/style.a5ed1fdb16ab.css",
-      "bytes": 5777
+      "bytes": 5777,
+      "pet": "/v2/themes/helm/pet.js"
     },
     {
       "id": "playa",
@@ -569,7 +582,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/playa/style.bdab675e7a25.css",
-      "bytes": 5168
+      "bytes": 5168,
+      "pet": "/v2/themes/playa/pet.js"
     },
     {
       "id": "lsdj",
@@ -594,7 +608,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/lsdj/style.220bc3d0c326.css",
-      "bytes": 5661
+      "bytes": 5661,
+      "pet": "/v2/themes/lsdj/pet.js"
     },
     {
       "id": "nanoloop",
@@ -616,7 +631,8 @@
       "material": "css",
       "enter": null,
       "css": "/v2/themes/nanoloop/style.6baea4a3c4b7.css",
-      "bytes": 5315
+      "bytes": 5315,
+      "pet": "/v2/themes/nanoloop/pet.js"
     },
     {
       "id": "renoise",
@@ -641,7 +657,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/renoise/style.463348246103.css",
-      "bytes": 5394
+      "bytes": 5394,
+      "pet": "/v2/themes/renoise/pet.js"
     },
     {
       "id": "fasttracker2",
@@ -666,7 +683,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/fasttracker2/style.37d84e8c910d.css",
-      "bytes": 5673
+      "bytes": 5673,
+      "pet": "/v2/themes/fasttracker2/pet.js"
     },
     {
       "id": "impulse",
@@ -691,7 +709,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/impulse/style.2e1b58661b42.css",
-      "bytes": 5947
+      "bytes": 5947,
+      "pet": "/v2/themes/impulse/pet.js"
     },
     {
       "id": "protracker",
@@ -716,7 +735,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/protracker/style.496757dd5e5d.css",
-      "bytes": 5664
+      "bytes": 5664,
+      "pet": "/v2/themes/protracker/pet.js"
     },
     {
       "id": "milky",
@@ -738,7 +758,8 @@
       "material": "css",
       "enter": null,
       "css": "/v2/themes/milky/style.f3424c6d1a21.css",
-      "bytes": 5290
+      "bytes": 5290,
+      "pet": "/v2/themes/milky/pet.js"
     },
     {
       "id": "famitracker",
@@ -760,7 +781,8 @@
       "material": "css",
       "enter": null,
       "css": "/v2/themes/famitracker/style.95e5367662f4.css",
-      "bytes": 5764
+      "bytes": 5764,
+      "pet": "/v2/themes/famitracker/pet.js"
     },
     {
       "id": "deflemask",
@@ -785,7 +807,8 @@
         "delayMs": 0
       },
       "css": "/v2/themes/deflemask/style.c03780a5f0ee.css",
-      "bytes": 5581
+      "bytes": 5581,
+      "pet": "/v2/themes/deflemask/pet.js"
     },
     {
       "id": "sunvox",
@@ -807,7 +830,8 @@
       "material": "css",
       "enter": null,
       "css": "/v2/themes/sunvox/style.1e48ff9d81c7.css",
-      "bytes": 5742
+      "bytes": 5742,
+      "pet": "/v2/themes/sunvox/pet.js"
     }
   ],
   "fonts": [
