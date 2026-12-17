@@ -12,11 +12,15 @@ different features in different themes."
 `pet.js` in this repo is the source of truth. properties vendor
 it byte-identical (hub `assets/shared/js/pet.js`, dashboard
 `assets/pet.js`) and mount `<canvas data-casu-pet data-cols="44">`.
-no dependencies, system mono stack, ~30fps cap, hidden-tab
+no dependencies, system mono stack, rAF uncapped with
+dt-scaled time (the 30fps cap made him move at half the mini
+pet's smoothness — oz, dec 17 2026; cells precomputed,
+integer hash, quantized cached colours), hidden-tab
 pause, reduced-motion = one still frame per theme/poke (texture
 and accessory kept, motion killed).
 
-behaviour everywhere: gaze follows cursor/touch, poke flinches,
+behaviour everywhere: gaze follows cursor/touch by default and
+the toy only while the toy is moving (oz, dec 17 2026), poke flinches,
 five quick pokes scatter him and leave a stray glyph remembered
 in `localStorage` (`tacitus-pet-scars`). keyboard poke on the
 focused canvas. on the hub, pokes pool with the upper-left

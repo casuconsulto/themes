@@ -88,3 +88,18 @@ test('toy is drag/throw interactive, gaze follows it', () => {
   assert.match(src, /pointermove/);
   assert.match(src, /toy\.drag/);
 });
+
+test('no fps cap: rAF uncapped, dt-scaled time (oz dec 17)', () => {
+  const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
+  assert.doesNotMatch(src, /now - last >= 33/);
+  assert.match(src, /\(now - last\) \/ 16\.667/);
+  assert.match(src, /draw\(units\)/);
+});
+
+test('gaze priority: cursor default, toy only while moving (oz dec 17)', () => {
+  const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
+  assert.match(src, /gazeTarget = 'toy'/);
+  assert.match(src, /gazeTarget = 'cursor'/);
+  assert.match(src, /toy\.drag \|\| toySpeed0 > 0\.0035/);
+  assert.match(src, /petGaze/);
+});
