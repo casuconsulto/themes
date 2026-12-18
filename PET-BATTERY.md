@@ -221,19 +221,39 @@ behaviours, never the same twice in a row; five quick pokes
 still scatter + scar (pre-existing).
 
 idle autonomy: every 4s check, only after 20s without
-interaction, chance scales with energy/pace; one act at a
-time, per-behaviour cooldowns. toy-fling throws the toy
-himself. scroll-follow: sustained scrolling may bring a
-traveller copy down the page side tracking scroll fraction.
-zoom-chase/comet: traveller zooms to cursor/tap/random point
-and returns. page interactions: clicking links/buttons
-elsewhere occasionally earns glance/wave/hop; empty-area
-taps rarely earn a chase — interaction-type association is
-registry data (`triggers: ['page']`), refinable later.
+interaction, chance scales with energy/pace × `idleIntensity`;
+one act at a time, per-behaviour cooldowns. toy-fling throws
+the toy himself. page interactions: clicking links/buttons
+elsewhere occasionally earns glance/wave/hop —
+interaction-type association is registry data
+(`triggers: ['page']`), refinable later.
 
-constraints: traveller overlay is `pointer-events:none`,
-aria-hidden, removed at act end; acts time-boxed, one at a
-time (performance cap); reduced-motion: no traveller, no
+free-float (oz 2026-12-18 14:22): chase/scroll/comet move the
+**actual pet element** out of its container — no overlay copy.
+a dashed placeholder holds his exact layout slot (no jump,
+empty home visible), canvas background goes transparent so
+the glyph cloud itself floats, spring physics
+(`floatStep`) with velocity tilt + bob, clamped to viewport,
+then he springs home and the original DOM/style/tabindex are
+restored exactly. one pet per page floats (first mounted:
+hub hero not rec-pet, dashboard pet, global corner pet when
+alone). scroll-follow floats in a wandering lane tracking
+scroll fraction; `scrollIntensity` scales threshold + chance.
+
+chase settings (theme sheet, pet section, schema-driven):
+`chaseMode` off / probability / always — probability rolls
+`chaseProbability`% per eligible trigger (empty-area
+click/tap, pet click, idle; failed roll resamples another
+act), always = continuous free-float follow of cursor/tap
+(beside the point, flipping at edges) until switched off,
+then he returns home. sliders: `chaseSpeed`,
+`chaseCooldownSec`, `floatSize`, `scrollIntensity`,
+`idleIntensity`; toggles `scrollFollow`, `idleActs`. legacy
+`zoomChase` boolean migrates false→off, true→probability.
+
+constraints: floating pet is `pointer-events:none`,
+aria-hidden, tabindex -1 while out; acts time-boxed, one at
+a time (performance cap); reduced-motion: never floats, no
 idle acts, click forms render as still frame; shape/glyph
 carries the read, never colour alone (protanomaly).
 

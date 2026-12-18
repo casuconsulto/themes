@@ -22,7 +22,8 @@ each component declares:
 ```
 { id, name, version, status: live|declared, description,
   mount: { script, css, autoAttr, manualApi },
-  settings: [ { key, type, label, description, default } ],
+  settings: [ { key, type: boolean|enum|range, label,
+    description, default, options?, min?, max?, step?, unit? } ],
   dependencies: [ { id, url?, optional } ],
   interlinks: [ { to, via, status, description } ] }
 ```
@@ -36,7 +37,7 @@ surfaces render from schema, no hand-wired toggles.
 ## settings persistence
 
 per-component namespace in the `casu-components` cookie
-(`{v:1, settings:{pet:{zoomChase:false}}}`) on
+(`{v:1, settings:{pet:{chaseMode:'always'}}}`) on
 `.casuconsulto.click`, localStorage mirror fallback. separate
 from `casu-theme` — theme state stays theme state. writing a
 setting dispatches `casu:component-setting`
@@ -47,9 +48,13 @@ setting dispatches `casu:component-setting`
 live:
 
 - theme-selector → pet, `settings-sheet`: theme sheet renders
-  pet toggles from schema (zoom-chase, scroll-follow, idle
-  acts); toggling persists + applies live, disabling zoom-chase
-  mid-chase stops the traveller.
+  pet settings from schema (chase mode off/probability/always,
+  probability/speed/cooldown/float-size/scroll/idle sliders,
+  scroll-follow + idle toggles; boolean/enum/range schema
+  types); changes persist + apply live — always mode sends the
+  actual pet element free-floating after cursor/tap until
+  switched off, then he returns to his container. legacy
+  `zoomChase` boolean migrates false→off, true→probability.
 - theme-selector → pet, `event:casu:theme-change`: every
   committed pick dispatches it; pet reacts (page act) and swaps
   theme feature/toy.
@@ -59,13 +64,14 @@ live:
 declared: living-background settings schema, site-guide,
 builder-mode host wiring (gigglebitch/kinesys chats' slice).
 
-## zoom-chase default
+## chase default
 
-tacitus call: **default on**, preserving shipped behaviour;
-oz's "enable in theme settings" is satisfied by the toggle
-existing there — it is the off switch. flip the schema default
-in `components.mjs` + `PET_SETTINGS_DEFAULTS` in `pet.js` if oz
-wants opt-in instead.
+default `chaseMode: 'probability'` at 50% — sometimes he
+leaves his container and chases, sometimes not; oz controls
+mode + probability + speed/cooldown/size/intensities in theme
+settings (2026-12-18 14:22). flip defaults in
+`components.mjs` + `PET_SETTINGS_DEFAULTS` in `pet.js`
+together; tests pin both.
 
 ## adoption
 

@@ -326,3 +326,52 @@ button.casu-card:hover {
   opacity: .85;
 }
 .casu-pet:hover { opacity: 1; }
+
+/* component settings schema (oz dec 18: pet chase mode +
+   sliders in theme sheet). boolean/enum/range rows, 44px
+   targets, value readout carries the number (never colour
+   alone). */
+.casu-component-toggle,
+.casu-component-enum,
+.casu-component-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 0;
+  cursor: pointer;
+  flex-wrap: wrap;
+}
+.casu-component-toggle input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.casu-component-setting-label { flex: 1 1 10rem; }
+.casu-component-enum select {
+  min-height: 44px;
+  padding: 8px 10px;
+  background: var(--casu-surface);
+  color: var(--casu-text);
+  border: 1px solid var(--casu-border-strong);
+  border-radius: var(--casu-radius);
+  font: inherit;
+}
+.casu-component-range input[type="range"] {
+  flex: 2 1 10rem;
+  min-height: 44px;
+  accent-color: var(--casu-accent);
+}
+.casu-component-value {
+  flex: none;
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--casu-muted);
+}
+.casu-component-desc {
+  flex-basis: 100%;
+  color: var(--casu-muted);
+  font-size: 0.85em;
+  margin: -4px 0 4px;
+}

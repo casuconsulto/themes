@@ -47,9 +47,21 @@ test('manifest: selector + pet live, interlinks both ways', () => {
   assert.equal(byId.pet.status, 'live');
   assert.ok(byId.pet.mount.script.includes('/v1/pet.js'));
   assert.ok(byId['theme-selector'].mount.autoAttr);
-  const zoom = byId.pet.settings.find((s) => s.key === 'zoomChase');
-  assert.equal(zoom.type, 'boolean');
-  assert.equal(zoom.default, true); // tacitus call, named in spec
+  const mode = byId.pet.settings.find((s) => s.key === 'chaseMode');
+  assert.equal(mode.type, 'enum');
+  assert.deepEqual(mode.options.map((o) => o.value),
+    ['off', 'probability', 'always']);
+  assert.equal(mode.default, 'probability');
+  const prob = byId.pet.settings.find(
+    (s) => s.key === 'chaseProbability');
+  assert.equal(prob.type, 'range');
+  assert.equal(prob.min, 0); assert.equal(prob.max, 100);
+  for (const key of ['chaseSpeed', 'chaseCooldownSec', 'floatSize',
+                     'scrollIntensity', 'idleIntensity']) {
+    const sch = byId.pet.settings.find((x) => x.key === key);
+    assert.equal(sch.type, 'range', key);
+    assert.ok(sch.max > sch.min, key);
+  }
   const selLinks = byId['theme-selector'].interlinks;
   assert.ok(selLinks.some((l) => l.to === 'pet' &&
     l.via === 'settings-sheet' && l.status === 'live'));
@@ -76,7 +88,7 @@ test('routes: /v1/components.json + .js served', () => {
   const js = route('/v1/components.js', ROOT);
   assert.equal(js.status, 200);
   assert.ok(js.body.includes('CasuComponents'));
-  assert.ok(js.body.includes('zoomChase'));
+  assert.ok(js.body.includes('chaseMode'));
 });
 
 test('runtime: settings persist per namespace + event fires', () => {
@@ -84,24 +96,27 @@ test('runtime: settings persist per namespace + event fires', () => {
   const { window } = dom;
   inject(window, componentsJs);
   const cc = window.CasuComponents;
-  assert.equal(cc.getSetting('pet', 'zoomChase'), true);
+  assert.equal(cc.getSetting('pet', 'chaseMode'), 'probability');
+  assert.equal(cc.getSetting('pet', 'chaseProbability'), 50);
   let seen = null;
   window.document.addEventListener('casu:component-setting',
     (e) => { seen = e.detail; });
-  cc.setSetting('pet', 'zoomChase', false);
-  assert.equal(cc.getSetting('pet', 'zoomChase'), false);
+  cc.setSetting('pet', 'chaseMode', 'always');
+  assert.equal(cc.getSetting('pet', 'chaseMode'), 'always');
   assert.equal(seen.component, 'pet');
-  assert.equal(seen.value, false);
+  assert.equal(seen.value, 'always');
   assert.ok(window.document.cookie.includes('casu-components='));
   // theme cookie untouched by component settings
   assert.ok(!window.document.cookie.includes('casu-theme='));
   assert.deepEqual(
     Object.keys(cc.settings('pet')).sort(),
-    ['idleActs', 'scrollFollow', 'zoomChase']);
+    ['chaseCooldownSec', 'chaseMode', 'chaseProbability',
+     'chaseSpeed', 'floatSize', 'idleActs', 'idleIntensity',
+     'scrollFollow', 'scrollIntensity']);
   assert.ok(cc.interlinks('pet').length >= 2);
 });
 
-test('theme sheet renders pet toggles; zoom-chase toggle persists', () => {
+test('theme sheet renders pet chase mode + sliders; persists', () => {
   const dom = makePage();
   const { window } = dom;
   const document = window.document;
@@ -110,24 +125,48 @@ test('theme sheet renders pet toggles; zoom-chase toggle persists', () => {
     host: 'dashboard', defaultTheme: 'hub',
     fonts: catalogue.fonts, mode: 'both',
   });
-  const box = document.querySelector(
-    'input[data-component-id="pet"][data-setting-key="zoomChase"]');
-  assert.ok(box, 'zoom-chase toggle in theme settings');
-  assert.equal(box.checked, true);
+  const sel = document.querySelector(
+    'select[data-component-id="pet"][data-setting-key="chaseMode"]');
+  assert.ok(sel, 'chase mode select in theme settings');
+  assert.equal(sel.value, 'probability');
+  assert.deepEqual([...sel.options].map((o) => o.value),
+    ['off', 'probability', 'always']);
+  const slider = document.querySelector(
+    'input[type="range"][data-component-id="pet"]' +
+    '[data-setting-key="chaseProbability"]');
+  assert.ok(slider, 'probability slider in theme settings');
+  assert.equal(slider.value, '50');
   let seen = null;
   document.addEventListener('casu:component-setting',
     (e) => { seen = e.detail; });
-  box.checked = false;
-  box.dispatchEvent(new window.Event('change'));
-  assert.equal(seen.key, 'zoomChase');
-  assert.equal(seen.value, false);
+  sel.value = 'always';
+  sel.dispatchEvent(new window.Event('change'));
+  assert.equal(seen.key, 'chaseMode');
+  assert.equal(seen.value, 'always');
   assert.equal(
-    window.CasuThemes.getComponentSetting('pet', 'zoomChase'),
-    false);
-  // re-rendered sheet reflects persisted state
+    window.CasuThemes.getComponentSetting('pet', 'chaseMode'),
+    'always');
   const again = document.querySelector(
-    'input[data-component-id="pet"][data-setting-key="zoomChase"]');
-  assert.equal(again.checked, false);
+    'select[data-component-id="pet"][data-setting-key="chaseMode"]');
+  assert.equal(again.value, 'always');
+  const slider2 = document.querySelector(
+    'input[type="range"][data-component-id="pet"]' +
+    '[data-setting-key="chaseProbability"]');
+  slider2.value = '80';
+  slider2.dispatchEvent(new window.Event('change'));
+  assert.equal(seen.key, 'chaseProbability');
+  assert.equal(seen.value, 80);
+});
+
+test('legacy zoomChase boolean migrates to chaseMode', () => {
+  const dom = makePage();
+  const { window } = dom;
+  const state = encodeURIComponent(JSON.stringify(
+    { v: 1, settings: { pet: { zoomChase: false } } }));
+  window.document.cookie = 'casu-components=' + state + '; Path=/';
+  inject(window, componentsJs);
+  assert.equal(window.CasuComponents.getSetting('pet', 'chaseMode'),
+    'off');
 });
 
 test('theme pick dispatches casu:theme-change (pet interlink)', () => {
@@ -156,11 +195,16 @@ test('pet: disabledBehaviors + sample gate + defaults', () => {
   vm.runInNewContext(
     readFileSync(join(ROOT, 'pet.js'), 'utf8'), sandbox);
   const pet = sandbox.CasuPet;
-  assert.equal(pet.PET_SETTINGS_DEFAULTS.zoomChase, true);
+  assert.equal(pet.PET_SETTINGS_DEFAULTS.chaseMode, 'probability');
   assert.deepEqual(
-    [...pet.disabledBehaviors({ zoomChase: false, scrollFollow: true })],
+    [...pet.disabledBehaviors({ chaseMode: 'off' })],
     ['zoom-chase']);
+  assert.deepEqual(
+    [...pet.disabledBehaviors({ zoomChase: false })],
+    ['zoom-chase']); // legacy migration
   assert.deepEqual([...pet.disabledBehaviors({})], []);
+  assert.ok(pet.disabledBehaviors({ chaseMode: 'always' })
+    .includes('zoom-chase'));
   const ctx = { trigger: 'idle', clicks: 99, now: 1e12,
     disabled: ['zoom-chase'] };
   for (let seed = 1; seed < 60; seed++) {

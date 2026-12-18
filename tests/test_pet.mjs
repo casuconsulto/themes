@@ -258,6 +258,10 @@ test('shape masks: inside denser than outside, all shapes', () => {
 test('living runtime guards in source: pointer-events, reduced motion', () => {
   const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
   assert.match(src, /pointer-events:none/);
+  // actual element leaves container, placeholder holds layout
+  assert.match(src, /petPlaceholder/);
+  assert.match(src, /document\.body\.appendChild\(pet\)/);
+  assert.doesNotMatch(src, /createElement\('canvas'\)/);
   assert.match(src, /scroll-follow|kind === 'scroll'/);
   assert.match(src, /sampleAndStart\('idle'\)/);
   assert.match(src, /tacitus-pet-clicks/);
@@ -286,4 +290,43 @@ test('global mount: egg gate, builder face, guide not faked', () => {
   assert.match(src, /future lane/);
   const petSrc = readFileSync(join(ROOT, 'pet.js'), 'utf8');
   assert.match(petSrc, /'builder'/);
+});
+
+test('pet settings normalize: migration, clamps, enum guard', () => {
+  assert.equal(pet.normalizePetSettings({}).chaseMode, 'probability');
+  assert.equal(pet.normalizePetSettings({ zoomChase: false }).chaseMode, 'off');
+  assert.equal(pet.normalizePetSettings({ zoomChase: true }).chaseMode, 'probability');
+  assert.equal(pet.normalizePetSettings(
+    { zoomChase: false, chaseMode: 'always' }).chaseMode, 'always');
+  assert.equal(pet.normalizePetSettings(
+    { chaseMode: 'bogus' }).chaseMode, 'probability');
+  assert.equal(pet.normalizePetSettings(
+    { chaseProbability: 250 }).chaseProbability, 100);
+  assert.equal(pet.normalizePetSettings(
+    { chaseSpeed: 1 }).chaseSpeed, 25);
+  assert.equal(pet.normalizePetSettings(
+    { chaseProbability: 'x' }).chaseProbability, 50);
+});
+
+test('float helpers: chase offset flips, spring converges, scroll threshold', () => {
+  const view = { w: 1000, h: 800 };
+  const near = pet.chaseDesired({ x: 400, y: 300 }, view, 100);
+  assert.ok(near.x > 400 && near.y > 300, 'beside cursor');
+  const edge = pet.chaseDesired({ x: 980, y: 780 }, view, 100);
+  assert.ok(edge.x < 980 && edge.y < 780, 'flips at edge');
+  assert.ok(edge.x <= 946 && edge.y <= 746, 'clamped in viewport');
+  let pos = { x: 0, y: 0 }, vel = { x: 0, y: 0 };
+  for (let i = 0; i < 240; i++) {
+    const step = pet.floatStep(pos, vel, { x: 500, y: 300 }, 100, 1);
+    pos = step.pos; vel = step.vel;
+  }
+  assert.ok(Math.hypot(pos.x - 500, pos.y - 300) < 2, 'converges');
+  const fast = pet.floatStep({ x: 0, y: 0 }, { x: 0, y: 0 },
+    { x: 500, y: 0 }, 200, 1);
+  const slow = pet.floatStep({ x: 0, y: 0 }, { x: 0, y: 0 },
+    { x: 500, y: 0 }, 25, 1);
+  assert.ok(fast.vel.x > slow.vel.x, 'speed setting matters');
+  assert.equal(pet.scrollThreshold(100), 14);
+  assert.equal(pet.scrollThreshold(200), 7);
+  assert.equal(pet.scrollThreshold(0), Infinity);
 });

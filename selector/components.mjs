@@ -61,21 +61,68 @@ export const COMPONENTS = [
     },
     settings: [
       {
-        key: 'zoomChase',
-        type: 'boolean',
-        label: 'pet zoom-chase',
-        description: 'occasionally zoom around the screen chasing mouse/tap',
-        // tacitus call (oz: "should be something you can enable
-        // in the theme settings"): default on, preserving the
-        // shipped behaviour; the toggle is the off switch.
-        default: true,
+        // oz dec 18 14:22: chase is a mode, not a toggle —
+        // off / probability / always. always = he leaves his
+        // container and free-floats after the cursor/tap until
+        // switched off. legacy zoomChase boolean migrates:
+        // false -> off, true -> probability (pet.js normalizer).
+        key: 'chaseMode',
+        type: 'enum',
+        label: 'pet chase mode',
+        description: 'off, sometimes (probability), or always follow cursor/tap',
+        options: [
+          { value: 'off', label: 'off' },
+          { value: 'probability', label: 'sometimes' },
+          { value: 'always', label: 'always follow' },
+        ],
+        default: 'probability',
+      },
+      {
+        key: 'chaseProbability',
+        type: 'range',
+        label: 'chase probability',
+        description: 'chance per eligible click/tap/idle moment in sometimes mode',
+        min: 0, max: 100, step: 5, unit: '%',
+        default: 50,
+      },
+      {
+        key: 'chaseSpeed',
+        type: 'range',
+        label: 'chase / float speed',
+        description: 'how fast he flies when out of his container',
+        min: 25, max: 200, step: 5, unit: '%',
+        default: 100,
+      },
+      {
+        key: 'chaseCooldownSec',
+        type: 'range',
+        label: 'chase cooldown',
+        description: 'minimum seconds between sometimes-mode chases',
+        min: 0, max: 120, step: 5, unit: 's',
+        default: 25,
+      },
+      {
+        key: 'floatSize',
+        type: 'range',
+        label: 'float size',
+        description: 'his size while floating free, relative to home',
+        min: 50, max: 150, step: 5, unit: '%',
+        default: 100,
       },
       {
         key: 'scrollFollow',
         type: 'boolean',
         label: 'pet scroll-follow',
-        description: 'travel down the page side as you scroll',
+        description: 'leave his container and float along as you scroll',
         default: true,
+      },
+      {
+        key: 'scrollIntensity',
+        type: 'range',
+        label: 'scroll-follow intensity',
+        description: 'how readily scrolling brings him out; 0 = never',
+        min: 0, max: 200, step: 10, unit: '%',
+        default: 100,
       },
       {
         key: 'idleActs',
@@ -83,6 +130,14 @@ export const COMPONENTS = [
         label: 'pet idle acts',
         description: 'do things of his own accord when left alone',
         default: true,
+      },
+      {
+        key: 'idleIntensity',
+        type: 'range',
+        label: 'idle act intensity',
+        description: 'how often idle acts fire; 0 = never',
+        min: 0, max: 200, step: 10, unit: '%',
+        default: 100,
       },
     ],
     dependencies: [

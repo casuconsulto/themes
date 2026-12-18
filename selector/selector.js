@@ -84,6 +84,17 @@
   var SETTINGS_COOKIE = 'casu-components';
   var SETTINGS_LS = 'casu-components-settings';
 
+
+  // legacy pet migration (oz dec 18 14:22): zoomChase boolean
+  // became chaseMode off/probability/always.
+  function migrateLegacy(settings) {
+    var pet = settings && settings.pet;
+    if (pet && 'zoomChase' in pet && !('chaseMode' in pet)) {
+      pet.chaseMode = pet.zoomChase ? 'probability' : 'off';
+    }
+    return settings;
+  }
+
   function readComponentSettings() {
     var prefix = SETTINGS_COOKIE + '=';
     var parts = document.cookie ? document.cookie.split(';') : [];
@@ -94,7 +105,7 @@
           var state = JSON.parse(
             decodeURIComponent(part.slice(prefix.length)));
           if (state && state.v === 1 && state.settings) {
-            return state.settings;
+            return migrateLegacy(state.settings);
           }
           return {};
         } catch (e) { return {}; }
@@ -106,7 +117,7 @@
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && parsed.v === 1 && parsed.settings) {
-          return parsed.settings;
+          return migrateLegacy(parsed.settings);
         }
       }
     } catch (e) {}
@@ -731,40 +742,97 @@
   }
 
   // interlinked component settings, schema-driven from the
-  // registry manifest (pet toggles incl. zoom-chase, oz dec 18).
-  // boolean schema only this slice; unknown types are skipped,
-  // never rendered broken. readonly shows state, no affordance.
+  // registry manifest (pet chase mode + sliders, oz dec 18).
+  // boolean -> checkbox, enum -> select, range -> slider with
+  // numeric readout; unknown types are skipped, never rendered
+  // broken. every change persists + applies live via
+  // casu:component-setting. readonly shows state, no affordance.
   function renderComponentSettings(view, container) {
     if (!COMPONENTS || !COMPONENTS.components) return;
     COMPONENTS.components.forEach(function (component) {
-      var booleans = (component.settings || []).filter(
-        function (schema) { return schema.type === 'boolean'; });
-      if (!booleans.length) return;
+      var schemas = (component.settings || []).filter(
+        function (schema) {
+          return ['boolean', 'enum', 'range']
+            .indexOf(schema.type) >= 0;
+        });
+      if (!schemas.length) return;
       var section = el('section', 'casu-group casu-component-settings');
       section.dataset.componentId = component.id;
       section.appendChild(el('h3', 'casu-group-title',
         component.name.toLowerCase()));
-      booleans.forEach(function (schema) {
-        var value = !!componentSetting(component.id, schema);
+      schemas.forEach(function (schema) {
+        var raw = componentSetting(component.id, schema);
         if (view.readonly) {
+          var shown = schema.type === 'boolean'
+            ? (raw ? 'on' : 'off')
+            : String(raw) + (schema.unit || '');
           section.appendChild(el('p', 'casu-readonly-note',
-            schema.label + ': ' + (value ? 'on' : 'off')));
+            schema.label + ': ' + shown));
           return;
         }
-        var label = el('label', 'casu-component-toggle');
-        var box = el('input');
-        box.type = 'checkbox';
-        box.checked = value;
-        box.dataset.componentId = component.id;
-        box.dataset.settingKey = schema.key;
-        box.setAttribute('aria-label', schema.label);
-        box.addEventListener('change', function () {
-          setComponentSetting(component.id, schema.key, box.checked);
-        });
-        label.appendChild(box);
-        label.appendChild(document.createTextNode(
-          ' ' + schema.label));
-        section.appendChild(label);
+        var row, control;
+        if (schema.type === 'boolean') {
+          row = el('label', 'casu-component-toggle');
+          control = el('input');
+          control.type = 'checkbox';
+          control.checked = !!raw;
+          control.addEventListener('change', function () {
+            setComponentSetting(component.id, schema.key,
+              control.checked);
+          });
+          row.appendChild(control);
+          row.appendChild(el('span',
+            'casu-component-setting-label', schema.label));
+        } else if (schema.type === 'enum') {
+          row = el('label', 'casu-component-enum');
+          row.appendChild(el('span',
+            'casu-component-setting-label', schema.label));
+          control = el('select');
+          (schema.options || []).forEach(function (opt) {
+            var o = el('option', null, opt.label || opt.value);
+            o.value = opt.value;
+            control.appendChild(o);
+          });
+          control.value = raw;
+          if (control.value !== raw) control.value = schema.default;
+          control.addEventListener('change', function () {
+            setComponentSetting(component.id, schema.key,
+              control.value);
+          });
+          row.appendChild(control);
+        } else { /* range */
+          row = el('label', 'casu-component-range');
+          row.appendChild(el('span',
+            'casu-component-setting-label', schema.label));
+          control = el('input');
+          control.type = 'range';
+          control.min = schema.min;
+          control.max = schema.max;
+          control.step = schema.step || 1;
+          control.value = raw;
+          var readout = el('output', 'casu-component-value',
+            String(control.value) + (schema.unit || ''));
+          // live readout while dragging; persist on change so
+          // the sheet re-render doesn't fight the thumb.
+          control.addEventListener('input', function () {
+            readout.textContent =
+              String(control.value) + (schema.unit || '');
+          });
+          control.addEventListener('change', function () {
+            setComponentSetting(component.id, schema.key,
+              Number(control.value));
+          });
+          row.appendChild(control);
+          row.appendChild(readout);
+        }
+        control.dataset.componentId = component.id;
+        control.dataset.settingKey = schema.key;
+        control.setAttribute('aria-label', schema.label);
+        if (schema.description) {
+          row.appendChild(el('span', 'casu-component-desc',
+            schema.description));
+        }
+        section.appendChild(row);
       });
       container.appendChild(section);
     });

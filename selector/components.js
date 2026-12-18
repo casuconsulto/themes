@@ -21,6 +21,17 @@
   var registry = {};
   MANIFEST.components.forEach(function (c) { registry[c.id] = c; });
 
+
+  // legacy pet migration (oz dec 18 14:22): zoomChase boolean
+  // became chaseMode off/probability/always.
+  function migrateLegacy(settings) {
+    var pet = settings && settings.pet;
+    if (pet && 'zoomChase' in pet && !('chaseMode' in pet)) {
+      pet.chaseMode = pet.zoomChase ? 'probability' : 'off';
+    }
+    return settings;
+  }
+
   function readSettings() {
     var prefix = COOKIE + '=';
     var parts = document.cookie ? document.cookie.split(';') : [];
@@ -31,7 +42,7 @@
           var state = JSON.parse(
             decodeURIComponent(part.slice(prefix.length)));
           if (state && state.v === 1 && state.settings) {
-            return state.settings;
+            return migrateLegacy(state.settings);
           }
           return {}; // unknown version: defaults, never overwrite blind
         } catch (e) { return {}; }
@@ -43,7 +54,7 @@
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && parsed.v === 1 && parsed.settings) {
-          return parsed.settings;
+          return migrateLegacy(parsed.settings);
         }
       }
     } catch (e) {}
