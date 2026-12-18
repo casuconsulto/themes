@@ -673,14 +673,24 @@
         origAriaHidden: pet.getAttribute('aria-hidden') };
       document.body.appendChild(pet);
       pet.style.cssText =
-        'position:fixed;left:0;top:0;margin:0;z-index:9999;' +
+        'position:fixed;left:0;top:0;margin:0;padding:0;' +
+        'z-index:9999;' +
         'width:' + r.width + 'px;height:' + r.height + 'px;' +
         'pointer-events:none;background:transparent;' +
         'transform-origin:center;opacity:.97;cursor:default;' +
-        'filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))';
+        /* glyph cloud only (oz dec 18 14:43): no container
+           rectangle dragging along — kill host card chrome
+           (border/shadow/radius/filter) the stylesheet would
+           otherwise keep on the element while he floats. */
+        'border:none;outline:none;box-shadow:none;' +
+        'border-radius:0;filter:none';
       pet.style.setProperty('pointer-events', 'none', 'important');
       pet.style.setProperty('background', 'transparent', 'important');
       pet.style.setProperty('position', 'fixed', 'important');
+      pet.style.setProperty('border', 'none', 'important');
+      pet.style.setProperty('box-shadow', 'none', 'important');
+      pet.style.setProperty('border-radius', '0', 'important');
+      pet.style.setProperty('filter', 'none', 'important');
       pet.setAttribute('aria-hidden', 'true');
       pet.setAttribute('tabindex', '-1');
       pet.dataset.petFloating = mode;
@@ -1286,14 +1296,22 @@
       var cell = W / cols;
       var ramp = feat.glyphs;
       /* phosphor decay: translucent wash leaves trails; others
-         opaque. while free-floating the background is
-         transparent: the glyph cloud itself floats, no tile. */
+         opaque. while free-floating truly transparent, decay
+         wash included (oz dec 18 14:43): glyph cloud only, no
+         container rectangle/background/grid box. the cloud is
+         scaled up to fill the element so the box is glyph
+         bounds, not tile bounds. */
       if (floatState) ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = feat.motion === 'decay' && !still
         ? 'rgba(2,18,2,0.32)' : feat.bg;
       if (!floatState) ctx.fillRect(0, 0, W, H);
-      else if (feat.motion === 'decay' && !still)
-        ctx.fillRect(0, 0, W, H);
+      var floatZoom = floatState ? 1.3 : 1;
+      if (floatState) {
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(floatZoom, floatZoom);
+        ctx.translate(-W / 2, -H / 2);
+      }
       ctx.font = 'bold ' + Math.round(cell * 1.25) +
         "px ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
       ctx.textAlign = 'center';
@@ -1491,8 +1509,11 @@
         }
         ctx.globalAlpha = 1;
       }
-      accessory(cell);
-      drawToy(cell);
+      /* container-bound theme accessory (synthwave horizon
+         grid, frames, scanlines, glass…) stays home; the toy
+         stays home too. floating = glyph cloud only. */
+      if (!floatState) { accessory(cell); drawToy(cell); }
+      if (floatState) ctx.restore();
       for (var s = 0; s < scars; s++) {
         var ang3 = t / 160 + s * 2.399963;
         var rad = W * 0.44 + Math.sin(t / 50 + s) * cell * 0.4;

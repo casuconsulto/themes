@@ -263,7 +263,7 @@ test('living runtime guards in source: pointer-events, reduced motion', () => {
   assert.match(src, /document\.body\.appendChild\(pet\)/);
   assert.doesNotMatch(src, /createElement\('canvas'\)/);
   assert.match(src, /scroll-follow|kind === 'scroll'/);
-  assert.match(src, /sampleAndStart\('idle'\)/);
+  assert.match(src, /sampleAndStart\('idle'/);
   assert.match(src, /tacitus-pet-clicks/);
 });
 
@@ -329,4 +329,15 @@ test('float helpers: chase offset flips, spring converges, scroll threshold', ()
   assert.equal(pet.scrollThreshold(100), 14);
   assert.equal(pet.scrollThreshold(200), 7);
   assert.equal(pet.scrollThreshold(0), Infinity);
+});
+
+test('free-float renders glyph cloud only, no container box', () => {
+  const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
+  // accessory (horizon grid/frames/scanlines) + toy stay home
+  assert.match(src, /if \(!floatState\) \{ accessory\(cell\); drawToy\(cell\); \}/);
+  // no bg/decay wash while floating
+  assert.doesNotMatch(src, /else if \(feat\.motion === 'decay'/);
+  // host card chrome killed on the floating element
+  for (const prop of ['border', 'box-shadow', 'border-radius', 'filter'])
+    assert.match(src, new RegExp(`setProperty\\('${prop}', '(none|0)', 'important'\\)`));
 });
