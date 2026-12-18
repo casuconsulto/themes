@@ -8,3 +8,6 @@ pilot-screenshots/
 
 # animation pilot proof output (regenerate: node tools/verify-animation.cjs)
 animation-screenshots/
+hub-noflip-screenshots/
+hub-pet-screenshots/
+pet-screenshots/
