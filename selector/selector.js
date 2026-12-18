@@ -15,6 +15,11 @@
   'use strict';
 
   var CATALOGUE = /*__CATALOGUE__*/null;
+  // global component registry (oz dec 18 2026 13:49), injected
+  // at generation from selector/components.mjs. interlinked
+  // components declare settings schema here; the theme sheet
+  // renders them (pet toggles) and persists per namespace.
+  var COMPONENTS = /*__COMPONENTS__*/null;
   // captured now: document.currentScript is null later (defer,
   // domcontentloaded). the auto-mount below reads its config and
   // css sibling url off this tag.
@@ -68,6 +73,73 @@
       v: CONTRACT_VERSION, theme: null, random: false,
       palettes: {}, font: null, fontLock: false,
     };
+  }
+
+
+  // ---- component settings (registry interlink) -------------------
+  // per-component namespace in casu-components cookie, separate
+  // from casu-theme. same shape components.js runtime uses;
+  // whichever surface writes, live components hear
+  // casu:component-setting and apply without reload.
+  var SETTINGS_COOKIE = 'casu-components';
+  var SETTINGS_LS = 'casu-components-settings';
+
+  function readComponentSettings() {
+    var prefix = SETTINGS_COOKIE + '=';
+    var parts = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i].trim();
+      if (part.indexOf(prefix) === 0) {
+        try {
+          var state = JSON.parse(
+            decodeURIComponent(part.slice(prefix.length)));
+          if (state && state.v === 1 && state.settings) {
+            return state.settings;
+          }
+          return {};
+        } catch (e) { return {}; }
+      }
+    }
+    try {
+      var raw = window.localStorage &&
+        window.localStorage.getItem(SETTINGS_LS);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.v === 1 && parsed.settings) {
+          return parsed.settings;
+        }
+      }
+    } catch (e) {}
+    return {};
+  }
+
+  function componentSetting(componentId, schema) {
+    var ns = readComponentSettings()[componentId] || {};
+    return schema.key in ns ? ns[schema.key] : schema.default;
+  }
+
+  function setComponentSetting(componentId, key, value) {
+    var all = readComponentSettings();
+    all[componentId] = all[componentId] || {};
+    all[componentId][key] = value;
+    var state = { v: 1, settings: all };
+    var cookie = SETTINGS_COOKIE + '=' +
+      encodeURIComponent(JSON.stringify(state)) +
+      '; Domain=.casuconsulto.click; Path=/; Max-Age=31536000' +
+      '; SameSite=Lax';
+    if (window.location && window.location.protocol === 'https:') {
+      cookie += '; Secure';
+    }
+    document.cookie = cookie;
+    try {
+      window.localStorage && window.localStorage.setItem(
+        SETTINGS_LS, JSON.stringify(state));
+    } catch (e) {}
+    document.dispatchEvent(new CustomEvent(
+      'casu:component-setting', {
+        detail: { component: componentId, key: key, value: value },
+      }));
+    renderAll();
   }
 
   // ---- legacy migration ------------------------------------------
@@ -336,6 +408,11 @@
     var resolved = resolve(draftState(), store.config);
     applyToDocument(resolved);
     if (forceEnter) playEnter(resolved.theme);
+    // registry interlink: pet (and any component) reacts live.
+    document.dispatchEvent(new CustomEvent('casu:theme-change', {
+      detail: { theme: resolved.theme, palette: resolved.palette,
+        font: resolved.font, enter: !!forceEnter },
+    }));
     renderAll();
     store.views.forEach(function (view) {
       if (view.onApply) view.onApply(clone(state));
@@ -651,6 +728,47 @@
       fontSection.appendChild(lockLabel);
     }
     container.appendChild(fontSection);
+    renderComponentSettings(view, container);
+  }
+
+  // interlinked component settings, schema-driven from the
+  // registry manifest (pet toggles incl. zoom-chase, oz dec 18).
+  // boolean schema only this slice; unknown types are skipped,
+  // never rendered broken. readonly shows state, no affordance.
+  function renderComponentSettings(view, container) {
+    if (!COMPONENTS || !COMPONENTS.components) return;
+    COMPONENTS.components.forEach(function (component) {
+      var booleans = (component.settings || []).filter(
+        function (schema) { return schema.type === 'boolean'; });
+      if (!booleans.length) return;
+      var section = el('section', 'casu-group casu-component-settings');
+      section.dataset.componentId = component.id;
+      section.appendChild(el('h3', 'casu-group-title',
+        component.name.toLowerCase()));
+      booleans.forEach(function (schema) {
+        var value = !!componentSetting(component.id, schema);
+        if (view.readonly) {
+          section.appendChild(el('p', 'casu-readonly-note',
+            schema.label + ': ' + (value ? 'on' : 'off')));
+          return;
+        }
+        var label = el('label', 'casu-component-toggle');
+        var box = el('input');
+        box.type = 'checkbox';
+        box.checked = value;
+        box.dataset.componentId = component.id;
+        box.dataset.settingKey = schema.key;
+        box.setAttribute('aria-label', schema.label);
+        box.addEventListener('change', function () {
+          setComponentSetting(component.id, schema.key, box.checked);
+        });
+        label.appendChild(box);
+        label.appendChild(document.createTextNode(
+          ' ' + schema.label));
+        section.appendChild(label);
+      });
+      container.appendChild(section);
+    });
   }
 
   function renderView(view) {
@@ -878,6 +996,16 @@
   window.CasuThemes = {
     version: CONTRACT_VERSION,
     catalogue: CATALOGUE,
+    components: COMPONENTS,
+    getComponentSetting: function (componentId, key) {
+      var c = COMPONENTS && COMPONENTS.components.filter(
+        function (x) { return x.id === componentId; })[0];
+      var schema = c && (c.settings || []).filter(
+        function (x) { return x.key === key; })[0];
+      return schema ? componentSetting(componentId, schema)
+        : undefined;
+    },
+    setComponentSetting: setComponentSetting,
     mount: mount,
     // test hook, not public api: lets the contract suite assert
     // store state without scraping the dom for everything.

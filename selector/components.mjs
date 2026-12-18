@@ -1,0 +1,166 @@
+// components.mjs — global component registry manifest (oz dec 18
+// 2026 13:49: "since we have the global theme component, we can
+// have just a global component registry, and have the pet be one
+// too, and add interlinking between entities in the registry").
+//
+// one manifest, hosted at themes.casuconsulto.click/v1/
+// components.json, runtime at /v1/components.js. each component
+// declares: mount (script/css/auto attr/manual api), settings
+// schema (rendered by any settings surface — the theme sheet
+// renders pet toggles from this, not from hand-wired code),
+// dependencies, and interlinks to other registry entities.
+// status: live = wired and shipped; declared = registered shape,
+// host wiring still owed. settings persist per component
+// namespace in the casu-components cookie (localStorage mirror
+// fallback), never in casu-theme — theme state stays theme state.
+
+export const COMPONENTS_VERSION = 1;
+export const SETTINGS_COOKIE = 'casu-components';
+
+export const COMPONENTS = [
+  {
+    id: 'theme-selector',
+    name: 'theme selector',
+    version: 1,
+    status: 'live',
+    description: 'shared theme/palette/font selector; picks persist immediately',
+    mount: {
+      script: 'https://themes.casuconsulto.click/v1/selector.js',
+      css: 'https://themes.casuconsulto.click/v1/selector.css',
+      autoAttr: 'data-casu-selector',
+      manualApi: 'CasuThemes.mount(root, config)',
+    },
+    settings: [],
+    dependencies: [],
+    interlinks: [
+      {
+        to: 'pet',
+        via: 'settings-sheet',
+        status: 'live',
+        description: 'theme sheet renders pet toggles from pet settings schema; toggling persists + applies live',
+      },
+      {
+        to: 'pet',
+        via: 'event:casu:theme-change',
+        status: 'live',
+        description: 'every committed pick dispatches casu:theme-change; pet reacts',
+      },
+    ],
+  },
+  {
+    id: 'pet',
+    name: 'tacitus pet',
+    version: 1,
+    status: 'live',
+    description: 'living pet: battery behaviour, behaviour registry, per-page acts',
+    mount: {
+      script: 'https://themes.casuconsulto.click/v1/pet.js',
+      globalScript: 'https://themes.casuconsulto.click/v1/pet-global.js',
+      autoAttr: 'data-casu-pet',
+      manualApi: 'CasuPet.mount(canvas, opts)',
+    },
+    settings: [
+      {
+        key: 'zoomChase',
+        type: 'boolean',
+        label: 'pet zoom-chase',
+        description: 'occasionally zoom around the screen chasing mouse/tap',
+        // tacitus call (oz: "should be something you can enable
+        // in the theme settings"): default on, preserving the
+        // shipped behaviour; the toggle is the off switch.
+        default: true,
+      },
+      {
+        key: 'scrollFollow',
+        type: 'boolean',
+        label: 'pet scroll-follow',
+        description: 'travel down the page side as you scroll',
+        default: true,
+      },
+      {
+        key: 'idleActs',
+        type: 'boolean',
+        label: 'pet idle acts',
+        description: 'do things of his own accord when left alone',
+        default: true,
+      },
+    ],
+    dependencies: [
+      {
+        id: 'battery-api',
+        url: 'https://api.casuconsulto.click/cads/latest.json',
+        optional: true,
+        description: 'effective battery state; failure = neutral pet',
+      },
+    ],
+    interlinks: [
+      {
+        to: 'theme-selector',
+        via: 'event:casu:theme-change',
+        status: 'live',
+        description: 'theme change -> pet reaction act + feature/toy swap',
+      },
+      {
+        to: 'theme-selector',
+        via: 'settings-sheet',
+        status: 'live',
+        description: 'pet toggles live in theme settings',
+      },
+      {
+        to: 'site-guide',
+        via: 'guide-hooks',
+        status: 'declared',
+        description: 'setState/caption hooks exist; guide not built',
+      },
+    ],
+  },
+  {
+    id: 'living-background',
+    name: 'living background',
+    version: 1,
+    status: 'declared',
+    description: 'hub living background engine; registered, settings not yet schema-driven',
+    mount: {
+      script: 'https://themes.casuconsulto.click/v1/living-background.js',
+      css: 'https://themes.casuconsulto.click/v1/living-background.css',
+      autoAttr: null,
+      manualApi: null,
+    },
+    settings: [],
+    dependencies: [{ id: 'theme-selector', optional: false }],
+    interlinks: [
+      {
+        to: 'theme-selector',
+        via: 'data-theme',
+        status: 'live',
+        description: 'retunes per theme; hub keeps it under every theme',
+      },
+    ],
+  },
+  {
+    id: 'site-guide',
+    name: 'site guide',
+    version: 0,
+    status: 'declared',
+    description: 'pet as site guide (oz dec 18: eventually); hooks only',
+    mount: { script: null, css: null, autoAttr: null, manualApi: null },
+    settings: [],
+    dependencies: [{ id: 'pet', optional: false }],
+    interlinks: [
+      {
+        to: 'pet',
+        via: 'guide-hooks',
+        status: 'declared',
+        description: 'pet is the face; no assistant faked',
+      },
+    ],
+  },
+];
+
+export function componentsManifest() {
+  return {
+    v: COMPONENTS_VERSION,
+    settingsCookie: SETTINGS_COOKIE,
+    components: COMPONENTS,
+  };
+}

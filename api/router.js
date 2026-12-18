@@ -15,6 +15,8 @@
 //   GET /boot-snippet.txt GET /v1/boot-snippet.txt
 //   GET /material.css     GET /v1/material.css
 //   GET /living-background.js/.css (+ /v1/...)
+//   GET /components.json/.js (+ /v1/...)  component registry
+//   GET /pet.js /pet-global.js (+ /v1/...)
 //   GET /healthz
 //   GET /v2/manifest.json                     (cors *)
 //   GET /v2/themes/<id>/style.css             (short cache)
@@ -42,8 +44,9 @@ import { join } from 'node:path';
 import { buildCatalogue, CONTRACT_VERSION }
   from '../selector/catalogue.mjs';
 import {
-  renderSelectorJs, renderBootSnippet,
+  renderSelectorJs, renderBootSnippet, renderComponentsJs,
 } from '../selector/generate.mjs';
+import { componentsManifest } from '../selector/components.mjs';
 
 const CACHE =
   'public, s-maxage=300, stale-while-revalidate=86400';
@@ -153,6 +156,8 @@ function loadAll(root) {
     livingCss: safeRead(join(root, 'living-background.css')),
     petJs: safeRead(join(root, 'pet.js')),
     petGlobalJs: safeRead(join(root, 'pet-global.js')),
+    componentsSource: safeRead(
+      join(root, 'selector', 'components.js')),
   };
 }
 
@@ -186,6 +191,7 @@ export function route(pathname, root = process.cwd()) {
     '/boot-snippet.txt', '/healthz', '/material.css',
     '/living-background.js', '/living-background.css',
     '/pet.js', '/pet-global.js',
+    '/components.json', '/components.js',
     '/.deploy-token',
   ];
   if (!known.includes(path)) {
@@ -232,7 +238,8 @@ export function route(pathname, root = process.cwd()) {
   }
 
   const { catalogue, selectorSource, selectorCss, bootSource,
-    materialCss, livingJs, livingCss, petJs, petGlobalJs } = loadAll(root);
+    materialCss, livingJs, livingCss, petJs, petGlobalJs,
+    componentsSource } = loadAll(root);
 
   switch (path) {
     case '/selector.js':
@@ -289,6 +296,23 @@ export function route(pathname, root = process.cwd()) {
         status: 200,
         contentType: 'text/javascript; charset=utf-8',
         body: petJs,
+        headers: { 'Cache-Control': CACHE },
+      };
+    case '/components.json':
+      return {
+        status: 200,
+        contentType: 'application/json; charset=utf-8',
+        body: JSON.stringify(componentsManifest(), null, 2) + '\n',
+        headers: {
+          'Cache-Control': CACHE,
+          'Access-Control-Allow-Origin': '*',
+        },
+      };
+    case '/components.js':
+      return {
+        status: 200,
+        contentType: 'text/javascript; charset=utf-8',
+        body: renderComponentsJs(componentsSource),
         headers: { 'Cache-Control': CACHE },
       };
     case '/pet-global.js':

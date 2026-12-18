@@ -6,6 +6,7 @@
 // only in when they were generated.
 
 import { bootMap } from './catalogue.mjs';
+import { componentsManifest } from './components.mjs';
 
 const HEADER = (what) =>
   `/* ${what} — generated from ozmos343/themes definitions.\n` +
@@ -16,9 +17,22 @@ export function renderSelectorJs(source, catalogue) {
   if (!source.includes('/*__CATALOGUE__*/')) {
     throw new Error('selector source missing /*__CATALOGUE__*/');
   }
+  // component registry rides along so the theme sheet can render
+  // interlinked component settings (pet toggles) from schema.
   return HEADER('casu themes selector') +
     source.replace('/*__CATALOGUE__*/null',
-      JSON.stringify(catalogue));
+      JSON.stringify(catalogue))
+      .replace('/*__COMPONENTS__*/null',
+        JSON.stringify(componentsManifest()));
+}
+
+export function renderComponentsJs(source) {
+  if (!source.includes('/*__COMPONENTS__*/')) {
+    throw new Error('components source missing /*__COMPONENTS__*/');
+  }
+  return HEADER('casu components registry') +
+    source.replace('/*__COMPONENTS__*/null',
+      JSON.stringify(componentsManifest()));
 }
 
 export function renderBootSnippet(source, catalogue) {
