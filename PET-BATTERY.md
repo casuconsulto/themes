@@ -1,0 +1,188 @@
+# pet × battery — behaviour from oz's current state
+
+status: spec v1 + slice 1 built 2026-12-18. source of truth for
+the mapping; `pet.js` implements it, `tests/test_pet.mjs` pins it.
+
+## attribution
+
+- **oz (2026-12-18 13:25 cst)**: pet behaviour dependent on the
+  most recent cads/pems update — the *effective* state: latest
+  value per dimension merged across partials. his example: full
+  `12345678`, then partial ✨5 ▶️4, effective state `12345654`,
+  pet determined by that. oz said yes to speccing the mapping.
+- **tacitus (proposed, oz approved speccing)**: negatives drive
+  distress behaviours, positives drive aliveness, pairs net out
+  (fed vs numb), staleness decay, protanomaly rule (never colour
+  alone). every numeric weight/curve below is tacitus's, tunable;
+  none of it is an oz ruling beyond the concept + merge rule.
+- **open / oz calls**: hub (public) pet showing state — see
+  privacy; caption wording if any; whether toy interest changes.
+
+## data source + effective state
+
+`GET https://api.casuconsulto.click/cads/latest.json` — already
+exactly the merge oz described: last known value per dimension
+with its own timestamp, partials overwrite only their slots.
+public (200 unauthenticated, verified 2026-12-18), same numbers
+/view and hub cad-pems already show.
+
+host opt-in: `<canvas data-casu-pet data-pet-battery>` (default
+url) or `data-pet-battery="<url>"`. module fetches once on
+mount, refetches every 5 min while tab visible. fetch failure =
+neutral pet, never broken, never fake state. programmatic:
+`mount()` returns `setBattery(state)` where state is either
+latest.json shape (`{latest:{Cravings:{value,timestamp},…}}`)
+or flat (`{craving:0,…,ages:{craving:3.2}}` hours).
+
+dimensions (canonical order): 💉 craving, 😬 anxiety,
+😔 depression, ⏭️ discontent, 😌 satisfaction, 🫠 comfort,
+✨ inspiration, ▶️ contentment. pairs: craving↔satisfaction,
+anxiety↔comfort, depression↔inspiration, discontent↔contentment.
+pems is freeform text — no numeric signal, not wired (oz said
+"cads and pems"; pems has no score to wire — named, not faked).
+
+unknown dimension (never measured / null): contributes nothing,
+lowers `confidence`; it is **not** zero. all-unknown = neutral
+pet, `confidence: 0`.
+
+## the function
+
+deterministic, pure, exported for tests:
+
+```
+CasuPet.batteryBehavior(vector, agesHours) -> params
+vector:    {craving, anxiety, depression, discontent,
+            satisfaction, comfort, inspiration, contentment}
+            each null | 0..10 (clamped)
+agesHours: same keys, hours since that dimension was measured
+           (missing = unknown age, treated as 24h)
+params:    all 0..1 unless noted — energy, agitation, glitch,
+           jitter, droop, pace, calm, softness, sparkle, hop,
+           brightness (0.55..1.15), saturation (0.15..1),
+           speed (0.45..1.6, time-scale), blink (0.4..2.2,
+           blink-rate multiplier), confidence, freshness,
+           mood (string label, for data-attr/debug, not UI copy)
+```
+
+continuous, not banded — bands below describe the read at
+low (0–3) / mid (4–6) / high (7–10); the function interpolates
+so a 6→7 check-in doesn't snap the pet.
+
+## mapping table (dimension × band → behaviour)
+
+negatives — distress:
+
+| dim | low | mid | high |
+|---|---|---|---|
+| 💉 craving | settled glyphs | restless flicker ↑ | glitch: glyph churn + tear offsets, agitation ↑↑ |
+| 😬 anxiety | steady gaze | small jitter | jitter ↑↑, blink rate ↑, gaze darts |
+| 😔 depression | upright, dense | droop begins, dimmer | droop ↓↓ (body sinks, eyes low), sparse/thin, speed ↓, brightness ↓ |
+| ⏭️ discontent | sits still | sway | pacing: horizontal wander, won't settle, toy ignored-ish |
+
+positives — aliveness:
+
+| dim | low | mid | high |
+|---|---|---|---|
+| 😌 satisfaction | (see pair-net) | calm idle, slow blink | fed-calm: blink ↓, soft density, steady gaze |
+| 🫠 comfort | hard edges (scanline-ish jitter floor) | softening | softness ↑↑: jitter damped, glyph edges round (density smoothing), speed eases |
+| ✨ inspiration | no sparkle | occasional shed glyph | sparkle ↑↑: particles shed upward, brightness ↑, gaze up |
+| ▶️ contentment | restless floor | settled | settled + occasional hop, pace → 0 |
+
+every row moves motion/shape/density, not only colour
+(protanomaly: colour is garnish, never the signal).
+
+## pair-net rules (fed vs numb)
+
+per pair, `net = (positive − negative) / 10` ∈ −1..1 and
+`charge = (positive + negative) / 20` ∈ 0..1:
+
+- craving 0 + satisfaction 8 → net +0.8: fed. calm high.
+- craving 0 + satisfaction 0 → net 0, charge 0: **numb**, not
+  fed — energy ↓, saturation ↓, speed ↓. absence of craving is
+  not presence of satisfaction; the pet must show the difference
+  (that distinction is why the battery has positives at all).
+- craving 8 + satisfaction 8 → charge high, net 0: wired —
+  agitation stays, calm does not cancel glitch.
+- same shape all four pairs; pair nets feed `energy`/`calm`,
+  pair charges feed `agitation` floor.
+
+## composition (multiple highs)
+
+weighted sums, then caps — no single dimension may pin the pet
+except where named:
+
+- `glitch` = craving-driven; inspiration sparkle is capped by
+  `(1 − 0.7·glitch)` — craving 9 + inspiration 9 reads as
+  sparking *through* static, not a fireworks show.
+- `energy` = positives + pair nets − depression weight;
+  depression ≥ 7 caps energy ≤ 0.35 and hop = 0 (a depressed
+  pet does not hop because contentment scored well yesterday —
+  and contentment's own age usually says so).
+- `jitter` = anxiety-driven, damped by comfort softness
+  (`× (1 − 0.55·softness)`), hard cap 1.
+- `speed` from energy/agitation, clamped 0.45..1.6 — never
+  frantic, never frozen (frozen is reduced-motion's job).
+- `droop` depression-led, staleness adds ≤ +0.25.
+- poke/scatter/guide states override battery params while
+  active (existing behaviour wins; battery is the idle truth).
+- theme features compose underneath: battery modulates the
+  theme's motion/density/colour, never replaces glyph set,
+  accessory, or toy. classic/paper "still" themes stay still —
+  battery shows as droop/density/saturation/sparkle-static.
+
+## staleness
+
+per-dimension freshness `f = exp(−ageHours / 40)`, floored
+0.15; overall `freshness` = mean over known dims. effects scale
+with `(1 − freshness)`: saturation → toward 0.35 (desaturate,
+not grey-out), speed ×→ 0.7, droop +≤0.25, sparkle ×→ 0.3,
+blink slows. read: drowsy/uncertain, "this reading is old" —
+honest, not punishment. fresh check-in (age ≈ 0) perks him
+visibly on next fetch. note noon check-in cadence means normal
+freshness ≈ 0.55–1.0 across a day; decay is tuned so an
+ordinary day doesn't look stale, 2+ days does.
+
+## reduced motion
+
+existing rule stands: one still frame. battery still applies
+to the still frame — droop offset, density, saturation,
+brightness, static sparkle glyphs — so state is readable with
+motion killed. jitter/pace/hop/speed are motion-only params.
+
+## privacy
+
+battery numbers are already public: /view, hub cad-pems, and
+latest.json unauthenticated. dashboard pet: no new exposure.
+hub pet: ambient public display of state to anyone visiting —
+same data, new salience. **tacitus call, oz can veto**: wire
+both (oz asked for "the little pet" generally; hub pet is the
+canonical one). no numbers rendered by the pet itself, no
+caption naming scores; `data-pet-mood` attribute carries only
+the coarse mood label. if oz wants hub pet neutral, remove
+`data-pet-battery` there — one attribute, no code change.
+
+## acceptance tests (pinned in tests/test_pet.mjs)
+
+1. merge: full 12345678 then partial ✨5 ▶️4 → effective
+   12345654 (`effectiveState`).
+2. fed vs numb: (💉0,😌8) calm > (💉0,😌0) calm, and numb
+   energy/saturation lower.
+3. craving high → glitch high; sparkle capped under glitch.
+4. depression high → droop high, energy capped, hop 0.
+5. anxiety jitter damped by comfort.
+6. staleness: same vector at 1h vs 96h → saturation/speed/
+   sparkle lower, droop higher at 96h; freshness monotonic.
+7. all-null → neutral params, confidence 0, no NaN.
+8. clamping: out-of-range values clamp, params stay in range.
+9. determinism: same input → deep-equal params.
+10. module still passes all pre-existing pet pins (24 themes,
+    toys, gaze, guide hooks); battery opt-in only — no
+    attribute, no fetch, behaviour byte-identical to before.
+
+## slice plan
+
+- slice 1 (this): spec + pure function + setBattery + opt-in
+  fetch + render modulation in themes `pet.js`, vendored to
+  dashboard + hub, attribute on both, tests, driver ship.
+- later, oz's call: caption mood words, toy-interest coupling,
+  check-in perk animation, corner pet, selector-preview pet.

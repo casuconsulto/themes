@@ -103,3 +103,91 @@ test('gaze priority: cursor default, toy only while moving (oz dec 17)', () => {
   assert.match(src, /toy\.drag \|\| toySpeed0 > 0\.0035/);
   assert.match(src, /petGaze/);
 });
+
+/* battery behaviour pins (oz dec 18 2026, PET-BATTERY.md) */
+const B = (v, ages) => pet.batteryBehavior(v, ages);
+const FULL8 = { craving: 1, anxiety: 2, depression: 3, discontent: 4,
+  satisfaction: 5, comfort: 6, inspiration: 7, contentment: 8 };
+
+test('battery merge: 12345678 then partial ✨5 ▶️4 = 12345654', () => {
+  const eff = pet.effectiveState([FULL8,
+    { inspiration: 5, contentment: 4 }]);
+  assert.deepEqual(Object.values(eff), [1, 2, 3, 4, 5, 6, 5, 4]);
+  const eff2 = pet.effectiveState([FULL8, { inspiration: null }]);
+  assert.equal(eff2.inspiration, 7);
+});
+
+test('battery fed vs numb: satisfaction distinguishes calm', () => {
+  const fed = B({ craving: 0, satisfaction: 8 });
+  const numb = B({ craving: 0, satisfaction: 0, anxiety: 0,
+    comfort: 0, depression: 0, inspiration: 0, discontent: 0,
+    contentment: 0 });
+  assert.ok(fed.calm > numb.calm);
+  assert.ok(numb.energy < fed.energy);
+  assert.equal(numb.mood, 'numb');
+});
+
+test('battery craving glitches, sparkle capped under glitch', () => {
+  const wired = B({ craving: 9, inspiration: 9 });
+  const inspired = B({ craving: 0, inspiration: 9 });
+  assert.ok(wired.glitch > 0.8);
+  assert.ok(wired.sparkle < inspired.sparkle * 0.5);
+});
+
+test('battery depression droops, caps energy, kills hop', () => {
+  const dep = B({ depression: 9, contentment: 10, inspiration: 9 });
+  assert.ok(dep.droop > 0.6);
+  assert.ok(dep.energy <= 0.35);
+  assert.equal(dep.hop, 0);
+});
+
+test('battery comfort damps anxiety jitter', () => {
+  assert.ok(B({ anxiety: 9, comfort: 9 }).jitter <
+    B({ anxiety: 9, comfort: 0 }).jitter);
+});
+
+test('battery staleness decays saturation/speed/sparkle, adds droop', () => {
+  const ages = h => Object.fromEntries(
+    pet.BATTERY_DIMS.map(k => [k, h]));
+  const fresh = B(FULL8, ages(1)), stale = B(FULL8, ages(96));
+  assert.ok(stale.freshness < fresh.freshness);
+  assert.ok(stale.saturation < fresh.saturation);
+  assert.ok(stale.speed < fresh.speed);
+  assert.ok(stale.sparkle < fresh.sparkle);
+  assert.ok(stale.droop > fresh.droop);
+});
+
+test('battery all-null neutral, clamping, determinism, ranges', () => {
+  const none = B({});
+  assert.equal(none.confidence, 0);
+  assert.equal(none.mood, 'unknown');
+  for (const v of Object.values(none))
+    if (typeof v === 'number') assert.ok(isFinite(v));
+  const wild = B({ craving: 99, satisfaction: -5 });
+  assert.ok(wild.glitch <= 1 && wild.calm >= 0);
+  assert.deepEqual(B(FULL8, { craving: 2 }), B(FULL8, { craving: 2 }));
+  const p = B(FULL8);
+  for (const k of ['energy','agitation','glitch','jitter','droop',
+    'pace','calm','softness','sparkle','hop','confidence','freshness'])
+    assert.ok(p[k] >= 0 && p[k] <= 1, k);
+});
+
+test('battery opt-in only: fetch gated on data-pet-battery', () => {
+  const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
+  assert.match(src, /dataset\.petBattery !== undefined/);
+  assert.match(src, /cads\/latest\.json/);
+  assert.match(src, /setBattery/);
+});
+
+test('battery normalize latest.json shape with ages', () => {
+  const now = Date.parse('2026-12-18T18:00:00Z');
+  const norm = pet.normalizeBattery({ latest: {
+    Cravings: { value: 2, timestamp: '2026-12-18T12:00:00Z' },
+    Inspiration: { value: 5, timestamp: '2026-12-17T12:00:00Z' },
+    Comfort: { value: null, timestamp: null } } }, now);
+  assert.equal(norm.vector.craving, 2);
+  assert.equal(norm.vector.inspiration, 5);
+  assert.equal(norm.vector.comfort, null);
+  assert.equal(norm.agesHours.craving, 6);
+  assert.equal(norm.agesHours.inspiration, 30);
+});

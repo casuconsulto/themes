@@ -107,3 +107,10 @@ thinking churns glyphs faster, speaking bounces, error closes
 eyes), and a speech/caption surface — `[data-pet-caption]`
 element beside the canvas or `opts.captionEl`. no assistant,
 chat, or guide logic exists yet; the face is ready for one.
+
+## battery behaviour (oz dec 18 2026)
+
+pet behaviour follows oz's effective battery state (latest per
+dimension merged across partials). spec, mapping table,
+composition, staleness, privacy call: `PET-BATTERY.md`.
+opt-in per host via `data-pet-battery` (dashboard + hub on).
