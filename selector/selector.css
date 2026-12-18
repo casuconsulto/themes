@@ -443,3 +443,11 @@ details.casu-component-settings[open] .casu-component-summary {
   border-bottom: 1px solid var(--casu-border);
   margin-bottom: 6px;
 }
+
+/* phone width lock (oz dec 18 16:03): sheet/settings rows must
+   never widen the page on ios. */
+.casu-theme-panel{max-width:100vw;overflow-x:hidden;box-sizing:border-box}
+.casu-component-settings,.casu-component-toggle,.casu-component-enum,
+.casu-component-range,.casu-component-text{min-width:0;max-width:100%}
+.casu-component-enum select,.casu-component-text input[type="text"],
+.casu-component-range input[type="range"]{min-width:0;max-width:100%}
