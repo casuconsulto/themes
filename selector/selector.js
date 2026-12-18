@@ -728,7 +728,6 @@
       fontSection.appendChild(lockLabel);
     }
     container.appendChild(fontSection);
-    renderComponentSettings(view, container);
   }
 
   // interlinked component settings, schema-driven from the
@@ -776,6 +775,10 @@
     root.innerHTML = '';
     root.classList.add('casu-selector');
     if (view.readonly) root.classList.add('casu-readonly');
+    // component settings first (oz dec 18: pet toggles were
+    // buried under every theme card + palette + font at the
+    // sheet bottom and read as missing).
+    renderComponentSettings(view, root);
     if (view.mode === 'themes' || view.mode === 'both') {
       renderThemes(view, root);
     }

@@ -138,7 +138,8 @@ test('origin groups: host first, others first-appearance', () => {
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
   const titles = [...document.querySelectorAll('.casu-group-title')]
     .map((n) => n.textContent);
-  assert.equal(titles[0], 'dashboard');
+  assert.equal(titles[0], 'tacitus pet');
+  assert.equal(titles[1], 'dashboard');
   assert.ok(titles.includes('la.playa'));
   assert.ok(titles.indexOf('la.playa') > 0);
 });
@@ -153,7 +154,8 @@ test('origin groups: la.playa host puts playa first', () => {
   });
   const titles = [...document.querySelectorAll('.casu-group-title')]
     .map((n) => n.textContent);
-  assert.equal(titles[0], 'la.playa');
+  assert.equal(titles[0], 'tacitus pet');
+  assert.equal(titles[1], 'la.playa');
 });
 
 test('filter searches id/name/desc/origin, empty groups hide', () => {
