@@ -201,7 +201,7 @@ test('behavior registry schema: unique ids, valid triggers', () => {
   for (const b of pet.BEHAVIORS) {
     assert.ok(b.kind && b.weight > 0 && b.dur > 0 && b.cooldown >= 0, b.id);
     for (const tr of b.triggers)
-      assert.ok(['click','idle','scroll','tap','page'].includes(tr), b.id);
+      assert.ok(['click','idle','scroll','tap','page','outclick'].includes(tr), b.id);
   }
   const invented = pet.BEHAVIORS.filter(b => b.invented === 'tacitus');
   assert.ok(invented.length >= 5, 'tacitus-invented behaviours present');
@@ -340,4 +340,21 @@ test('free-float renders glyph cloud only, no container box', () => {
   // host card chrome killed on the floating element
   for (const prop of ['border', 'box-shadow', 'border-radius', 'filter'])
     assert.match(src, new RegExp(`setProperty\\('${prop}', '(none|0)', 'important'\\)`));
+});
+
+test('out-of-cage set only while floating (oz dec 18 14:44)', () => {
+  const out = pet.BEHAVIORS.filter(b => b.outOfCage);
+  assert.ok(out.length >= 5);
+  assert.ok(out.some(b => b.id === 'explode-teleport'));
+  for (let seed = 1; seed <= 100; seed++) {
+    const b = pet.sampleBehavior({ trigger: 'outclick', clicks: 50,
+      outOfCage: true }, pet.seededRng(seed));
+    assert.ok(b && b.outOfCage, 'outclick samples only out set');
+    const home = pet.sampleBehavior({ trigger: 'click', clicks: 50 },
+      pet.seededRng(seed));
+    assert.ok(!home || !home.outOfCage, 'home click never out set');
+  }
+  const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
+  assert.match(src, /spawnGlyphParticles/);
+  assert.match(src, /setProperty\('pointer-events', 'auto', 'important'\)/);
 });

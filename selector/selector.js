@@ -747,6 +747,8 @@
   // numeric readout; unknown types are skipped, never rendered
   // broken. every change persists + applies live via
   // casu:component-setting. readonly shows state, no affordance.
+  var componentOpen = {}; /* collapsed by default (oz dec 18
+     14:44); open state survives sheet re-renders */
   function renderComponentSettings(view, container) {
     if (!COMPONENTS || !COMPONENTS.components) return;
     COMPONENTS.components.forEach(function (component) {
@@ -756,10 +758,20 @@
             .indexOf(schema.type) >= 0;
         });
       if (!schemas.length) return;
-      var section = el('section', 'casu-group casu-component-settings');
+      var section = el('details',
+        'casu-group casu-component-settings');
       section.dataset.componentId = component.id;
-      section.appendChild(el('h3', 'casu-group-title',
+      if (componentOpen[component.id]) section.open = true;
+      section.addEventListener('toggle', function () {
+        componentOpen[component.id] = section.open;
+      });
+      var summary = el('summary', 'casu-component-summary');
+      summary.appendChild(el('h3', 'casu-group-title',
         component.name.toLowerCase()));
+      var chev = el('span', 'casu-component-chevron', '▸');
+      chev.setAttribute('aria-hidden', 'true');
+      summary.appendChild(chev);
+      section.appendChild(summary);
       schemas.forEach(function (schema) {
         var raw = componentSetting(component.id, schema);
         if (view.readonly) {

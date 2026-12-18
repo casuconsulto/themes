@@ -1012,3 +1012,16 @@ test('auto: pet gate hides toggle until poked', () => {
   assert.equal(
     document.querySelector('.casu-theme-panel').hidden, false);
 });
+
+test('pet options pane collapsed by default, header expands', () => {
+  const { window, document } = makePage();
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  const pane = document.querySelector(
+    'details.casu-component-settings[data-component-id="pet"]');
+  assert.ok(pane, 'pet pane is a details element');
+  assert.equal(pane.open, false, 'collapsed by default');
+  const summary = pane.querySelector('summary');
+  assert.ok(summary.textContent.includes('tacitus pet'));
+  summary.click();
+  assert.equal(pane.open, true, 'header expands');
+});

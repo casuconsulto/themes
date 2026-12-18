@@ -375,3 +375,18 @@ button.casu-card:hover {
   font-size: 0.85em;
   margin: -4px 0 4px;
 }
+
+/* pet options pane collapsed by default (oz dec 18 14:44):
+   header expands. chevron shape carries state, not colour. */
+.casu-component-summary {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 44px; cursor: pointer; list-style: none;
+}
+.casu-component-summary::-webkit-details-marker { display: none; }
+.casu-component-summary .casu-group-title { margin: 0; }
+.casu-component-chevron {
+  color: var(--casu-muted); transition: transform .15s ease;
+}
+details.casu-component-settings[open] .casu-component-chevron {
+  transform: rotate(90deg);
+}
