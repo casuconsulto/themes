@@ -186,3 +186,53 @@ the coarse mood label. if oz wants hub pet neutral, remove
   dashboard + hub, attribute on both, tests, driver ship.
 - later, oz's call: caption mood words, toy-interest coupling,
   check-in perk animation, corner pet, selector-preview pet.
+
+## living behaviours (oz 2026-12-18 13:37, tacitus 13:38)
+
+oz: clicking progressively different interactions over time;
+animations, form changes into glyphs, cloud forming shapes;
+idle autonomy (toy flies around of its own accord, actual
+living thing); a registry for animations/behaviours easily
+added over time that he samples from; eventually behaviours
+associated with page interaction types; easter egg travelling
+down the page as you scroll, occasionally zooming around the
+screen chasing mouse/tap.
+oz 13:38: tacitus free to invent transformations/behaviours —
+pet was tacitus's idea originally, tacitus gets a say too.
+tacitus-invented entries carry `invented: 'tacitus'` in the
+registry (echo-ghost, melt-reform, constellation, comet,
+yawn, hiccup); tasteful, not noise.
+
+registry (`BEHAVIORS` in pet.js): data entries
+`{id, kind, triggers, minClicks, weight, cooldown, dur,
+affinity, glyph?/shape?, invented?}`. triggers: click, idle,
+scroll, tap, page. adding a behaviour = adding one object
+(+ a kind renderer if new). sampling is weighted; battery
+affinity multiplies weight (`1 + Σ affinity[k]·batt[k]`) so
+mood composes with autonomy — inspired pets sparkle/star
+more, droopy pets nap/melt/yawn, pacing pets zoom. seeded
+rng (`seededRng`) makes sampling deterministic in tests.
+
+click progression: total clicks persist per browser
+(`tacitus-pet-clicks`); ladder tiers at 0/3/5/8/13/21/34
+unlock hop/sparkle → scatter → glyph forms → shapes/note →
+spin/spiral/zoom-chase → toy-fling. clicks sample unlocked
+behaviours, never the same twice in a row; five quick pokes
+still scatter + scar (pre-existing).
+
+idle autonomy: every 4s check, only after 20s without
+interaction, chance scales with energy/pace; one act at a
+time, per-behaviour cooldowns. toy-fling throws the toy
+himself. scroll-follow: sustained scrolling may bring a
+traveller copy down the page side tracking scroll fraction.
+zoom-chase/comet: traveller zooms to cursor/tap/random point
+and returns. page interactions: clicking links/buttons
+elsewhere occasionally earns glance/wave/hop; empty-area
+taps rarely earn a chase — interaction-type association is
+registry data (`triggers: ['page']`), refinable later.
+
+constraints: traveller overlay is `pointer-events:none`,
+aria-hidden, removed at act end; acts time-boxed, one at a
+time (performance cap); reduced-motion: no traveller, no
+idle acts, click forms render as still frame; shape/glyph
+carries the read, never colour alone (protanomaly).

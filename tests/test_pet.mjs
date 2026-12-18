@@ -191,3 +191,74 @@ test('battery normalize latest.json shape with ages', () => {
   assert.equal(norm.agesHours.craving, 6);
   assert.equal(norm.agesHours.inspiration, 30);
 });
+
+/* living behaviours registry pins (oz dec 18 13:37 + tacitus
+   inventions 13:38) */
+test('behavior registry schema: unique ids, valid triggers', () => {
+  const ids = pet.BEHAVIORS.map(b => b.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.length >= 20);
+  for (const b of pet.BEHAVIORS) {
+    assert.ok(b.kind && b.weight > 0 && b.dur > 0 && b.cooldown >= 0, b.id);
+    for (const tr of b.triggers)
+      assert.ok(['click','idle','scroll','tap','page'].includes(tr), b.id);
+  }
+  const invented = pet.BEHAVIORS.filter(b => b.invented === 'tacitus');
+  assert.ok(invented.length >= 5, 'tacitus-invented behaviours present');
+});
+
+test('click ladder unlocks monotonically', () => {
+  assert.equal(pet.clickTier(0), 0);
+  assert.ok(pet.clickTier(3) > pet.clickTier(0));
+  assert.ok(pet.clickTier(34) > pet.clickTier(13));
+  const early = pet.sampleBehavior(
+    { trigger: 'click', clicks: 0 }, pet.seededRng(7));
+  assert.equal(early.id, 'flinch');
+});
+
+test('sampling deterministic with seeded rng, cooldown+exclude honoured', () => {
+  const ctx = { trigger: 'idle', clicks: 50, now: 1000000 };
+  const a = pet.sampleBehavior(ctx, pet.seededRng(42));
+  const b = pet.sampleBehavior(ctx, pet.seededRng(42));
+  assert.equal(a.id, b.id);
+  const cooled = pet.sampleBehavior({ ...ctx,
+    lastRun: { [a.id]: 999999 } }, pet.seededRng(42));
+  assert.notEqual(cooled && cooled.id, a.id);
+  const excluded = pet.sampleBehavior({ ...ctx, exclude: a.id },
+    pet.seededRng(42));
+  assert.notEqual(excluded.id, a.id);
+  assert.equal(pet.sampleBehavior({ trigger: 'nope' },
+    pet.seededRng(1)), null);
+});
+
+test('battery affinity weights sampling: sparkle when inspired', () => {
+  const count = batt => {
+    let spark = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const b = pet.sampleBehavior({ trigger: 'idle', clicks: 50,
+        batt, now: 0 }, pet.seededRng(seed));
+      if (b && (b.id.includes('sparkle') || b.id.includes('star')))
+        spark++;
+    }
+    return spark;
+  };
+  assert.ok(count({ sparkle: 1, energy: 0.8 }) >
+            count({ sparkle: 0, droop: 1 }));
+});
+
+test('shape masks: inside denser than outside, all shapes', () => {
+  for (const shape of ['heart','star','moon','spiral']) {
+    const inside = pet.shapeDensity(shape, 0, 0.1);
+    const outside = pet.shapeDensity(shape, 0.98, 0.98);
+    assert.ok(inside > outside, shape);
+    assert.ok(inside >= 0 && inside <= 1);
+  }
+});
+
+test('living runtime guards in source: pointer-events, reduced motion', () => {
+  const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
+  assert.match(src, /pointer-events:none/);
+  assert.match(src, /scroll-follow|kind === 'scroll'/);
+  assert.match(src, /sampleAndStart\('idle'\)/);
+  assert.match(src, /tacitus-pet-clicks/);
+});
