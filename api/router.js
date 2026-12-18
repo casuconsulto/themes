@@ -151,6 +151,8 @@ function loadAll(root) {
     materialCss: safeRead(join(root, 'material.css')),
     livingJs: safeRead(join(root, 'living-background.js')),
     livingCss: safeRead(join(root, 'living-background.css')),
+    petJs: safeRead(join(root, 'pet.js')),
+    petGlobalJs: safeRead(join(root, 'pet-global.js')),
   };
 }
 
@@ -183,6 +185,7 @@ export function route(pathname, root = process.cwd()) {
     '/selector.js', '/selector.css', '/catalogue.json',
     '/boot-snippet.txt', '/healthz', '/material.css',
     '/living-background.js', '/living-background.css',
+    '/pet.js', '/pet-global.js',
     '/.deploy-token',
   ];
   if (!known.includes(path)) {
@@ -229,7 +232,7 @@ export function route(pathname, root = process.cwd()) {
   }
 
   const { catalogue, selectorSource, selectorCss, bootSource,
-    materialCss, livingJs, livingCss } = loadAll(root);
+    materialCss, livingJs, livingCss, petJs, petGlobalJs } = loadAll(root);
 
   switch (path) {
     case '/selector.js':
@@ -279,6 +282,20 @@ export function route(pathname, root = process.cwd()) {
         status: 200,
         contentType: 'text/javascript; charset=utf-8',
         body: livingJs,
+        headers: { 'Cache-Control': CACHE },
+      };
+    case '/pet.js':
+      return {
+        status: 200,
+        contentType: 'text/javascript; charset=utf-8',
+        body: petJs,
+        headers: { 'Cache-Control': CACHE },
+      };
+    case '/pet-global.js':
+      return {
+        status: 200,
+        contentType: 'text/javascript; charset=utf-8',
+        body: petGlobalJs,
         headers: { 'Cache-Control': CACHE },
       };
     case '/living-background.css':

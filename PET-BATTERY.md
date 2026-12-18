@@ -236,3 +236,28 @@ aria-hidden, removed at act end; acts time-boxed, one at a
 time (performance cap); reduced-motion: no traveller, no
 idle acts, click forms render as still frame; shape/glyph
 carries the read, never colour alone (protanomaly).
+
+## lanes (oz 2026-12-18 13:39)
+
+- **per-page behaviours/items**: registry entries may carry
+  `pages: [...]`; hosts declare `data-pet-page`. shipped:
+  dashboard check-in perk, hub toy showoff, trackist note,
+  gigglebitch glitch burst, kinesys waveform, builder-think
+  (giggle+kinesys). per-page *items* = theme toy table already
+  (24 toys); page items extend via registry entries.
+- **global site-wide**: `pet-global.js` one-tag corner mount
+  (bottom-left, canvas-only pointer events). adoption order:
+  hub+dashboard (done, native) → blog/tacitus corner →
+  selector properties via shared wrapper → toys → rest.
+  not blanket-injected: each host adds the tag deliberately.
+- **trackist easter egg only**: `data-pet-egg="trackist"` —
+  hidden until ↑↑↓↓ or 7 clicks on `[data-pet-egg-trigger]`,
+  remembered per browser. never a visible default there.
+- **builder-mode face (gigglebitch + kinesys)**: host sets
+  `data-builder-mode="on"` on <html>; pet enters `builder`
+  guide state, caption, builder-think act. hooks shipped in
+  pet-global.js; giggle/kinesys host wiring is their chats'
+  slice (add tag + toggle attribute).
+- **site guide**: future lane, named not faked. guide hooks
+  (states incl. builder, caption surface) exist; no assistant
+  behaviour claimed until oz specs it.

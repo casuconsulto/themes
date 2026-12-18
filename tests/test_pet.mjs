@@ -262,3 +262,28 @@ test('living runtime guards in source: pointer-events, reduced motion', () => {
   assert.match(src, /sampleAndStart\('idle'\)/);
   assert.match(src, /tacitus-pet-clicks/);
 });
+
+test('per-page behaviours scoped by pages[] (oz dec 18 13:39)', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const b = pet.sampleBehavior({ trigger: 'idle', clicks: 50,
+      page: 'dashboard', now: 0 }, pet.seededRng(seed));
+    assert.ok(!b.pages || b.pages.includes('dashboard'), b.id);
+  }
+  let sawTrackist = false;
+  for (let seed = 1; seed <= 400 && !sawTrackist; seed++) {
+    const b = pet.sampleBehavior({ trigger: 'idle', clicks: 50,
+      page: 'trackist', now: 0 }, pet.seededRng(seed));
+    if (b.id === 'trackist-note') sawTrackist = true;
+  }
+  assert.ok(sawTrackist);
+});
+
+test('global mount: egg gate, builder face, guide not faked', () => {
+  const src = readFileSync(join(ROOT, 'pet-global.js'), 'utf8');
+  assert.match(src, /data-pet-egg|petEgg/);
+  assert.match(src, /ArrowUp,ArrowUp,ArrowDown,ArrowDown/);
+  assert.match(src, /builderMode/);
+  assert.match(src, /future lane/);
+  const petSrc = readFileSync(join(ROOT, 'pet.js'), 'utf8');
+  assert.match(petSrc, /'builder'/);
+});
