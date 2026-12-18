@@ -230,7 +230,12 @@
     /* glyph emission (oz dec 18 15:02): moving fast sheds
        glyphs opposite the movement direction, a jet trail
        with gravity, culled at the viewport edge. */
-    glyphEmission: 100 };
+    glyphEmission: 100,
+    /* glyph physics (oz dec 18 15:19): off = culled at
+       edges (old), bounce = viewport sides + page panes
+       are physical, full = bounce + panes wobble rooted
+       when hit hard enough. */
+    glyphPhysics: 'bounce' };
   var PET_SETTING_RANGES = {
     chaseProbability: [0, 100], chaseSpeed: [25, 200],
     chaseCooldownSec: [0, 120], floatSize: [50, 150],
@@ -349,16 +354,63 @@
     else if (frameMs > 25) rate *= 0.5;
     return rate;
   }
-  /* one emission particle step (pure-ish): gravity pulls
-     the trail down, life ticks, culled once it leaves the
-     viewport (margin) or dies. returns alive boolean. */
-  function emissionStep(p, dt, view) {
+  /* one emission particle step (pure-ish, tested): gravity,
+     life tick. mode off/absent: culled leaving viewport
+     (old). bounce/full (oz dec 18 15:19): viewport sides
+     and pane rects are physical — reflect with restitution,
+     tangential damping; p.hit = {id, impact} on a pane hit
+     (full mode turns hard hits into rooted wobble).
+     p.passId: pane he spawned over (pet above it) — that
+     pane is passed through until the glyph exits it, other
+     panes still bounce. rects: {id,x,y,w,h} viewport coords. */
+  function emissionStep(p, dt, view, rects, mode) {
     p.vy += 520 * dt;
     p.x += p.vx * dt; p.y += p.vy * dt;
     p.rot += p.spin * dt;
     p.life -= dt;
-    return p.life > 0 && p.x > -40 && p.x < view.w + 40 &&
-      p.y > -40 && p.y < view.h + 40;
+    p.hit = null;
+    if (p.life <= 0) return false;
+    if (mode !== 'bounce' && mode !== 'full')
+      return p.x > -40 && p.x < view.w + 40 &&
+        p.y > -40 && p.y < view.h + 40;
+    var r = Math.max(3, (p.fontPx || 12) * 0.35);
+    if (p.x < r) { p.x = r; p.vx = Math.abs(p.vx) * 0.55;
+      p.spin *= -0.6; }
+    else if (p.x > view.w - r) { p.x = view.w - r;
+      p.vx = -Math.abs(p.vx) * 0.55; p.spin *= -0.6; }
+    if (p.y < r) { p.y = r; p.vy = Math.abs(p.vy) * 0.5; }
+    else if (p.y > view.h - r) { p.y = view.h - r;
+      p.vy = -Math.abs(p.vy) * 0.5; p.vx *= 0.92; }
+    if (rects) for (var i = 0; i < rects.length; i++) {
+      var b = rects[i];
+      var inside = p.x > b.x - r && p.x < b.x + b.w + r &&
+        p.y > b.y - r && p.y < b.y + b.h + r;
+      if (!inside) {
+        if (p.passId === b.id) p.passId = null;
+        continue;
+      }
+      if (p.passId === b.id) continue;
+      /* push out along smallest penetration axis */
+      var left = p.x - (b.x - r), right = (b.x + b.w + r) - p.x;
+      var top = p.y - (b.y - r), bottom = (b.y + b.h + r) - p.y;
+      var m = Math.min(left, right, top, bottom);
+      var impact;
+      if (m === top) { p.y = b.y - r; impact = Math.abs(p.vy);
+        p.vy = -Math.abs(p.vy) * 0.52; p.vx *= 0.92; }
+      else if (m === bottom) { p.y = b.y + b.h + r;
+        impact = Math.abs(p.vy);
+        p.vy = Math.abs(p.vy) * 0.52; p.vx *= 0.92; }
+      else if (m === left) { p.x = b.x - r;
+        impact = Math.abs(p.vx);
+        p.vx = -Math.abs(p.vx) * 0.55; p.vy *= 0.94; }
+      else { p.x = b.x + b.w + r; impact = Math.abs(p.vx);
+        p.vx = Math.abs(p.vx) * 0.55; p.vy *= 0.94; }
+      p.spin *= -0.6;
+      p.hit = { id: b.id, impact: impact,
+        vx: p.vx, vy: p.vy };
+      break;
+    }
+    return true;
   }
   /* normalize a raw pet settings namespace (pure, tested):
      defaults + legacy migration + enum/range clamping. */
@@ -386,6 +438,8 @@
         ns.glyphPalette === 'custom' ||
         GLYPH_PALETTES[ns.glyphPalette])
       out.glyphPalette = ns.glyphPalette;
+    if (['off', 'bounce', 'full'].indexOf(ns.glyphPhysics) >= 0)
+      out.glyphPhysics = ns.glyphPhysics;
     if (typeof ns.glyphPaletteCustom === 'string')
       out.glyphPaletteCustom =
         Array.from(ns.glyphPaletteCustom).slice(0, 64).join('');
@@ -1194,7 +1248,116 @@
        never under reduced-motion (he never floats there).
        stepped from floatFrame; canvas exists only while
        particles live. */
-    var emission = { parts: [], acc: 0, cv: null, c2: null };
+    var emission = { parts: [], acc: 0, cv: null, c2: null,
+      rects: [], rectsAt: 0, wobbles: {} };
+    /* pane collision rects (oz dec 18 15:19): sampled
+       throttled (600ms), capped (scan 120, keep 32), only
+       while physics on + particles/pet out. perf guard:
+       no layout reads per frame. */
+    function samplePhysicsRects(view) {
+      var now = Date.now();
+      if (now - emission.rectsAt < 600) return emission.rects;
+      emission.rectsAt = now;
+      if (petSettings.glyphPhysics === 'off' ||
+          typeof document === 'undefined' ||
+          !document.querySelectorAll) {
+        emission.rects = []; return emission.rects;
+      }
+      var nodes = document.querySelectorAll(
+        '[data-pet-physics], main section, main article, ' +
+        '.card, .pane, .panel, section, article');
+      var out = [], seen = [];
+      for (var i = 0; i < nodes.length && seen.length < 120; i++) {
+        var el = nodes[i];
+        if (el === pet || seen.indexOf(el) >= 0) continue;
+        seen.push(el);
+        if (el.dataset && (el.dataset.petPlaceholder ||
+            el.dataset.casuSelector !== undefined)) continue;
+        var r = el.getBoundingClientRect();
+        if (r.width < 80 || r.height < 48) continue;
+        if (r.bottom < 0 || r.top > view.h ||
+            r.right < 0 || r.left > view.w) continue;
+        out.push({ id: i, el: el, x: r.left, y: r.top,
+          w: r.width, h: r.height });
+      }
+      /* outermost panes win: drop rects mostly contained
+         in a bigger kept rect (nested cards in a section
+         would double-collide) */
+      out.sort(function (a, b) { return b.w * b.h - a.w * a.h; });
+      var kept = [];
+      out.forEach(function (b) {
+        var contained = kept.some(function (k) {
+          return b.x >= k.x - 4 && b.y >= k.y - 4 &&
+            b.x + b.w <= k.x + k.w + 4 &&
+            b.y + b.h <= k.y + k.h + 4;
+        });
+        if (!contained && kept.length < 32) kept.push(b);
+      });
+      emission.rects = kept;
+      return kept;
+    }
+    /* rooted wobble (full physics): hard pane hits impart
+       a capped spring impulse — translate ≤2.5px, rotate
+       ≤0.45deg, origin centre, original transform restored.
+       elements with their own transform are left alone.
+       max 8 wobbling at once. */
+    function wobbleImpulse(hit) {
+      if (petSettings.glyphPhysics !== 'full' ||
+          !hit || hit.impact < 180) return;
+      var rect = emission.rects.filter(function (b) {
+        return b.id === hit.id; })[0];
+      if (!rect || !rect.el) return;
+      var w = emission.wobbles[hit.id];
+      if (!w) {
+        if (Object.keys(emission.wobbles).length >= 8) return;
+        var cs = null;
+        try { cs = window.getComputedStyle(rect.el); } catch (e) {}
+        if (cs && cs.transform && cs.transform !== 'none') return;
+        w = emission.wobbles[hit.id] = { el: rect.el,
+          orig: rect.el.style.transform || '',
+          origOrigin: rect.el.style.transformOrigin || '',
+          x: 0, y: 0, rot: 0, vx: 0, vy: 0, vr: 0, raf: 0 };
+        rect.el.style.transformOrigin = 'center';
+      }
+      w.vx += clamp(-hit.vx * 0.004, -1.2, 1.2);
+      w.vy += clamp(-hit.vy * 0.004, -1.2, 1.2);
+      w.vr += clamp((Math.random() - 0.5) * hit.impact *
+        0.00004, -0.12, 0.12);
+      if (!w.raf) w.raf = requestAnimationFrame(function () {
+        wobbleTick(hit.id); });
+    }
+    function wobbleTick(id) {
+      var w = emission.wobbles[id];
+      if (!w) return;
+      w.raf = 0;
+      w.vx = (w.vx - w.x * 0.09) * 0.86;
+      w.vy = (w.vy - w.y * 0.09) * 0.86;
+      w.vr = (w.vr - w.rot * 0.09) * 0.86;
+      w.x += w.vx; w.y += w.vy; w.rot += w.vr;
+      var energy = Math.abs(w.x) + Math.abs(w.y) +
+        Math.abs(w.rot) * 4 + Math.abs(w.vx) + Math.abs(w.vy);
+      if (energy < 0.02) {
+        w.el.style.transform = w.orig;
+        w.el.style.transformOrigin = w.origOrigin;
+        delete emission.wobbles[id];
+        return;
+      }
+      w.el.style.transform = 'translate(' +
+        clamp(w.x, -2.5, 2.5).toFixed(2) + 'px,' +
+        clamp(w.y, -2.5, 2.5).toFixed(2) + 'px) rotate(' +
+        clamp(w.rot, -0.45, 0.45).toFixed(3) + 'deg)';
+      w.raf = requestAnimationFrame(function () {
+        wobbleTick(id); });
+    }
+    function clearWobbles() {
+      Object.keys(emission.wobbles).forEach(function (id) {
+        var w = emission.wobbles[id];
+        if (w.raf) cancelAnimationFrame(w.raf);
+        w.el.style.transform = w.orig;
+        w.el.style.transformOrigin = w.origOrigin;
+      });
+      emission.wobbles = {};
+    }
     function emissionFrame(dtSec) {
       var st = floatState;
       var view = { w: window.innerWidth, h: window.innerHeight };
@@ -1216,11 +1379,24 @@
           /* jet velocity: opposite travel, ~40% of his
              speed (vel is px/frame -> px/s), plus jitter */
           var jet = speed * 60 * (0.30 + Math.random() * 0.25);
+          var sx = st.pos.x - ux * size * 0.30 +
+            (Math.random() - 0.5) * size * 0.22;
+          var sy = st.pos.y + (st.lastBob || 0) -
+            uy * size * 0.30 +
+            (Math.random() - 0.5) * size * 0.22;
+          /* pet over a pane: glyphs pass through THAT pane
+             (he is above it) until they exit; outside a
+             pane, every pane bounces */
+          var passId = null, passArea = Infinity;
+          samplePhysicsRects(view).forEach(function (b) {
+            if (sx > b.x && sx < b.x + b.w &&
+                sy > b.y && sy < b.y + b.h &&
+                b.w * b.h < passArea) {
+              passArea = b.w * b.h; passId = b.id;
+            }
+          });
           emission.parts.push({
-            x: st.pos.x - ux * size * 0.30 +
-              (Math.random() - 0.5) * size * 0.22,
-            y: st.pos.y + (st.lastBob || 0) - uy * size * 0.30 +
-              (Math.random() - 0.5) * size * 0.22,
+            x: sx, y: sy, passId: passId,
             vx: (-ux * cosS + uy * sinS) * jet +
               (Math.random() - 0.5) * 40,
             vy: (-uy * cosS - ux * sinS) * jet +
@@ -1241,8 +1417,12 @@
         }
         return;
       }
+      var physRects = samplePhysicsRects(view);
       emission.parts = emission.parts.filter(function (p) {
-        return emissionStep(p, dtSec, view);
+        var alive = emissionStep(p, dtSec, view, physRects,
+          petSettings.glyphPhysics);
+        if (alive && p.hit) wobbleImpulse(p.hit);
+        return alive;
       });
       if (!emission.cv) {
         var dpr = Math.min(1.25, window.devicePixelRatio || 1);
@@ -1368,6 +1548,7 @@
       else pet.setAttribute('aria-hidden', st.origAriaHidden);
       pet.dataset.petFloating = ''; pet.dataset.petWander = '';
       emission.parts = [];
+      clearWobbles();
       if (emission.cv) { emission.cv.remove();
         emission.cv = null; emission.c2 = null; }
       draw();

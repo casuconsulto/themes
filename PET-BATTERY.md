@@ -294,6 +294,14 @@ palette specifically slow): font-fallback full-ink fillText
 per cell/frame under glow shadowBlur was the cost — they
 now render as alpha rects (`drawGlyph`, density=opacity,
 shadow off) in body, emission, and explode paths.
+`glyphPhysics` off/bounce/full page physics (oz 15:19,
+default bounce): jet glyphs bounce off viewport sides and
+page panes (collision rects sampled throttled 600ms, scan
+cap 120/keep 32, outermost panes win); glyphs spawned while
+pet is over a pane pass through that pane until exit, other
+panes bounce; full = hard hits (impact >180) impart capped
+rooted wobble (≤2.5px/≤0.45deg spring, transform restored,
+own-transform elements skipped, max 8 wobbling).
 
 constraints: floating pet is `pointer-events:none`,
 aria-hidden, tabindex -1 while out; acts time-boxed, one at

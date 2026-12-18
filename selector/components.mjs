@@ -203,6 +203,20 @@ export const COMPONENTS = [
         default: 100,
       },
       {
+        // oz dec 18 15:19: jet glyphs bounce off viewport +
+        // panes; full = panes wobble rooted on hard hits.
+        key: 'glyphPhysics',
+        type: 'enum',
+        label: 'glyph physics',
+        description: 'off = glyphs leave; bounce = viewport/panes physical; full page physics = panes wobble when hit',
+        options: [
+          { value: 'off', label: 'off' },
+          { value: 'bounce', label: 'bounce' },
+          { value: 'full', label: 'full page physics' },
+        ],
+        default: 'bounce',
+      },
+      {
         key: 'idleIntensity',
         type: 'range',
         label: 'idle act intensity',

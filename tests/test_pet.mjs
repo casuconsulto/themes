@@ -563,6 +563,38 @@ test('glyph emission: rate gate, gravity, viewport cull (oz 15:02)', () => {
   const dead = { x: 400, y: 300, vx: 0, vy: 0, rot: 0, spin: 0, life: 0.01 };
   assert.equal(pet.emissionStep(dead, 0.1, view), false, 'life cull');
   assert.equal(pet.normalizePetSettings({}).glyphEmission, 100);
+  // glyph physics (oz 15:19): viewport + pane bounce, pass-through
+  assert.equal(pet.normalizePetSettings({}).glyphPhysics, 'bounce');
+  assert.equal(pet.normalizePetSettings(
+    { glyphPhysics: 'full' }).glyphPhysics, 'full');
+  assert.equal(pet.normalizePetSettings(
+    { glyphPhysics: 'bogus' }).glyphPhysics, 'bounce');
+  const wall = { x: 4, y: 300, vx: -300, vy: 0, rot: 0,
+    spin: 1, life: 5, fontPx: 12 };
+  assert.equal(pet.emissionStep(wall, 0.016, view, [], 'bounce'),
+    true);
+  assert.ok(wall.vx > 0 && wall.x >= 4, 'bounces off left side');
+  const floor = { x: 400, y: 596, vx: 0, vy: 300, rot: 0,
+    spin: 0, life: 5, fontPx: 12 };
+  pet.emissionStep(floor, 0.016, view, [], 'bounce');
+  assert.ok(floor.vy < 0, 'bounces off floor');
+  const pane = [{ id: 7, x: 300, y: 200, w: 200, h: 100 }];
+  const hitP = { x: 400, y: 196, vx: 0, vy: 260, rot: 0,
+    spin: 0, life: 5, fontPx: 12 };
+  pet.emissionStep(hitP, 0.016, view, pane, 'full');
+  assert.ok(hitP.vy < 0, 'bounces off pane top');
+  assert.equal(hitP.hit.id, 7);
+  assert.ok(hitP.hit.impact > 180, 'hard hit feeds wobble');
+  // spawned over pane: passes through that pane until exit
+  const over = { x: 400, y: 250, vx: 0, vy: 200, rot: 0,
+    spin: 0, life: 5, fontPx: 12, passId: 7 };
+  pet.emissionStep(over, 0.016, view, pane, 'bounce');
+  assert.ok(over.vy > 0 && !over.hit, 'pass-through own pane');
+  // off mode keeps old cull
+  const gone = { x: 900, y: 300, vx: 10, vy: 0, rot: 0,
+    spin: 0, life: 5 };
+  assert.equal(pet.emissionStep(gone, 0.016, view, pane, 'off'),
+    false);
   const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
   assert.match(src, /emissionFrame/);
   assert.match(src, /EMISSION_CAP/);

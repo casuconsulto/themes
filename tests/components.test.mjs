@@ -114,7 +114,8 @@ test('runtime: settings persist per namespace + event fires', () => {
     Object.keys(cc.settings('pet')).sort(),
     ['chaseCooldownSec', 'chaseMode', 'chaseProbability',
      'chaseSpeed', 'floatSize', 'glyphEmission',
-     'glyphPalette', 'glyphPaletteCustom', 'glyphRotation',
+     'glyphPalette', 'glyphPaletteCustom', 'glyphPhysics',
+     'glyphRotation',
      'idleActs', 'idleIntensity', 'scrollFollow',
      'scrollIntensity']);
   assert.ok(cc.interlinks('pet').length >= 2);
