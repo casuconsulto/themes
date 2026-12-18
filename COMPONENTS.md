@@ -53,7 +53,10 @@ live:
   follow, oz 2026-12-18 15:15; probability/speed/cooldown/
   float-size/scroll/idle sliders, scroll-follow + idle
   toggles, glyph palette select + custom-glyphs text +
-  rotation/emission sliders; boolean/enum/range/text
+  rotation/jet-trail-density/jet-trail-speed-threshold
+  sliders (`glyphEmission` 0–200% default 100, 0 = off;
+  `glyphEmissionThreshold` 0–20 px/frame default 5 — oz
+  2026-12-18 15:17, shipped late); boolean/enum/range/text
   schema types); changes persist + apply live — always
   keeps the actual pet element out wandering the page
   (roam/chase-burst/play/rest, his choice), always follow

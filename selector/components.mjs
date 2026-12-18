@@ -194,13 +194,26 @@ export const COMPONENTS = [
       },
       {
         // oz dec 18 15:02: movement sheds glyphs opposite
-        // the direction of travel, gravity trail.
+        // the direction of travel, gravity trail. relabeled
+        // density (oz dec 18 15:17 asked density + threshold;
+        // shipped late) — key/default unchanged so stored
+        // settings survive.
         key: 'glyphEmission',
         type: 'range',
-        label: 'glyph emission trail',
-        description: 'fast movement sheds glyphs behind him with gravity; 0 = off',
+        label: 'jet trail density',
+        description: 'how many glyphs fast movement sheds behind him; 0 = off',
         min: 0, max: 200, step: 5, unit: '%',
         default: 100,
+      },
+      {
+        // oz dec 18 15:17, shipped late: not every movement
+        // needs the jet trail; only speed above this sheds.
+        key: 'glyphEmissionThreshold',
+        type: 'range',
+        label: 'jet trail speed threshold',
+        description: 'only movement faster than this sheds glyphs; higher = triggers less often',
+        min: 0, max: 20, step: 1, unit: 'px/frame',
+        default: 5,
       },
       {
         // oz dec 18 15:19: jet glyphs bounce off viewport +

@@ -282,11 +282,18 @@ moth_ball, phoneme_soup, wet_socks_2) + custom
 (`glyphPaletteCustom` chars light→dense as typed, sanitized,
 fallback theme ramp); `glyphRotation` 0–200% (default 50)
 cycles each cell's glyph within its density band over time,
-0 = static; `glyphEmission` 0–200% (default 100): fast
-free-float movement sheds glyphs opposite travel — jet
-trail with gravity, culled leaving viewport, reduced-motion
-never emits. emission budget (oz 15:17, was slowing down
-crazy): threshold 5px/frame, rate cap 80/s, particle cap
+0 = static; `glyphEmission` 0–200% (default 100, label
+"jet trail density", 0 = off): fast free-float movement
+sheds glyphs opposite travel — jet trail with gravity,
+culled leaving viewport, reduced-motion never emits;
+`glyphEmissionThreshold` 0–20 px/frame (default 5, label
+"jet trail speed threshold"): only movement faster than
+this sheds glyphs, higher = triggers less often (oz
+2026-12-18 15:17 asked for density + threshold options;
+only the internal budget shipped then — the user-facing
+threshold + density relabel shipped late, same day).
+emission budget (oz 15:17, was slowing down
+crazy): threshold default 5px/frame, rate cap 80/s, particle cap
 90, life ~0.65–1.1s, adaptive shed-less when frame time
 struggles, batched render (setTransform, font on bucket
 change, dpr ≤1.25). block glyphs ░▒▓█ (oz 15:18, blocks

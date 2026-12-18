@@ -563,6 +563,33 @@ test('glyph emission: rate gate, gravity, viewport cull (oz 15:02)', () => {
   const dead = { x: 400, y: 300, vx: 0, vy: 0, rot: 0, spin: 0, life: 0.01 };
   assert.equal(pet.emissionStep(dead, 0.1, view), false, 'life cull');
   assert.equal(pet.normalizePetSettings({}).glyphEmission, 100);
+  // jet trail speed threshold (oz dec 18 15:17, shipped late)
+  assert.equal(
+    pet.normalizePetSettings({}).glyphEmissionThreshold, 5);
+  assert.equal(pet.normalizePetSettings(
+    { glyphEmissionThreshold: 999 }).glyphEmissionThreshold, 20);
+  assert.equal(pet.normalizePetSettings(
+    { glyphEmissionThreshold: -3 }).glyphEmissionThreshold, 0);
+  assert.equal(pet.normalizePetSettings(
+    { glyphEmissionThreshold: 'bogus' })
+    .glyphEmissionThreshold, 5);
+  assert.equal(pet.emissionRate(8, 100, 16, 10), 0,
+    'below threshold = no emission');
+  assert.equal(pet.emissionRate(10, 100, 16, 10), 0,
+    'at threshold = no emission');
+  assert.ok(pet.emissionRate(15, 100, 16, 10) <
+            pet.emissionRate(15, 100, 16, 5),
+    'higher threshold = lower rate at same speed');
+  assert.ok(pet.emissionRate(15, 100, 16, 0) >
+            pet.emissionRate(15, 100, 16, 5),
+    'threshold 0 triggers more often');
+  assert.equal(pet.emissionRate(30, 0, 16, 0), 0,
+    'density 0 = off even at threshold 0');
+  assert.ok(pet.emissionRate(30, 100, 50, 5) <
+            pet.emissionRate(30, 100, 16, 5),
+    'adaptive frame-time shedding still applies');
+  assert.ok(pet.emissionRate(100, 200, 16, 0) <= 160,
+    'rate cap still applies (80/s at 100% density)');
   // glyph physics (oz 15:19): viewport + pane bounce, pass-through
   assert.equal(pet.normalizePetSettings({}).glyphPhysics, 'bounce');
   assert.equal(pet.normalizePetSettings(

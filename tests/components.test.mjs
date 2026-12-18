@@ -113,7 +113,7 @@ test('runtime: settings persist per namespace + event fires', () => {
   assert.deepEqual(
     Object.keys(cc.settings('pet')).sort(),
     ['chaseCooldownSec', 'chaseMode', 'chaseProbability',
-     'chaseSpeed', 'floatSize', 'glyphEmission',
+     'chaseSpeed', 'floatSize', 'glyphEmission', 'glyphEmissionThreshold',
      'glyphPalette', 'glyphPaletteCustom', 'glyphPhysics',
      'glyphRotation',
      'idleActs', 'idleIntensity', 'scrollFollow',
@@ -193,12 +193,24 @@ test('theme sheet renders glyph palette/custom/rotation/emission (oz 15:01)', ()
   assert.equal(seen.value, '.:#@');
   assert.equal(window.CasuThemes.getComponentSetting(
     'pet', 'glyphPaletteCustom'), '.:#@');
-  for (const key of ['glyphRotation', 'glyphEmission']) {
+  for (const key of ['glyphRotation', 'glyphEmission',
+                     'glyphEmissionThreshold']) {
     const slider = document.querySelector(
       'input[type="range"][data-component-id="pet"]' +
       `[data-setting-key="${key}"]`);
     assert.ok(slider, `${key} slider in pet settings`);
   }
+  // jet trail density + speed threshold labels/defaults
+  // (oz dec 18 15:17, shipped late)
+  const thr = document.querySelector(
+    'input[type="range"][data-component-id="pet"]' +
+    '[data-setting-key="glyphEmissionThreshold"]');
+  assert.equal(thr.value, '5');
+  assert.equal(thr.min, '0'); assert.equal(thr.max, '20');
+  assert.equal(thr.step, '1');
+  const sheetText = document.body.textContent;
+  assert.ok(sheetText.includes('jet trail density'));
+  assert.ok(sheetText.includes('jet trail speed threshold'));
 });
 
 test('legacy zoomChase boolean migrates to chaseMode', () => {
