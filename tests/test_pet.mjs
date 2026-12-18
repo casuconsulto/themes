@@ -261,7 +261,9 @@ test('living runtime guards in source: pointer-events, reduced motion', () => {
   // actual element leaves container, placeholder holds layout
   assert.match(src, /petPlaceholder/);
   assert.match(src, /document\.body\.appendChild\(pet\)/);
-  assert.doesNotMatch(src, /createElement\('canvas'\)/);
+  // explode particle canvas is glyphs in flight, not a pet
+  // copy: the floating body is the actual element above
+  assert.match(src, /spawnExplodeParticles/);
   assert.match(src, /scroll-follow|kind === 'scroll'/);
   assert.match(src, /sampleAndStart\('idle'/);
   assert.match(src, /tacitus-pet-clicks/);
@@ -357,4 +359,59 @@ test('out-of-cage set only while floating (oz dec 18 14:44)', () => {
   const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
   assert.match(src, /spawnGlyphParticles/);
   assert.match(src, /setProperty\('pointer-events', 'auto', 'important'\)/);
+});
+
+test('explode: radial from centre, converge + restructure (oz dec 18 14:50)', () => {
+  const from = { x: 300, y: 300 }, to = { x: 900, y: 550 };
+  const view = { w: 1200, h: 800 };
+  const parts = pet.explodePlan(from, to, view, 170,
+    pet.seededRng(99), 140);
+  // every glyph starts exactly at his centre
+  for (const p of parts) {
+    assert.equal(p.x, from.x); assert.equal(p.y, from.y);
+    // velocity is radial: parallel to its angle, outward
+    const sp = Math.hypot(p.vx, p.vy);
+    assert.ok(sp > 0);
+    assert.ok(Math.abs(p.vx / sp - Math.cos(p.angle)) < 1e-9);
+    assert.ok(Math.abs(p.vy / sp - Math.sin(p.angle)) < 1e-9);
+  }
+  // all directions, not out the bottom: every quadrant populated
+  const quad = [0, 0, 0, 0];
+  for (const p of parts)
+    quad[(p.vx >= 0 ? 1 : 0) + (p.vy >= 0 ? 2 : 0)]++;
+  assert.ok(quad.every(n => n > 15), `quadrants ${quad}`);
+  // speeds varied: cloud thins as it expands
+  const speeds = parts.map(p => p.speed);
+  assert.ok(Math.max(...speeds) > Math.min(...speeds) * 2.5);
+  // slots average on the destination
+  const avg = parts.reduce((a, p) =>
+    ({ x: a.x + p.slot.x / parts.length,
+       y: a.y + p.slot.y / parts.length }), { x: 0, y: 0 });
+  assert.ok(Math.hypot(avg.x - to.x, avg.y - to.y) < 12,
+    `slot average ${avg.x},${avg.y}`);
+  // reassembly progressive: converge times spread out
+  const conv = parts.map(p => p.convergeAt);
+  assert.ok(Math.max(...conv) - Math.min(...conv) > 0.6);
+  // physics: scatter wide mid-flight, land on slots by act end
+  let maxSpread = 0;
+  for (let t = 0; t <= 3.4; t += 1 / 60) {
+    for (const p of parts) pet.explodeStep(p, t, 1 / 60, view);
+    if (t > 0.5 && t < 1.2) {
+      const cx = parts.reduce((s, p) => s + p.x, 0) / parts.length;
+      const cy = parts.reduce((s, p) => s + p.y, 0) / parts.length;
+      const spread = Math.sqrt(parts.reduce((s, p) =>
+        s + (p.x - cx) ** 2 + (p.y - cy) ** 2, 0) / parts.length);
+      maxSpread = Math.max(maxSpread, spread);
+    }
+  }
+  assert.ok(maxSpread > 180, `scattered across page: ${maxSpread}`);
+  const landed = parts.filter(p => p.landed).length;
+  assert.ok(landed > parts.length * 0.9, `landed ${landed}`);
+  for (const p of parts)
+    assert.ok(Math.hypot(p.x - p.slot.x, p.y - p.slot.y) < 30);
+  // no shrink/grow cheat in source
+  const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
+  assert.doesNotMatch(src, /wantScale = floatTargetScale\(\) \*\s*\n?\s*\(outP/);
+  assert.match(src, /spawnExplodeParticles/);
+  assert.match(src, /explodePlan/);
 });

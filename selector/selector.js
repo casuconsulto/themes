@@ -766,8 +766,11 @@
         componentOpen[component.id] = section.open;
       });
       var summary = el('summary', 'casu-component-summary');
-      summary.appendChild(el('h3', 'casu-group-title',
-        component.name.toLowerCase()));
+      /* actual section heading (oz dec 18 14:51): named as
+         settings, readable size, not the tiny muted group
+         label that blended into the sheet */
+      summary.appendChild(el('h3', 'casu-component-title',
+        component.name.toLowerCase() + ' settings'));
       var chev = el('span', 'casu-component-chevron', '▸');
       chev.setAttribute('aria-hidden', 'true');
       summary.appendChild(chev);

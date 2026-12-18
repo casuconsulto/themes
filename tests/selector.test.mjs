@@ -138,8 +138,11 @@ test('origin groups: host first, others first-appearance', () => {
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
   const titles = [...document.querySelectorAll('.casu-group-title')]
     .map((n) => n.textContent);
-  assert.equal(titles[0], 'tacitus pet');
-  assert.equal(titles[1], 'dashboard');
+  // pet settings heading is its own section title, not a
+  // theme origin group (oz dec 18 14:51)
+  assert.equal(document.querySelector(
+    '.casu-component-title').textContent, 'tacitus pet settings');
+  assert.equal(titles[0], 'dashboard');
   assert.ok(titles.includes('la.playa'));
   assert.ok(titles.indexOf('la.playa') > 0);
 });
@@ -154,8 +157,9 @@ test('origin groups: la.playa host puts playa first', () => {
   });
   const titles = [...document.querySelectorAll('.casu-group-title')]
     .map((n) => n.textContent);
-  assert.equal(titles[0], 'tacitus pet');
-  assert.equal(titles[1], 'la.playa');
+  assert.equal(document.querySelector(
+    '.casu-component-title').textContent, 'tacitus pet settings');
+  assert.equal(titles[0], 'la.playa');
 });
 
 test('filter searches id/name/desc/origin, empty groups hide', () => {
@@ -1022,6 +1026,12 @@ test('pet options pane collapsed by default, header expands', () => {
   assert.equal(pane.open, false, 'collapsed by default');
   const summary = pane.querySelector('summary');
   assert.ok(summary.textContent.includes('tacitus pet'));
+  // actual section heading, named as settings (oz dec 18 14:51)
+  const title = summary.querySelector('h3.casu-component-title');
+  assert.ok(title, 'heading element present');
+  assert.equal(title.textContent, 'tacitus pet settings');
+  assert.ok(summary.querySelector('.casu-component-chevron'),
+    'obvious chevron present');
   summary.click();
   assert.equal(pane.open, true, 'header expands');
 });

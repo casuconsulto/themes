@@ -377,16 +377,63 @@ button.casu-card:hover {
 }
 
 /* pet options pane collapsed by default (oz dec 18 14:44):
-   header expands. chevron shape carries state, not colour. */
+   header expands. chevron shape carries state, not colour.
+   whole section is an inset panel on a different surface
+   with an actual readable heading (oz dec 18 14:51: tiny
+   glitched heading font blended in, easy to miss). */
+.casu-component-settings {
+  background: var(--casu-raised);
+  border: 1px solid var(--casu-border-strong);
+  border-radius: var(--casu-radius);
+  padding: 6px 14px 10px;
+  box-shadow: inset 0 1px 0 var(--casu-border);
+}
 .casu-component-summary {
-  display: flex; align-items: center; gap: 8px;
-  min-height: 44px; cursor: pointer; list-style: none;
+  display: flex; align-items: center; gap: 12px;
+  min-height: 52px; cursor: pointer; list-style: none;
+  padding: 4px 0;
 }
 .casu-component-summary::-webkit-details-marker { display: none; }
-.casu-component-summary .casu-group-title { margin: 0; }
+.casu-component-summary:hover .casu-component-title {
+  color: var(--casu-accent);
+}
+.casu-component-summary:focus-visible {
+  outline: 2px solid var(--casu-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.casu-component-title {
+  margin: 0;
+  /* readable regardless of host/theme font size; plain
+     sans so a glitched display face can't swallow it */
+  font-family: ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+  color: var(--casu-text);
+}
 .casu-component-chevron {
-  color: var(--casu-muted); transition: transform .15s ease;
+  flex: none;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--casu-text);
+  background: var(--casu-surface);
+  border: 1px solid var(--casu-border-strong);
+  border-radius: 8px;
+  transition: transform .15s ease;
 }
 details.casu-component-settings[open] .casu-component-chevron {
   transform: rotate(90deg);
+}
+details.casu-component-settings[open] .casu-component-summary {
+  border-bottom: 1px solid var(--casu-border);
+  margin-bottom: 6px;
 }
