@@ -744,7 +744,8 @@
   // interlinked component settings, schema-driven from the
   // registry manifest (pet chase mode + sliders, oz dec 18).
   // boolean -> checkbox, enum -> select, range -> slider with
-  // numeric readout; unknown types are skipped, never rendered
+  // numeric readout, text -> text input (persist on change);
+  // unknown types are skipped, never rendered
   // broken. every change persists + applies live via
   // casu:component-setting. readonly shows state, no affordance.
   var componentOpen = {}; /* collapsed by default (oz dec 18
@@ -754,7 +755,7 @@
     COMPONENTS.components.forEach(function (component) {
       var schemas = (component.settings || []).filter(
         function (schema) {
-          return ['boolean', 'enum', 'range']
+          return ['boolean', 'enum', 'range', 'text']
             .indexOf(schema.type) >= 0;
         });
       if (!schemas.length) return;
@@ -810,6 +811,25 @@
           });
           control.value = raw;
           if (control.value !== raw) control.value = schema.default;
+          control.addEventListener('change', function () {
+            setComponentSetting(component.id, schema.key,
+              control.value);
+          });
+          row.appendChild(control);
+        } else if (schema.type === 'text') {
+          row = el('label', 'casu-component-text');
+          row.appendChild(el('span',
+            'casu-component-setting-label', schema.label));
+          control = el('input');
+          control.type = 'text';
+          control.value = raw == null ? '' : String(raw);
+          if (schema.placeholder)
+            control.placeholder = schema.placeholder;
+          if (schema.maxLength)
+            control.maxLength = schema.maxLength;
+          control.spellcheck = false;
+          // persist on change, not per keystroke: the sheet
+          // re-render would eat the caret mid-typing.
           control.addEventListener('change', function () {
             setComponentSetting(component.id, schema.key,
               control.value);

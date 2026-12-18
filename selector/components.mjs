@@ -132,6 +132,55 @@ export const COMPONENTS = [
         default: true,
       },
       {
+        // oz dec 18 15:01: glyph palette picker like
+        // gigglebitch — presets + custom chars (light ->
+        // dense as typed), applies live.
+        key: 'glyphPalette',
+        type: 'enum',
+        label: 'glyph palette',
+        description: 'the glyphs he is made of; theme = per-theme set',
+        options: [
+          { value: 'theme', label: 'theme default' },
+          { value: 'full-ascii', label: 'full ascii' },
+          { value: 'blocks', label: 'blocks ░▒▓█' },
+          { value: 'braille', label: 'braille ⠁⠉⠙⠿' },
+          { value: 'binary', label: 'binary 01' },
+          { value: 'hex', label: 'hex 0123456789ABCDEF' },
+          { value: 'katakana', label: 'katakana ﾊﾐﾋｰｳｼﾅ' },
+          { value: 'runes', label: 'runes ᚠᚢᚦᚨᚱ' },
+          { value: 'symbols', label: 'symbols ✦★♥◆■' },
+          { value: 'custom', label: 'custom (below)' },
+        ],
+        default: 'theme',
+      },
+      {
+        key: 'glyphPaletteCustom',
+        type: 'text',
+        label: 'custom glyphs',
+        description: 'your characters, light to dense, used when palette is custom',
+        placeholder: '.:-=+*#%@',
+        maxLength: 64,
+        default: '',
+      },
+      {
+        key: 'glyphRotation',
+        type: 'range',
+        label: 'glyph rotation',
+        description: 'his glyphs cycle over time so they are not the same ones always; 0 = static',
+        min: 0, max: 200, step: 5, unit: '%',
+        default: 50,
+      },
+      {
+        // oz dec 18 15:02: movement sheds glyphs opposite
+        // the direction of travel, gravity trail.
+        key: 'glyphEmission',
+        type: 'range',
+        label: 'glyph emission trail',
+        description: 'fast movement sheds glyphs behind him with gravity; 0 = off',
+        min: 0, max: 200, step: 5, unit: '%',
+        default: 100,
+      },
+      {
         key: 'idleIntensity',
         type: 'range',
         label: 'idle act intensity',

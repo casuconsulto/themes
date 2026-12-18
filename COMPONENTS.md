@@ -22,7 +22,7 @@ each component declares:
 ```
 { id, name, version, status: live|declared, description,
   mount: { script, css, autoAttr, manualApi },
-  settings: [ { key, type: boolean|enum|range, label,
+  settings: [ { key, type: boolean|enum|range|text, label,
     description, default, options?, min?, max?, step?, unit? } ],
   dependencies: [ { id, url?, optional } ],
   interlinks: [ { to, via, status, description } ] }
@@ -50,8 +50,10 @@ live:
 - theme-selector → pet, `settings-sheet`: theme sheet renders
   pet settings from schema (chase mode off/probability/always,
   probability/speed/cooldown/float-size/scroll/idle sliders,
-  scroll-follow + idle toggles; boolean/enum/range schema
-  types); changes persist + apply live — always mode sends the
+  scroll-follow + idle toggles, glyph palette select +
+  custom-glyphs text + rotation/emission sliders;
+  boolean/enum/range/text schema types); changes persist +
+  apply live — always mode sends the
   actual pet element free-floating after cursor/tap until
   switched off, then he returns to his container. legacy
   `zoomChase` boolean migrates false→off, true→probability.

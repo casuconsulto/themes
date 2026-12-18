@@ -361,57 +361,128 @@ test('out-of-cage set only while floating (oz dec 18 14:44)', () => {
   assert.match(src, /setProperty\('pointer-events', 'auto', 'important'\)/);
 });
 
-test('explode: radial from centre, converge + restructure (oz dec 18 14:50)', () => {
+test('explode: his actual glyphs burst + reassemble (oz dec 18 15:01)', () => {
   const from = { x: 300, y: 300 }, to = { x: 900, y: 550 };
   const view = { w: 1200, h: 800 };
-  const parts = pet.explodePlan(from, to, view, 170,
-    pet.seededRng(99), 140);
-  // every glyph starts exactly at his centre
-  for (const p of parts) {
-    assert.equal(p.x, from.x); assert.equal(p.y, from.y);
-    // velocity is radial: parallel to its angle, outward
-    const sp = Math.hypot(p.vx, p.vy);
-    assert.ok(sp > 0);
-    assert.ok(Math.abs(p.vx / sp - Math.cos(p.angle)) < 1e-9);
-    assert.ok(Math.abs(p.vy / sp - Math.sin(p.angle)) < 1e-9);
+  // captured-frame glyphs: offsets in a disc, own char/colour/size
+  const glyphs = [];
+  const rng0 = pet.seededRng(7);
+  for (let i = 0; i < 220; i++) {
+    const a = rng0() * Math.PI * 2, r = 58 * Math.sqrt(rng0());
+    glyphs.push({ ch: 'ABC#%@*+'[i % 8], col: `hsl(${i},90%,60%)`,
+      fontPx: 11 + (i % 5), dx: Math.cos(a) * r, dy: Math.sin(a) * r });
   }
-  // all directions, not out the bottom: every quadrant populated
+  const parts = pet.explodePlan(from, to, view, glyphs,
+    pet.seededRng(99));
+  assert.equal(parts.length, glyphs.length, 'every glyph, no invented ones');
+  parts.forEach((p, i) => {
+    const g = glyphs[i];
+    // starts exactly where it was drawn, keeps identity
+    assert.equal(p.x, from.x + g.dx); assert.equal(p.y, from.y + g.dy);
+    assert.equal(p.ch, g.ch); assert.equal(p.col, g.col);
+    assert.equal(p.fontPx, g.fontPx);
+    // slot is its own place in him at the destination:
+    // reassembled glyphs form him exactly
+    assert.equal(p.slot.x, to.x + g.dx);
+    assert.equal(p.slot.y, to.y + g.dy);
+    assert.equal(p.rot, 0, 'upright as drawn');
+    // bursts outward from his centre
+    if (Math.hypot(g.dx, g.dy) > 4)
+      assert.ok(p.vx * g.dx + p.vy * g.dy > 0, 'outward');
+  });
   const quad = [0, 0, 0, 0];
   for (const p of parts)
     quad[(p.vx >= 0 ? 1 : 0) + (p.vy >= 0 ? 2 : 0)]++;
   assert.ok(quad.every(n => n > 15), `quadrants ${quad}`);
-  // speeds varied: cloud thins as it expands
-  const speeds = parts.map(p => p.speed);
-  assert.ok(Math.max(...speeds) > Math.min(...speeds) * 2.5);
-  // slots average on the destination
-  const avg = parts.reduce((a, p) =>
-    ({ x: a.x + p.slot.x / parts.length,
-       y: a.y + p.slot.y / parts.length }), { x: 0, y: 0 });
-  assert.ok(Math.hypot(avg.x - to.x, avg.y - to.y) < 12,
-    `slot average ${avg.x},${avg.y}`);
-  // reassembly progressive: converge times spread out
   const conv = parts.map(p => p.convergeAt);
-  assert.ok(Math.max(...conv) - Math.min(...conv) > 0.6);
-  // physics: scatter wide mid-flight, land on slots by act end
+  assert.ok(Math.max(...conv) - Math.min(...conv) > 0.6,
+    'reassembly progressive');
   let maxSpread = 0;
   for (let t = 0; t <= 3.4; t += 1 / 60) {
     for (const p of parts) pet.explodeStep(p, t, 1 / 60, view);
     if (t > 0.5 && t < 1.2) {
       const cx = parts.reduce((s, p) => s + p.x, 0) / parts.length;
       const cy = parts.reduce((s, p) => s + p.y, 0) / parts.length;
-      const spread = Math.sqrt(parts.reduce((s, p) =>
-        s + (p.x - cx) ** 2 + (p.y - cy) ** 2, 0) / parts.length);
-      maxSpread = Math.max(maxSpread, spread);
+      maxSpread = Math.max(maxSpread, Math.sqrt(parts.reduce((s, p) =>
+        s + (p.x - cx) ** 2 + (p.y - cy) ** 2, 0) / parts.length));
     }
   }
   assert.ok(maxSpread > 180, `scattered across page: ${maxSpread}`);
   const landed = parts.filter(p => p.landed).length;
-  assert.ok(landed > parts.length * 0.9, `landed ${landed}`);
+  assert.ok(landed > parts.length * 0.95, `landed ${landed}`);
   for (const p of parts)
     assert.ok(Math.hypot(p.x - p.slot.x, p.y - p.slot.y) < 30);
-  // no shrink/grow cheat in source
+  // no fade-in overlay anywhere in the act (oz 15:01)
   const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
-  assert.doesNotMatch(src, /wantScale = floatTargetScale\(\) \*\s*\n?\s*\(outP/);
-  assert.match(src, /spawnExplodeParticles/);
-  assert.match(src, /explodePlan/);
+  assert.doesNotMatch(src, /var fade = clamp01/);
+  assert.doesNotMatch(src, /outP > 0\.87/);
+  assert.match(src, /captureGlyphs/);
+  assert.match(src, /lastGlyphs = frameGlyphs/);
+  assert.match(src, /if \(isExploding\(\)\) return;/);
+  assert.match(src, /paint\(\); \/\* detonation frame/);
+  assert.match(src, /finalPainted/);
+});
+
+test('glyph palette: presets, custom sanitize, theme fallback (oz 15:01)', () => {
+  const themeRamp = ' .:-=+*#%@';
+  assert.equal(pet.paletteRamp({}, themeRamp), themeRamp);
+  assert.equal(pet.paletteRamp({ glyphPalette: 'blocks' }, themeRamp),
+    ' ░▒▓█');
+  assert.equal(pet.paletteRamp({ glyphPalette: 'binary' }, themeRamp),
+    ' 01');
+  assert.equal(pet.paletteRamp({ glyphPalette: 'full-ascii' }, themeRamp),
+    pet.FULL);
+  assert.equal(pet.paletteRamp(
+    { glyphPalette: 'custom', glyphPaletteCustom: '.:#@' }, themeRamp),
+    ' .:#@');
+  // custom dedupes, strips whitespace, needs >=2 usable
+  assert.equal(pet.sanitizeGlyphRamp(' a a# #@ '), ' a#@');
+  assert.equal(pet.sanitizeGlyphRamp('x'), null);
+  assert.equal(pet.paletteRamp(
+    { glyphPalette: 'custom', glyphPaletteCustom: 'x' }, themeRamp),
+    themeRamp, 'unusable custom falls back, never breaks');
+  assert.equal(pet.normalizePetSettings(
+    { glyphPalette: 'bogus' }).glyphPalette, 'theme');
+  for (const [name, ramp] of Object.entries(pet.GLYPH_PALETTES)) {
+    assert.equal(ramp[0], ' ', name);
+    assert.ok([...ramp].length >= 3, name);
+  }
+});
+
+test('glyph rotation: cycles in band, 0 = static (oz 15:01)', () => {
+  const ramp = pet.FULL;
+  assert.equal(pet.rotatedLevel(ramp, 40, 3, 4, 1000, 0), 40);
+  const seen = new Set();
+  for (let t = 0; t < 480; t += 8)
+    seen.add(pet.rotatedLevel(ramp, 40, 3, 4, t, 100));
+  assert.ok(seen.size > 4, `glyph changes over time: ${seen.size}`);
+  const band = Math.max(1, Math.round((ramp.length - 1) / 4));
+  for (const lv of seen)
+    assert.ok(Math.abs(lv - 40) <= band, 'stays in density band');
+  assert.equal(pet.normalizePetSettings({}).glyphRotation, 50);
+  assert.equal(pet.normalizePetSettings(
+    { glyphRotation: 999 }).glyphRotation, 200);
+});
+
+test('glyph emission: rate gate, gravity, viewport cull (oz 15:02)', () => {
+  assert.equal(pet.emissionRate(0, 100), 0);
+  assert.equal(pet.emissionRate(2, 100), 0, 'slow movement sheds nothing');
+  assert.equal(pet.emissionRate(20, 0), 0, 'setting off');
+  assert.ok(pet.emissionRate(10, 100) > pet.emissionRate(5, 100));
+  assert.ok(pet.emissionRate(10, 200) > pet.emissionRate(10, 100));
+  assert.ok(pet.EMISSION_CAP > 0 && pet.EMISSION_CAP <= 300);
+  const view = { w: 800, h: 600 };
+  const p = { x: 400, y: 300, vx: -200, vy: 0, rot: 0, spin: 1, life: 5 };
+  pet.emissionStep(p, 0.1, view);
+  assert.ok(p.vy > 0, 'gravity pulls trail down');
+  assert.ok(p.x < 400, 'keeps travelling opposite movement');
+  const out = { x: 900, y: 300, vx: 10, vy: 0, rot: 0, spin: 0, life: 5 };
+  assert.equal(pet.emissionStep(out, 0.016, view), false,
+    'culled leaving viewport');
+  const dead = { x: 400, y: 300, vx: 0, vy: 0, rot: 0, spin: 0, life: 0.01 };
+  assert.equal(pet.emissionStep(dead, 0.1, view), false, 'life cull');
+  assert.equal(pet.normalizePetSettings({}).glyphEmission, 100);
+  const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
+  assert.match(src, /emissionFrame/);
+  assert.match(src, /EMISSION_CAP/);
 });

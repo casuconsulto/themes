@@ -333,7 +333,8 @@ button.casu-card:hover {
    alone). */
 .casu-component-toggle,
 .casu-component-enum,
-.casu-component-range {
+.casu-component-range,
+.casu-component-text {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -348,7 +349,8 @@ button.casu-card:hover {
   flex: none;
 }
 .casu-component-setting-label { flex: 1 1 10rem; }
-.casu-component-enum select {
+.casu-component-enum select,
+.casu-component-text input[type="text"] {
   min-height: 44px;
   padding: 8px 10px;
   background: var(--casu-surface);
@@ -356,6 +358,10 @@ button.casu-card:hover {
   border: 1px solid var(--casu-border-strong);
   border-radius: var(--casu-radius);
   font: inherit;
+}
+.casu-component-text input[type="text"] {
+  flex: 2 1 10rem;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 .casu-component-range input[type="range"] {
   flex: 2 1 10rem;

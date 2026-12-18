@@ -111,8 +111,10 @@ test('runtime: settings persist per namespace + event fires', () => {
   assert.deepEqual(
     Object.keys(cc.settings('pet')).sort(),
     ['chaseCooldownSec', 'chaseMode', 'chaseProbability',
-     'chaseSpeed', 'floatSize', 'idleActs', 'idleIntensity',
-     'scrollFollow', 'scrollIntensity']);
+     'chaseSpeed', 'floatSize', 'glyphEmission',
+     'glyphPalette', 'glyphPaletteCustom', 'glyphRotation',
+     'idleActs', 'idleIntensity', 'scrollFollow',
+     'scrollIntensity']);
   assert.ok(cc.interlinks('pet').length >= 2);
 });
 
@@ -156,6 +158,42 @@ test('theme sheet renders pet chase mode + sliders; persists', () => {
   slider2.dispatchEvent(new window.Event('change'));
   assert.equal(seen.key, 'chaseProbability');
   assert.equal(seen.value, 80);
+});
+
+test('theme sheet renders glyph palette/custom/rotation/emission (oz 15:01)', () => {
+  const dom = makePage();
+  const { window } = dom;
+  const document = window.document;
+  inject(window, selectorJs);
+  window.CasuThemes.mount(document.getElementById('sel'), {
+    host: 'dashboard', defaultTheme: 'hub',
+    fonts: catalogue.fonts, mode: 'both',
+  });
+  const pal = document.querySelector(
+    'select[data-component-id="pet"][data-setting-key="glyphPalette"]');
+  assert.ok(pal, 'glyph palette select in pet settings');
+  assert.equal(pal.value, 'theme');
+  assert.ok([...pal.options].map((o) => o.value)
+    .includes('custom'));
+  const custom = document.querySelector(
+    'input[type="text"][data-component-id="pet"]' +
+    '[data-setting-key="glyphPaletteCustom"]');
+  assert.ok(custom, 'custom glyphs text input');
+  let seen = null;
+  document.addEventListener('casu:component-setting',
+    (e) => { seen = e.detail; });
+  custom.value = '.:#@';
+  custom.dispatchEvent(new window.Event('change'));
+  assert.equal(seen.key, 'glyphPaletteCustom');
+  assert.equal(seen.value, '.:#@');
+  assert.equal(window.CasuThemes.getComponentSetting(
+    'pet', 'glyphPaletteCustom'), '.:#@');
+  for (const key of ['glyphRotation', 'glyphEmission']) {
+    const slider = document.querySelector(
+      'input[type="range"][data-component-id="pet"]' +
+      `[data-setting-key="${key}"]`);
+    assert.ok(slider, `${key} slider in pet settings`);
+  }
 });
 
 test('legacy zoomChase boolean migrates to chaseMode', () => {

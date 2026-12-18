@@ -251,6 +251,26 @@ then he returns home. sliders: `chaseSpeed`,
 `idleIntensity`; toggles `scrollFollow`, `idleActs`. legacy
 `zoomChase` boolean migrates false→off, true→probability.
 
+explode-teleport (oz 2026-12-18 15:01): the particles are
+his **actual glyphs** — captured from the last rendered
+frame (char, position, colour, size), burst outward from
+his centre, scatter, then each springs to its own slot at
+the destination (destination + its own offset), so the
+reassembled glyphs form him exactly. no fade-in overlay:
+body hidden the whole act, frame frozen, final reassembled
+frame paints, body restored same tick at that place.
+
+glyph settings (oz 2026-12-18 15:01/15:02, pet section):
+`glyphPalette` theme/full-ascii/blocks/braille/binary/hex/
+katakana/runes/symbols/custom + `glyphPaletteCustom` chars
+(light→dense as typed, sanitized, fallback theme ramp);
+`glyphRotation` 0–200% (default 50) cycles each cell's
+glyph within its density band over time, 0 = static;
+`glyphEmission` 0–200% (default 100): fast free-float
+movement sheds glyphs opposite the direction of travel —
+jet trail with gravity, culled leaving the viewport, hard
+cap 240 particles, reduced-motion never emits.
+
 constraints: floating pet is `pointer-events:none`,
 aria-hidden, tabindex -1 while out; acts time-boxed, one at
 a time (performance cap); reduced-motion: never floats, no
