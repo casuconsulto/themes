@@ -22,12 +22,19 @@
   MANIFEST.components.forEach(function (c) { registry[c.id] = c; });
 
 
-  // legacy pet migration (oz dec 18 14:22): zoomChase boolean
-  // became chaseMode off/probability/always.
+  // legacy pet migration (oz dec 18 14:22 + 15:15):
+  // zoomChase boolean -> off/sometimes; stored probability
+  // -> sometimes; stored always (which meant always
+  // follow) -> follow. new always-wander value is wander.
   function migrateLegacy(settings) {
     var pet = settings && settings.pet;
-    if (pet && 'zoomChase' in pet && !('chaseMode' in pet)) {
-      pet.chaseMode = pet.zoomChase ? 'probability' : 'off';
+    if (pet) {
+      if (!('chaseMode' in pet) && 'zoomChase' in pet)
+        pet.chaseMode = pet.zoomChase ? 'sometimes' : 'off';
+      else if (pet.chaseMode === 'probability')
+        pet.chaseMode = 'sometimes';
+      else if (pet.chaseMode === 'always')
+        pet.chaseMode = 'follow';
     }
     return settings;
   }

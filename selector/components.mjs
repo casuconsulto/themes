@@ -61,21 +61,26 @@ export const COMPONENTS = [
     },
     settings: [
       {
-        // oz dec 18 14:22: chase is a mode, not a toggle —
-        // off / probability / always. always = he leaves his
-        // container and free-floats after the cursor/tap until
-        // switched off. legacy zoomChase boolean migrates:
-        // false -> off, true -> probability (pet.js normalizer).
+        // oz dec 18 14:22 + 15:15: chase is a mode, not a
+        // toggle. sometimes = probability roll; always = he
+        // stays out of his container wandering the page,
+        // choosing to chase/play/roam on his own; always
+        // follow = continuous cursor/tap follow. internal
+        // values sometimes/wander/follow so stored legacy
+        // values migrate unambiguously: probability ->
+        // sometimes, always (which meant follow) -> follow,
+        // zoomChase true -> sometimes, false -> off.
         key: 'chaseMode',
         type: 'enum',
         label: 'pet chase mode',
-        description: 'off, sometimes (probability), or always follow cursor/tap',
+        description: 'sometimes = probability; always = out wandering freely, chases/plays when he chooses; always follow = follows cursor/tap',
         options: [
           { value: 'off', label: 'off' },
-          { value: 'probability', label: 'sometimes' },
-          { value: 'always', label: 'always follow' },
+          { value: 'sometimes', label: 'sometimes' },
+          { value: 'wander', label: 'always' },
+          { value: 'follow', label: 'always follow' },
         ],
-        default: 'probability',
+        default: 'sometimes',
       },
       {
         key: 'chaseProbability',
@@ -133,7 +138,8 @@ export const COMPONENTS = [
       },
       {
         // oz dec 18 15:01: glyph palette picker like
-        // gigglebitch — presets + custom chars (light ->
+        // gigglebitch — presets incl. all 16 gigglebitch
+        // ascii palettes (oz 15:17) + custom chars (light ->
         // dense as typed), applies live.
         key: 'glyphPalette',
         type: 'enum',
@@ -149,6 +155,22 @@ export const COMPONENTS = [
           { value: 'katakana', label: 'katakana ﾊﾐﾋｰｳｼﾅ' },
           { value: 'runes', label: 'runes ᚠᚢᚦᚨᚱ' },
           { value: 'symbols', label: 'symbols ✦★♥◆■' },
+          { value: 'dense', label: 'giggle: dense' },
+          { value: 'sparse', label: 'giggle: sparse' },
+          { value: 'brutal', label: 'giggle: brutal' },
+          { value: 'matrix', label: 'giggle: matrix' },
+          { value: 'baroque', label: 'giggle: baroque' },
+          { value: 'wet_socks', label: 'giggle: wet socks' },
+          { value: 'liturgical', label: 'giggle: liturgical' },
+          { value: 'meat_printer', label: 'giggle: meat printer' },
+          { value: 'aphasia', label: 'giggle: aphasia' },
+          { value: 'low_tide', label: 'giggle: low tide' },
+          { value: 'braille_fog', label: 'giggle: braille fog' },
+          { value: 'debt', label: 'giggle: debt' },
+          { value: 'static_litany', label: 'giggle: static litany' },
+          { value: 'moth_ball', label: 'giggle: moth ball' },
+          { value: 'phoneme_soup', label: 'giggle: phoneme soup' },
+          { value: 'wet_socks_2', label: 'giggle: wet socks 2' },
           { value: 'custom', label: 'custom (below)' },
         ],
         default: 'theme',

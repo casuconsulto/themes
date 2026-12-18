@@ -240,16 +240,28 @@ hub hero not rec-pet, dashboard pet, global corner pet when
 alone). scroll-follow floats in a wandering lane tracking
 scroll fraction; `scrollIntensity` scales threshold + chance.
 
-chase settings (theme sheet, pet section, schema-driven):
-`chaseMode` off / probability / always — probability rolls
-`chaseProbability`% per eligible trigger (empty-area
-click/tap, pet click, idle; failed roll resamples another
-act), always = continuous free-float follow of cursor/tap
-(beside the point, flipping at edges) until switched off,
-then he returns home. sliders: `chaseSpeed`,
+chase settings (theme sheet, pet section, schema-driven;
+oz 2026-12-18 15:15): `chaseMode` off / sometimes / always /
+always follow (internal values off/sometimes/wander/follow).
+sometimes rolls `chaseProbability`% per eligible trigger
+(empty-area click/tap, pet click, idle; failed roll
+resamples another act). always = he stays out of his
+container free-roaming the page in view, choosing every
+few seconds (`wanderDecision`, battery-weighted): roam to a
+new spot (`wanderTarget`, in-view inset), chase burst at
+cursor/tap, play act (out-of-cage set, explode poke-only),
+or rest/hover; an empty-area click/tap may tempt a chase
+burst (rolled at `chaseProbability`); theme change gets a
+play reaction. always follow = continuous free-float
+follow of cursor/tap (beside the point, flipping at edges).
+switching either persistent mode off returns him home;
+wander↔follow converts in place. sliders: `chaseSpeed`
+(roam ambles at 0.55×, rest 0.3×, chase full),
 `chaseCooldownSec`, `floatSize`, `scrollIntensity`,
-`idleIntensity`; toggles `scrollFollow`, `idleActs`. legacy
-`zoomChase` boolean migrates false→off, true→probability.
+`idleIntensity` (also paces wander decisions); toggles
+`scrollFollow`, `idleActs`. legacy stored values migrate:
+probability→sometimes, always (meant follow)→follow,
+`zoomChase` false→off, true→sometimes.
 
 explode-teleport (oz 2026-12-18 15:01): the particles are
 his **actual glyphs** — captured from the last rendered
@@ -262,14 +274,26 @@ frame paints, body restored same tick at that place.
 
 glyph settings (oz 2026-12-18 15:01/15:02, pet section):
 `glyphPalette` theme/full-ascii/blocks/braille/binary/hex/
-katakana/runes/symbols/custom + `glyphPaletteCustom` chars
-(light→dense as typed, sanitized, fallback theme ramp);
-`glyphRotation` 0–200% (default 50) cycles each cell's
-glyph within its density band over time, 0 = static;
-`glyphEmission` 0–200% (default 100): fast free-float
-movement sheds glyphs opposite the direction of travel —
-jet trail with gravity, culled leaving the viewport, hard
-cap 240 particles, reduced-motion never emits.
+katakana/runes/symbols + all 16 gigglebitch ascii palettes
+imported exact (oz 2026-12-18 15:17: dense, sparse, brutal,
+matrix, baroque, wet_socks, liturgical, meat_printer,
+aphasia, low_tide, braille_fog, debt, static_litany,
+moth_ball, phoneme_soup, wet_socks_2) + custom
+(`glyphPaletteCustom` chars light→dense as typed, sanitized,
+fallback theme ramp); `glyphRotation` 0–200% (default 50)
+cycles each cell's glyph within its density band over time,
+0 = static; `glyphEmission` 0–200% (default 100): fast
+free-float movement sheds glyphs opposite travel — jet
+trail with gravity, culled leaving viewport, reduced-motion
+never emits. emission budget (oz 15:17, was slowing down
+crazy): threshold 5px/frame, rate cap 80/s, particle cap
+90, life ~0.65–1.1s, adaptive shed-less when frame time
+struggles, batched render (setTransform, font on bucket
+change, dpr ≤1.25). block glyphs ░▒▓█ (oz 15:18, blocks
+palette specifically slow): font-fallback full-ink fillText
+per cell/frame under glow shadowBlur was the cost — they
+now render as alpha rects (`drawGlyph`, density=opacity,
+shadow off) in body, emission, and explode paths.
 
 constraints: floating pet is `pointer-events:none`,
 aria-hidden, tabindex -1 while out; acts time-boxed, one at

@@ -295,19 +295,66 @@ test('global mount: egg gate, builder face, guide not faked', () => {
 });
 
 test('pet settings normalize: migration, clamps, enum guard', () => {
-  assert.equal(pet.normalizePetSettings({}).chaseMode, 'probability');
+  assert.equal(pet.normalizePetSettings({}).chaseMode, 'sometimes');
   assert.equal(pet.normalizePetSettings({ zoomChase: false }).chaseMode, 'off');
-  assert.equal(pet.normalizePetSettings({ zoomChase: true }).chaseMode, 'probability');
+  assert.equal(pet.normalizePetSettings({ zoomChase: true }).chaseMode, 'sometimes');
+  // legacy stored values (oz dec 18 15:15): probability ->
+  // sometimes; always meant always-follow -> follow. new
+  // wander (label always) + follow pass through.
   assert.equal(pet.normalizePetSettings(
-    { zoomChase: false, chaseMode: 'always' }).chaseMode, 'always');
+    { chaseMode: 'probability' }).chaseMode, 'sometimes');
   assert.equal(pet.normalizePetSettings(
-    { chaseMode: 'bogus' }).chaseMode, 'probability');
+    { zoomChase: false, chaseMode: 'always' }).chaseMode, 'follow');
+  assert.equal(pet.normalizePetSettings(
+    { chaseMode: 'wander' }).chaseMode, 'wander');
+  assert.equal(pet.normalizePetSettings(
+    { chaseMode: 'follow' }).chaseMode, 'follow');
+  assert.equal(pet.normalizePetSettings(
+    { chaseMode: 'bogus' }).chaseMode, 'sometimes');
   assert.equal(pet.normalizePetSettings(
     { chaseProbability: 250 }).chaseProbability, 100);
   assert.equal(pet.normalizePetSettings(
     { chaseSpeed: 1 }).chaseSpeed, 25);
   assert.equal(pet.normalizePetSettings(
     { chaseProbability: 'x' }).chaseProbability, 50);
+});
+
+test('wander: decision kinds + target stays in view (oz 15:15)', () => {
+  const kinds = new Set();
+  for (let i = 0; i < 200; i++)
+    kinds.add(pet.wanderDecision(i / 200, true,
+      { energy: 0.7, pace: 0.3, droop: 0.1 }));
+  assert.deepEqual([...kinds].sort(),
+    ['chase', 'play', 'rest', 'roam']);
+  // no cursor known: never chase
+  for (let i = 0; i < 200; i++)
+    assert.notEqual(pet.wanderDecision(i / 200, false,
+      { energy: 1, pace: 1, droop: 0 }), 'chase');
+  // droopy rests more than sparking
+  const rests = (batt) => {
+    let n = 0;
+    for (let i = 0; i < 400; i++)
+      if (pet.wanderDecision(i / 400, true, batt) === 'rest') n++;
+    return n;
+  };
+  assert.ok(rests({ energy: 0.1, pace: 0, droop: 1 }) >
+            rests({ energy: 1, pace: 0.5, droop: 0 }));
+  const view = { w: 390, h: 700 };
+  for (const [rx, ry] of [[0, 0], [1, 1], [0.5, 0.5], [1, 0]]) {
+    const t = pet.wanderTarget(rx, ry, view, 100,
+      { x: 195, y: 350 });
+    assert.ok(t.x >= 60 && t.x <= 330, 'x in view');
+    assert.ok(t.y >= 60 && t.y <= 640, 'y in view');
+  }
+  // disabled sets: wander/follow out already, sometimes free
+  for (const mode of ['wander', 'follow']) {
+    const off = pet.disabledBehaviors({ chaseMode: mode });
+    assert.ok(off.includes('zoom-chase'));
+    assert.ok(off.includes('scroll-follow'));
+    assert.ok(off.includes('comet'));
+  }
+  assert.deepEqual(
+    [...pet.disabledBehaviors({ chaseMode: 'sometimes' })], []);
 });
 
 test('float helpers: chase offset flips, spring converges, scroll threshold', () => {
@@ -447,6 +494,35 @@ test('glyph palette: presets, custom sanitize, theme fallback (oz 15:01)', () =>
     assert.equal(ramp[0], ' ', name);
     assert.ok([...ramp].length >= 3, name);
   }
+  // all 16 gigglebitch ascii palettes imported exact (oz 15:17)
+  const giggle = ['dense', 'sparse', 'brutal', 'matrix', 'baroque',
+    'wet_socks', 'liturgical', 'meat_printer', 'aphasia',
+    'low_tide', 'braille_fog', 'debt', 'static_litany',
+    'moth_ball', 'phoneme_soup', 'wet_socks_2'];
+  for (const name of giggle)
+    assert.ok(pet.GLYPH_PALETTES[name], `giggle palette ${name}`);
+  assert.equal(pet.GLYPH_PALETTES.dense, ' .:-=+*#%@');
+  assert.equal(pet.GLYPH_PALETTES.meat_printer, ' ░▒▓█');
+  assert.equal(pet.paletteRamp({ glyphPalette: 'wet_socks_2' },
+    themeRamp), '   ~~~≈≈≋Ω');
+});
+
+test('blocks render as rects, not fillText (oz 15:18 perf)', () => {
+  assert.equal(pet.blockDensity('█'), 1);
+  assert.ok(pet.blockDensity('░') < pet.blockDensity('▒'));
+  assert.ok(pet.blockDensity('▒') < pet.blockDensity('▓'));
+  assert.equal(pet.blockDensity('#'), null);
+  const calls = [];
+  const c2 = { globalAlpha: 1, shadowBlur: 8,
+    fillRect: (...a) => calls.push(['rect', ...a]),
+    fillText: (...a) => calls.push(['text', ...a]) };
+  pet.drawGlyph(c2, '█', 50, 50, 10);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], 'rect', 'full block = one fillRect');
+  assert.equal(c2.shadowBlur, 8, 'shadow state restored');
+  assert.equal(c2.globalAlpha, 1, 'alpha restored');
+  pet.drawGlyph(c2, '#', 50, 50, 10);
+  assert.equal(calls[1][0], 'text', 'ascii still fillText');
 });
 
 test('glyph rotation: cycles in band, 0 = static (oz 15:01)', () => {
@@ -466,11 +542,16 @@ test('glyph rotation: cycles in band, 0 = static (oz 15:01)', () => {
 
 test('glyph emission: rate gate, gravity, viewport cull (oz 15:02)', () => {
   assert.equal(pet.emissionRate(0, 100), 0);
-  assert.equal(pet.emissionRate(2, 100), 0, 'slow movement sheds nothing');
+  assert.equal(pet.emissionRate(5, 100), 0,
+    'not every movement emits (oz 15:17)');
+  assert.ok(pet.emissionRate(30, 100) <= 80, 'rate capped');
+  assert.ok(pet.emissionRate(20, 100, 50) <
+            pet.emissionRate(20, 100, 16),
+    'struggling frame rate sheds less, no feedback loop');
   assert.equal(pet.emissionRate(20, 0), 0, 'setting off');
-  assert.ok(pet.emissionRate(10, 100) > pet.emissionRate(5, 100));
+  assert.ok(pet.emissionRate(15, 100) > pet.emissionRate(8, 100));
   assert.ok(pet.emissionRate(10, 200) > pet.emissionRate(10, 100));
-  assert.ok(pet.EMISSION_CAP > 0 && pet.EMISSION_CAP <= 300);
+  assert.ok(pet.EMISSION_CAP > 0 && pet.EMISSION_CAP <= 120);
   const view = { w: 800, h: 600 };
   const p = { x: 400, y: 300, vx: -200, vy: 0, rot: 0, spin: 1, life: 5 };
   pet.emissionStep(p, 0.1, view);
