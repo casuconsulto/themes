@@ -76,9 +76,10 @@ field by field:
 
 ## read/write rules
 
-- **write only on an explicit pick.** the cookie is written when
-  the user hits Apply in a selector (or the equivalent commit
-  action in a bespoke selector). previewing writes nothing.
+- **write only on an explicit pick.** selecting a theme,
+  palette, or font in a selector applies it and writes the
+  cookie immediately (oz dec 18 2026: no save/apply button,
+  closing the selector with x just closes and the pick stands).
   visiting a project writes nothing. the one exception is
   migration adoption, below.
 - **unknown values fall back, cookie untouched.** if the cookie
@@ -106,7 +107,7 @@ state in the same object). the contract's migration path:
 - the selector component, on first mount with no cookie and
   legacy prefs present, **adopts** them: transcribes theme /
   palette / font+lock into cookie state and writes it. this is
-  the single exception to write-only-on-Apply, and it is not a
+  the single exception to write-only-on-pick, and it is not a
   new preference — it is the user's existing explicit pick being
   carried into the contract so other projects can honor it.
   layout/sections state is not the contract's business and stays
@@ -178,7 +179,7 @@ every theme. (learned from dashboard adoption, Dec 11, 2026.)
 
 universal single include (oz dec 15 2026 — the selector is one
 includable component, never recreated per project). one tag is
-the whole integration: toggle, one-apply sheet
+the whole integration: toggle, sheet (picks persist immediately)
 (theme · palette · font), `selector.css` injection from the
 script's own origin, legacy adoption on load, material
 open/close hooks, pet gate if asked:
@@ -220,10 +221,9 @@ always fresh, no `data-casu-selector`, call `CasuThemes.mount`:
     fonts: ['gohu', 'mononoki'],    // font slugs this project vendors
     mode: 'both',                   // 'themes' | 'customize' | 'both'
     readonly: false,
-    onApply: function (state) {},   // optional, after a commit
-    onCancel: function () {}        // optional, after footer Cancel;
-                                    // modal mounts close themselves here,
-                                    // inline mounts omit it and revert in place
+    onApply: function (state) {}    // optional, after each pick commit;
+                                    // must NOT close the sheet (oz dec 18
+                                    // 2026) — x/escape/toggle closes
   });
 </script>
 ```
@@ -248,24 +248,24 @@ behavior (the dashboard instance is the reference):
   project's vendored fonts with a "keep this font across themes"
   lock. font follows theme unless locked or manually picked
   (manual pick sticks until theme change).
-- preview is live (draft state applies to `<html>` immediately),
-  Apply persists (cookie write), Cancel reverts to the committed
-  state. destroying a mount with a dirty draft reverts.
-- labeling: **current** is the committed pick only, always. an
-  un-applied draft is labeled **previewing**, with a
-  "previewing X — cancel returns to Y" note; the current badge
-  never moves onto a previewed theme. badges sit in the card body
-  flow under the meta line, never as a flex sibling stealing
-  width from the name/description.
-- footer Cancel reverts *and* fires each view's `onCancel`
-  (destroy-triggered revert does not), so a modal/panel mount
-  closes on Cancel the same way it closes on Apply; an inline
-  section mount passes no `onCancel` and reverts in place.
+- selecting applies and persists immediately (oz dec 18 2026):
+  theme, random, shuffle, palette, font, and font-lock picks all
+  write the cookie on select. there is no apply/save button, no
+  cancel, no previewing state; closing the sheet with x (or
+  escape/toggle) just closes, the last pick stands, and
+  destroying a mount reverts nothing. font-lock semantics are
+  unchanged: an unlocked manual font pick applies locally until
+  theme change and is never written to the cookie; a locked font
+  persists on select.
+- labeling: **current** is the committed pick, and since every
+  pick commits at once the selected card is always current.
+  badges sit in the card body flow under the meta line, never as
+  a flex sibling stealing width from the name/description.
 - multiple mounts share one store — a theme sheet and a customize
   sheet (`mode: 'themes'` / `mode: 'customize'`) stay in sync.
 - **readonly mode** (dashboard `/view`): the selector renders —
   groups, current pick highlighted — with zero action affordances:
-  no filter input, no shuffle, no Apply/Cancel, cards not
+  no filter input, no shuffle, cards not
   clickable. a readonly mount must not be able to leak dispatch
   or customize actions into a read-only surface.
 
@@ -376,8 +376,8 @@ adopter obligations:
   hover/press), open/close/select/toggle on the hooks below.
   specificity stays one class/element deep; component css later
   at equal weight wins, except reduced-motion (below).
-- **theme-enter trigger**: whoever applies a theme — selector
-  preview/apply, boot on first paint, a bespoke picker — adds
+- **theme-enter trigger**: whoever applies a theme — a selector
+  pick, boot on first paint, a bespoke picker — adds
   the class `theme-enter` to `<html>` after setting
   `data-theme`, dispatches `casu:theme-enter` on `document`
   with `detail: { theme: <id> }`, and removes the class on
@@ -429,14 +429,11 @@ selector + boot and the plates preview, and deployed:
 - **catalogue/boot map carry enter timing**: each theme entry
   gains `enter: {durationMs, delayMs} | null` (null = stillness)
   so appliers can arm the removal timeout without parsing css.
-- **selector**: draft pick (card, random, shuffle) plays the
-  draft theme's enter — re-picking the previewed card replays
-  it, that is how you audition it. palette/font previews do
-  not. apply replays enter (commitment, not just preview).
-  cancel replays the committed enter only when the revert
-  actually changes theme; a palette/font-only cancel stays
-  quiet, and cancelling back to a stillness theme plays
-  nothing. mount never plays enter — boot owns first paint,
+- **selector**: a theme pick (card, random, shuffle) commits
+  immediately and plays that theme's enter once — re-picking the
+  current card replays it, that is how you audition it.
+  palette/font picks commit too but never enter. mount never
+  plays enter — boot owns first paint,
   and the hidden legacy-adoption mount must not replay it.
   stillness themes never get the class or the event.
 - **boot**: the resolved theme's enter plays on load. boot adds

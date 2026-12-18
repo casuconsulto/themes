@@ -185,16 +185,6 @@ button.casu-card:hover {
   white-space: nowrap;
 }
 
-.casu-card-previewing {
-  color: var(--casu-muted);
-}
-
-.casu-preview-note {
-  color: var(--casu-muted);
-  margin: 0 0 12px;
-  font-size: 0.9em;
-}
-
 .casu-readonly-note {
   color: var(--casu-muted);
   margin: 0 0 8px;
@@ -226,35 +216,6 @@ button.casu-card:hover {
   flex: none;
 }
 
-.casu-footer {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-.casu-btn {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 10px 18px;
-  background: var(--casu-surface);
-  color: var(--casu-text);
-  border: 1px solid var(--casu-border-strong);
-  border-radius: var(--casu-radius);
-  font: inherit;
-  cursor: pointer;
-}
-
-.casu-btn.casu-apply {
-  border-color: var(--casu-accent);
-  color: var(--casu-accent);
-}
-
-.casu-btn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
 @media (max-width: 480px) {
   .casu-grid {
     /* two readable columns on a phone; names wrap instead of
@@ -266,10 +227,6 @@ button.casu-card:hover {
   .casu-card {
     padding: 10px;
     gap: 8px;
-  }
-
-  .casu-footer .casu-btn {
-    flex: 1;
   }
 }
 

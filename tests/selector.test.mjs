@@ -3,7 +3,9 @@
 // drives the real generated component (catalogue injected from the
 // real definitions) inside jsdom on a casuconsulto.click origin, so
 // cookie domain behavior is the real thing. the contract being
-// pinned is CONTRACT.md: write only on Apply, unknown values fall
+// pinned is CONTRACT.md: selecting persists immediately (oz dec
+// 18 2026, no apply/save button, close just closes), unknown
+// values fall
 // back with the cookie untouched, locked font stored, legacy
 // adoption, readonly exposes no action affordances.
 
@@ -169,48 +171,41 @@ test('filter searches id/name/desc/origin, empty groups hide', () => {
   assert.equal(card(document, 'hub'), null);
 });
 
-// ---- preview / apply / cancel ------------------------------------
+// ---- select persists immediately (oz dec 18 2026) ---------------
 
-test('preview applies live, writes nothing; cancel reverts', () => {
+test('select applies live and persists immediately, no footer', () => {
   const { window, document } = makePage();
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
   assert.equal(document.documentElement.dataset.theme, 'hub');
+  assert.equal(document.querySelector('.casu-apply'), null,
+    'no apply/save button (oz dec 18 2026)');
+  assert.equal(document.querySelector('.casu-cancel'), null);
   click(window, card(document, 'vhs'));
-  assert.equal(document.documentElement.dataset.theme, 'vhs',
-    'preview is live');
-  assert.equal(readState(document), null,
-    'preview must not write the cookie');
-  click(window, document.querySelector('.casu-cancel'));
-  assert.equal(document.documentElement.dataset.theme, 'hub');
-  assert.equal(readState(document), null);
+  assert.equal(document.documentElement.dataset.theme, 'vhs');
+  assert.equal(readState(document).theme, 'vhs',
+    'selecting writes the cookie immediately');
 });
-
-test('apply writes the cookie, cross-subdomain scoped', () => {
+test('select writes the cookie, cross-subdomain scoped', () => {
   const { window, document } = makePage();
   let applied = null;
   window.CasuThemes.mount(document.getElementById('sel'), {
     ...DASH, onApply: (s) => { applied = s; },
   });
   click(window, card(document, 'playa'));
-  click(window, document.querySelector('.casu-apply'));
   const state = readState(document);
   assert.equal(state.v, 1);
   assert.equal(state.theme, 'playa');
   assert.equal(state.random, false);
-  assert.equal(applied.theme, 'playa');
+  assert.equal(applied.theme, 'playa',
+    'onApply fires on the pick commit');
   assert.equal(document.documentElement.dataset.theme, 'playa');
 });
-
-test('visiting writes nothing; apply disabled when untouched', () => {
+test('visiting writes nothing; no apply button to disable', () => {
   const { window, document } = makePage();
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
   assert.equal(readState(document), null);
-  assert.equal(
-    document.querySelector('.casu-apply').disabled, true);
+  assert.equal(document.querySelector('.casu-apply'), null);
 });
-
-// ---- random ------------------------------------------------------
-
 test('random: roll stored with flag, shuffle excludes last roll', () => {
   const { window, document } = makePage();
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
@@ -224,14 +219,12 @@ test('random: roll stored with flag, shuffle excludes last roll', () => {
     assert.notEqual(after, before,
       'shuffle must exclude the current roll');
   }
-  click(window, document.querySelector('.casu-apply'));
   const state = readState(document);
   assert.equal(state.random, true);
   assert.equal(state.theme,
     document.documentElement.dataset.theme);
   // picking a specific theme clears random mode
   click(window, card(document, 'hub'));
-  click(window, document.querySelector('.casu-apply'));
   assert.equal(readState(document).random, false);
 });
 
@@ -239,7 +232,6 @@ test('shuffle from a concrete pick stays concrete (reference)', () => {
   const { window, document } = makePage();
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
   click(window, card(document, 'hub'));
-  click(window, document.querySelector('.casu-apply'));
   assert.equal(readState(document).random, false);
   for (let i = 0; i < 10; i++) {
     const before = document.documentElement.dataset.theme;
@@ -247,7 +239,6 @@ test('shuffle from a concrete pick stays concrete (reference)', () => {
     assert.notEqual(document.documentElement.dataset.theme, before,
       'shuffle must exclude the current theme');
   }
-  click(window, document.querySelector('.casu-apply'));
   const state = readState(document);
   assert.equal(state.random, false,
     'shuffle must not enter random mode');
@@ -256,7 +247,7 @@ test('shuffle from a concrete pick stays concrete (reference)', () => {
 
 // ---- palettes ----------------------------------------------------
 
-test('palette picker: preview, apply persists per-theme map', () => {
+test('palette picker: select persists per-theme map immediately', () => {
   const { window, document } = makePage();
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
   click(window, card(document, 'terminal'));
@@ -268,7 +259,6 @@ test('palette picker: preview, apply persists per-theme map', () => {
   click(window, target);
   assert.equal(document.documentElement.dataset.palette,
     target.dataset.paletteId);
-  click(window, document.querySelector('.casu-apply'));
   const state = readState(document);
   assert.equal(state.palettes.terminal, target.dataset.paletteId);
   // switching away and back restores the palette
@@ -300,7 +290,6 @@ test('locked font is stored and survives theme change', () => {
   const lock = document.querySelector('.casu-font-lock input');
   lock.checked = true;
   lock.dispatchEvent(new window.Event('change', { bubbles: true }));
-  click(window, document.querySelector('.casu-apply'));
   const state = readState(document);
   assert.equal(state.font, 'mononoki');
   assert.equal(state.fontLock, true);
@@ -317,8 +306,7 @@ test('unlocked manual font pick is not written to cookie', () => {
   select.dispatchEvent(new window.Event('change',
     { bubbles: true }));
   assert.equal(document.documentElement.dataset.font, 'mononoki',
-    'manual pick previews');
-  click(window, document.querySelector('.casu-apply'));
+    'manual pick applies');
   const state = readState(document);
   assert.equal(state.font, null);
   assert.equal(state.fontLock, false);
@@ -336,7 +324,6 @@ test('locking captures the currently effective font', () => {
   const lock = document.querySelector('.casu-font-lock input');
   lock.checked = true;
   lock.dispatchEvent(new window.Event('change', { bubbles: true }));
-  click(window, document.querySelector('.casu-apply'));
   const state = readState(document);
   assert.equal(state.font, 'mononoki');
   assert.equal(state.fontLock, true);
@@ -355,9 +342,8 @@ test('unknown theme: default renders, cookie preserved', () => {
     'falls back to project default');
   assert.deepEqual(readState(document), cookie,
     'mount must not overwrite the foreign pick');
-  assert.equal(
-    document.querySelector('.casu-apply').disabled, true,
-    'no accidental overwrite via untouched Apply');
+  assert.equal(document.querySelector('.casu-apply'), null,
+    'no apply button: untouched mount cannot overwrite');
 });
 
 test('locked font not vendored here: theme font, cookie kept', () => {
@@ -649,10 +635,10 @@ test('vendored build emits the four static files', () => {
   rmSync(out, { recursive: true, force: true });
 });
 
-// ---- current vs previewing labels + badge layout + cancel close --
-// dec 13, 2026 cloud-browser visual pass: the CURRENT badge moved
-// onto the un-applied previewed theme, truncated card names, and
-// Cancel left modal mounts open.
+// ---- current label + badge layout + close persists --------------
+// dec 13, 2026 visual pass pinned badge placement; dec 18, 2026
+// (oz) selecting persists immediately, so current follows the
+// pick and there is no previewing/cancel state.
 
 function badgeText(document, themeId) {
   const c = card(document, themeId);
@@ -660,50 +646,38 @@ function badgeText(document, themeId) {
     .map((n) => n.textContent) : null;
 }
 
-test('previewing: current stays on committed, draft is previewing', () => {
+test('current badge moves with the pick, no previewing state', () => {
   const { window, document } = makePage();
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
   assert.deepEqual(badgeText(document, 'hub'), ['current']);
   click(window, card(document, 'vhs'));
-  assert.deepEqual(badgeText(document, 'hub'), ['current'],
-    'current badge must not move onto the preview');
-  assert.deepEqual(badgeText(document, 'vhs'), ['previewing']);
-  assert.equal(card(document, 'vhs').dataset.state, 'previewing');
-  const note = document.querySelector('.casu-preview-note');
-  assert.ok(note, 'preview note present');
-  assert.match(note.textContent,
-    /previewing vhs — cancel returns to hub/);
-  // apply commits: vhs becomes current, previewing label + note go
-  click(window, document.querySelector('.casu-apply'));
-  assert.deepEqual(badgeText(document, 'vhs'), ['current']);
+  assert.deepEqual(badgeText(document, 'vhs'), ['current'],
+    'pick commits, so picked card is current at once');
   assert.deepEqual(badgeText(document, 'hub'), []);
   assert.equal(document.querySelector('.casu-preview-note'), null);
+  assert.equal(document.querySelector('.casu-card-previewing'), null);
+  assert.equal(readState(document).theme, 'vhs');
 });
-
-test('previewing: cancel restores current label, note removed', () => {
+test('close/destroy after pick keeps theme (x persists)', () => {
   const { window, document } = makePage();
-  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  const handle = window.CasuThemes.mount(
+    document.getElementById('sel'), DASH);
   click(window, card(document, 'synthwave'));
-  assert.deepEqual(badgeText(document, 'synthwave'), ['previewing']);
-  click(window, document.querySelector('.casu-cancel'));
-  assert.deepEqual(badgeText(document, 'hub'), ['current']);
-  assert.deepEqual(badgeText(document, 'synthwave'), []);
-  assert.equal(document.querySelector('.casu-preview-note'), null);
+  handle.destroy();
+  assert.equal(document.documentElement.dataset.theme, 'synthwave',
+    'destroy/close must not revert a persisted pick');
+  assert.equal(readState(document).theme, 'synthwave');
 });
-
-test('previewing: random draft is previewing, committed stays current', () => {
+test('random pick commits immediately as current', () => {
   const { window, document } = makePage();
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
   click(window, document.querySelector('.casu-random'));
   const random = document.querySelector('.casu-random');
-  assert.match(random.dataset.state || '', /previewing/);
-  assert.deepEqual(badgeText(document, 'hub'), ['current']);
-  assert.match(
-    document.querySelector('.casu-preview-note').textContent,
-    /previewing random \(.+\) — cancel returns to hub/);
+  assert.match(random.dataset.state || '', /current/);
+  assert.equal(document.querySelector('.casu-preview-note'), null);
+  assert.equal(readState(document).random, true);
 });
-
-test('previewing: committed random keeps current, concrete preview labeled', () => {
+test('committed random current; concrete pick replaces it at once', () => {
   const cookie = {
     v: 1, theme: 'vhs', random: true, palettes: {},
     font: null, fontLock: false,
@@ -713,18 +687,12 @@ test('previewing: committed random keeps current, concrete preview labeled', () 
   assert.match(
     document.querySelector('.casu-random').dataset.state || '',
     /current/);
-  assert.equal(document.querySelector('.casu-preview-note'), null,
-    'no preview on mount');
+  assert.equal(document.querySelector('.casu-preview-note'), null);
   click(window, card(document, 'hub'));
-  assert.deepEqual(badgeText(document, 'hub'), ['previewing']);
-  assert.match(
-    document.querySelector('.casu-random').dataset.state || '',
-    /current/);
-  assert.match(
-    document.querySelector('.casu-preview-note').textContent,
-    /cancel returns to random \(vhs\)/);
+  assert.deepEqual(badgeText(document, 'hub'), ['current']);
+  assert.equal(readState(document).random, false);
+  assert.equal(readState(document).theme, 'hub');
 });
-
 test('badge layout: badges in card body flow, css never truncates name', () => {
   const { window, document } = makePage();
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
@@ -748,40 +716,24 @@ test('badge layout: badges in card body flow, css never truncates name', () => {
     'phone-width layout present');
 });
 
-test('cancel: footer cancel fires onCancel after reverting', () => {
+test('no cancel affordance anywhere in the sheet', () => {
   const { window, document } = makePage();
-  let cancels = 0;
-  let themeAtCancel = null;
-  window.CasuThemes.mount(document.getElementById('sel'), {
-    ...DASH,
-    onCancel: () => {
-      cancels += 1;
-      themeAtCancel = document.documentElement.dataset.theme;
-    },
-  });
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
   click(window, card(document, 'vhs'));
-  click(window, document.querySelector('.casu-cancel'));
-  assert.equal(cancels, 1, 'modal mounts close via onCancel');
-  assert.equal(themeAtCancel, 'hub',
-    'revert happens before onCancel fires');
-  assert.equal(document.documentElement.dataset.theme, 'hub');
+  assert.equal(document.querySelector('.casu-cancel'), null);
+  assert.equal(document.querySelector('.casu-footer'), null);
+  assert.equal(readState(document).theme, 'vhs');
 });
-
-test('cancel: destroy-triggered revert does not fire onCancel', () => {
+test('destroy does not revert; pick already persisted', () => {
   const { window, document } = makePage();
-  let cancels = 0;
   const handle = window.CasuThemes.mount(
-    document.getElementById('sel'),
-    { ...DASH, onCancel: () => { cancels += 1; } });
+    document.getElementById('sel'), DASH);
   click(window, card(document, 'vhs'));
   handle.destroy();
-  assert.equal(document.documentElement.dataset.theme, 'hub',
-    'destroy still reverts a dirty draft');
-  assert.equal(cancels, 0,
-    'onCancel is footer-Cancel only, no close recursion');
+  assert.equal(document.documentElement.dataset.theme, 'vhs');
+  assert.equal(readState(document).theme, 'vhs');
 });
-
-test('readonly: current badge on committed pick, no previewing', () => {
+test('readonly: current badge on committed pick', () => {
   const cookie = {
     v: 1, theme: 'terminal', random: false,
     palettes: {}, font: null, fontLock: false,
@@ -796,9 +748,9 @@ test('readonly: current badge on committed pick, no previewing', () => {
 });
 
 // ---- animation slots: theme-enter trigger (dec 13 2026 pilot) ---
-// contract: CONTRACT.md "animation slots". preview pick plays
-// enter, apply replays it, cancel replays the committed enter
-// only when the revert actually changes theme; stillness themes
+// contract: CONTRACT.md "animation slots". a theme pick commits
+// immediately and plays enter once (re-pick replays); palette/
+// font picks never enter; stillness themes
 // (no theme-enter slot) never get the class or the event. mount
 // never plays enter — boot owns first paint.
 
@@ -829,7 +781,7 @@ test('catalogue + bootMap carry theme-enter timing, null = still', () => {
     { durationMs: 480, delayMs: 0 });
 });
 
-test('enter: preview pick plays, re-pick re-triggers, still = none', () => {
+test('enter: pick plays, re-pick re-triggers, still = none', () => {
   const { window, document } = makePage();
   const seen = enterEvents(document);
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
@@ -854,7 +806,7 @@ test('enter: preview pick plays, re-pick re-triggers, still = none', () => {
   assert.deepEqual(seen, ['synthwave', 'synthwave']);
 });
 
-test('enter: palette/font preview does not replay enter', () => {
+test('enter: palette/font pick does not replay enter', () => {
   const { window, document } = makePage();
   const seen = enterEvents(document);
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
@@ -868,25 +820,18 @@ test('enter: palette/font preview does not replay enter', () => {
     'palette change is not a theme enter');
 });
 
-test('enter: apply replays, cancel replays committed on revert', () => {
+test('enter: pick plays once, next pick plays its own', () => {
   const { window, document } = makePage();
   const seen = enterEvents(document);
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
   click(window, card(document, 'synthwave'));
-  click(window, document.querySelector('.casu-apply'));
-  assert.deepEqual(seen, ['synthwave', 'synthwave'],
-    'apply plays enter again (commitment, not just preview)');
+  assert.deepEqual(seen, ['synthwave'],
+    'selection is the commit: enter once, no apply replay');
   click(window, card(document, 'paper'));
-  assert.deepEqual(seen.at(-1), 'paper');
-  click(window, document.querySelector('.casu-cancel'));
-  assert.equal(document.documentElement.dataset.theme, 'synthwave');
-  assert.equal(seen.at(-1), 'synthwave',
-    'cancel reverting theme replays the committed enter');
-  assert.ok(document.documentElement.classList
-    .contains('theme-enter'));
+  assert.deepEqual(seen, ['synthwave', 'paper']);
+  assert.equal(readState(document).theme, 'paper');
 });
-
-test('enter: cancel with no theme change plays nothing', () => {
+test('enter: font pick with no theme change plays nothing', () => {
   const cookie = {
     v: 1, theme: 'synthwave', random: false,
     palettes: {}, font: null, fontLock: false,
@@ -897,10 +842,8 @@ test('enter: cancel with no theme change plays nothing', () => {
   const select = document.querySelector('.casu-font-select');
   select.value = 'gohu';
   select.dispatchEvent(new window.Event('change', { bubbles: true }));
-  click(window, document.querySelector('.casu-cancel'));
   assert.deepEqual(seen, []);
 });
-
 test('enter: class removed on body animationend', () => {
   const { window, document } = makePage();
   window.CasuThemes.mount(document.getElementById('sel'), DASH);
@@ -953,8 +896,9 @@ test('boot enter: saved pilot theme gets class + event, milky still', () => {
 
 // ---- universal single-include auto-mount (oz dec 15 2026) --------
 // one <script src=".../v1/selector.js" data-casu-selector ...> is
-// the whole integration: toggle + one-apply sheet + css injection +
-// legacy adoption. no per-project wrapper, no hand-wired mount.
+// the whole integration: toggle + sheet (picks persist
+// immediately, x just closes) + css injection + legacy adoption.
+// no per-project wrapper, no hand-wired mount.
 
 function makeAutoPage({ attrs = {}, body = '', legacyCasu } = {}) {
   const dom = new JSDOM(
@@ -1003,14 +947,21 @@ test('auto: single include mounts toggle, sheet, css, 24 themes', () => {
   assert.equal(card(document, 'hub')
     .querySelector('.casu-card-name').textContent, 'hub');
   assert.ok(!/Random/.test(panel.textContent));
-  // palette + font in the same sheet, one apply
+  // palette + font in the same sheet; pick persists at once and
+  // the sheet stays open until x (oz dec 18 2026)
   click(window, card(document, 'terminal'));
   assert.ok(document.querySelectorAll('.casu-palette').length > 1);
   assert.ok(document.querySelector('.casu-font-select'));
-  assert.equal(document.querySelectorAll('.casu-apply').length, 1);
-  click(window, document.querySelector('.casu-apply'));
-  assert.equal(readState(document).theme, 'terminal');
-  assert.equal(panel.hidden, true, 'apply closes the sheet');
+  assert.equal(document.querySelectorAll('.casu-apply').length, 0,
+    'no apply/save button');
+  assert.equal(readState(document).theme, 'terminal',
+    'selection persisted immediately');
+  assert.equal(panel.hidden, false,
+    'selecting does not close the sheet');
+  click(window, document.querySelector('.casu-theme-close'));
+  assert.equal(panel.hidden, true, 'x closes');
+  assert.equal(readState(document).theme, 'terminal',
+    'closing persists the pick');
 });
 
 test('auto: existing #themeToggle reused, css not duplicated', () => {
@@ -1031,18 +982,19 @@ test('auto: legacy pick adopted on load, sheet never opened', () => {
   assert.equal(readState(document).theme, 'paper');
 });
 
-test('auto: close reverts preview, writes no cookie', () => {
+test('auto: x close persists the pick (no revert)', () => {
   const { window, document } = makeAutoPage();
   click(window, document.querySelector('.casu-theme-toggle'));
   click(window, card(document, 'vhs'));
   assert.equal(document.documentElement.dataset.theme, 'vhs');
+  assert.equal(readState(document).theme, 'vhs');
   click(window, document.querySelector('.casu-theme-close'));
-  assert.equal(document.documentElement.dataset.theme, 'hub');
-  assert.equal(readState(document), null);
+  assert.equal(document.documentElement.dataset.theme, 'vhs',
+    'closing with x keeps the selected theme');
+  assert.equal(readState(document).theme, 'vhs');
   assert.equal(
     document.querySelector('.casu-theme-panel').hidden, true);
 });
-
 test('auto: pet gate hides toggle until poked', () => {
   const { window, document } = makeAutoPage({
     attrs: { gate: 'pet', pokes: '3' },

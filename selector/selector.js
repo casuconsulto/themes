@@ -144,7 +144,7 @@
   // ---- store -----------------------------------------------------
   // one store per page; every mount is a view on it (theme sheet +
   // customize sheet stay in sync). config comes from the first
-  // mount; mode/readonly/onApply/onCancel are per-view.
+  // mount; mode/readonly/onApply are per-view.
 
   var store = null;
 
@@ -189,10 +189,11 @@
   }
 
   // ---- theme-enter trigger (CONTRACT.md "animation slots") ----
-  // preview pick plays the draft theme's enter, apply replays it,
-  // cancel replays the committed enter only when the revert
-  // actually changes theme (a palette-only cancel is not an
-  // enter). stillness themes (enter: null) get no class and no
+  // a theme pick commits immediately (oz dec 18 2026: selecting
+  // applies, no save/apply button, closing persists) and plays
+  // the picked theme's enter once. palette/font picks commit
+  // too but are not enters. stillness themes (enter: null) get
+  // no class and no
   // event — paper's neighbours being still is identity, not a
   // missing animation. mount never plays enter: boot owns first
   // paint, and a hidden adoption mount must not replay it.
@@ -259,7 +260,7 @@
         : readLegacy(offered, config.host);
       if (legacy) {
         // adoption: the user's existing explicit pick, transcribed
-        // into the contract. the one write that isn't an Apply.
+        // into the contract. the one write that isn't a pick.
         committed = legacy;
         writeCookie(committed);
       } else {
@@ -284,7 +285,7 @@
     store.draft.theme = effective.theme;
     // a foreign random roll this project doesn't offer renders as
     // the default here; the draft must not claim random mode (or a
-    // preview) for it. the cookie itself stays untouched.
+    // claim) for it. the cookie itself stays untouched.
     if (store.draft.random &&
         offeredThemes(store.config)
           .indexOf(store.committed.theme) < 0) {
@@ -299,48 +300,22 @@
 
   function draftState() {
     // cookie-shaped view of the draft for resolution: manual
-    // (unlocked) font pick previews as if locked, but Apply only
-    // stores it when the lock is on.
+    // (unlocked) font pick renders as if locked, but the cookie only
+    // stores it when the lock is on (lock semantics).
     var s = clone(store.draft);
     if (!s.fontLock && s.font) {
-      s.fontLock = true; // preview only; see commit()
+      s.fontLock = true; // render only; see commit()
     }
     return s;
   }
 
-  function preview(forceEnter) {
-    var resolved = resolve(draftState(), store.config);
-    var changed =
-      resolved.theme !== document.documentElement.dataset.theme;
-    applyToDocument(resolved);
-    // theme picks force (re-picking the previewed card replays
-    // its enter — that is how you audition it); palette/font
-    // previews only enter if the theme somehow changed.
-    if (forceEnter || changed) playEnter(resolved.theme);
-    renderAll();
-  }
-
-  function isDirty() {
-    if (!store.touched) return false;
-    var d = store.draft;
-    var c = store.committed;
-    if (d.theme !== c.theme || d.random !== c.random) return true;
-    if (d.fontLock !== c.fontLock) return true;
-    if (d.fontLock && d.font !== c.font) return true;
-    var keys = {};
-    Object.keys(d.palettes).forEach(function (k) { keys[k] = 1; });
-    Object.keys(c.palettes).forEach(function (k) { keys[k] = 1; });
-    for (var k in keys) {
-      if (d.palettes[k] !== c.palettes[k]) return true;
-    }
-    // manual unlocked font pick: a real change to preview, but it
-    // persists only locally; still counts as dirty so Apply can
-    // commit the rest of the draft.
-    if (!d.fontLock && d.font) return true;
-    return false;
-  }
-
-  function commit() {
+  // selection IS the commit (oz dec 18 2026): every pick writes
+  // the cookie immediately, there is no apply/save button and no
+  // cancel/revert — closing the sheet with x just closes, the
+  // last pick stands. enter plays once per theme pick (re-picking
+  // the current card replays it: that is how you audition it);
+  // palette/font picks never enter.
+  function commit(forceEnter) {
     var d = store.draft;
     var state = {
       v: CONTRACT_VERSION,
@@ -352,45 +327,25 @@
     };
     store.committed = state;
     writeCookie(state);
+    var manualFont = !state.fontLock ? d.font : null;
     resetDraft();
-    // manual unlocked pick survives Apply locally until theme
-    // change (existing model): restore it into the fresh draft.
-    if (!state.fontLock && d.font) store.draft.font = d.font;
+    // manual unlocked pick survives locally until theme change
+    // (existing model): restore it into the fresh draft. it is
+    // never written to the cookie while unlocked.
+    if (manualFont) store.draft.font = manualFont;
     var resolved = resolve(draftState(), store.config);
     applyToDocument(resolved);
-    playEnter(resolved.theme); // apply replays enter, even after preview
+    if (forceEnter) playEnter(resolved.theme);
     renderAll();
     store.views.forEach(function (view) {
       if (view.onApply) view.onApply(clone(state));
     });
   }
 
-  function cancel() {
-    var wasTheme = document.documentElement.dataset.theme;
-    resetDraft();
-    var resolved = resolve(store.committed, store.config);
-    applyToDocument(resolved);
-    // reverting to a different theme is itself an enter; a
-    // palette/font-only cancel stays quiet.
-    if (resolved.theme !== wasTheme) playEnter(resolved.theme);
-    renderAll();
-  }
-
-  // footer Cancel only (not destroy-triggered revert): notify
-  // mounts so a modal/panel mount can close itself. inline mounts
-  // pass no onCancel and simply revert in place.
-  function cancelFromFooter() {
-    cancel();
-    store.views.forEach(function (view) {
-      if (view.onCancel) view.onCancel();
-    });
-  }
-
-  // ---- current vs previewing -------------------------------------
-  // "current" is the committed pick, always. the draft is only
-  // ever "previewing" until Apply commits it — the badge must not
-  // move onto an un-applied theme and claim it is current
-  // (cloud-browser visual pass, Dec 13, 2026).
+  // ---- current ---------------------------------------------------
+  // "current" is the committed pick, and every pick commits
+  // immediately, so the selected card is always current. there
+  // is no previewing state anymore (oz dec 18 2026).
   function committedPick() {
     var effective = resolve(store.committed, store.config);
     var offered = offeredThemes(store.config);
@@ -399,18 +354,6 @@
       random: !!store.committed.random &&
         offered.indexOf(store.committed.theme) >= 0,
     };
-  }
-
-  function pickLabel(pick) {
-    var name = byId[pick.theme] ? byId[pick.theme].name : pick.theme;
-    name = String(name).toLowerCase();
-    return pick.random ? 'random (' + name + ')' : name;
-  }
-
-  function isPreviewing() {
-    var committed = committedPick();
-    return store.draft.theme !== committed.theme ||
-      !!store.draft.random !== committed.random;
   }
 
   function badges(states) {
@@ -430,7 +373,7 @@
     store.draft.theme = id;
     store.draft.random = false;
     if (!store.draft.fontLock) store.draft.font = null;
-    preview(true);
+    commit(true);
   }
 
   function pickRandom() {
@@ -440,7 +383,7 @@
       store.draft.random ? store.draft.theme : null);
     store.draft.random = true;
     if (!store.draft.fontLock) store.draft.font = null;
-    preview(true);
+    commit(true);
   }
 
   function shuffle() {
@@ -451,19 +394,19 @@
     store.draft.theme = roll(
       offeredThemes(store.config), store.draft.theme);
     if (!store.draft.fontLock) store.draft.font = null;
-    preview(true);
+    commit(true);
   }
 
   function pickPalette(paletteId) {
     store.touched = true;
     store.draft.palettes[store.draft.theme] = paletteId;
-    preview();
+    commit();
   }
 
   function pickFont(slug) {
     store.touched = true;
     store.draft.font = slug; // null = follow theme
-    preview();
+    commit();
   }
 
   function setFontLock(on) {
@@ -474,7 +417,7 @@
         byId[store.draft.theme].font;
     }
     store.draft.fontLock = !!on;
-    preview();
+    commit();
   }
 
   // ---- rendering -------------------------------------------------
@@ -519,14 +462,11 @@
       store.draft.theme === theme.id;
     var isCurrent = !committed.random &&
       committed.theme === theme.id;
-    var isPreviewingCard = selected && !isCurrent;
     var states = [];
     if (isCurrent) states.push('current');
-    if (isPreviewingCard) states.push('previewing');
     var card = el(view.readonly ? 'div' : 'button',
       'casu-card' + (selected ? ' casu-selected material-selected' : '') +
-      (isCurrent ? ' casu-current' : '') +
-      (isPreviewingCard ? ' casu-previewing' : ''));
+      (isCurrent ? ' casu-current' : ''));
     if (!view.readonly) card.type = 'button';
     if (view.readonly) card.setAttribute('aria-disabled', 'true');
     card.dataset.themeId = theme.id;
@@ -565,11 +505,6 @@
 
   function renderThemes(view, container) {
     var config = store.config;
-    if (!view.readonly && isPreviewing()) {
-      container.appendChild(el('p', 'casu-preview-note',
-        'previewing ' + pickLabel(store.draft) +
-        ' — cancel returns to ' + pickLabel(committedPick())));
-    }
     if (!view.readonly) {
       var filter = el('input', 'casu-filter');
       filter.type = 'search';
@@ -594,9 +529,6 @@
       var committed = committedPick();
       var randomStates = [];
       if (committed.random) randomStates.push('current');
-      if (store.draft.random && isPreviewing()) {
-        randomStates.push('previewing');
-      }
       var randomCard = el('button',
         'casu-card casu-random' +
         (store.draft.random ? ' casu-selected material-selected' : '') +
@@ -721,22 +653,6 @@
     container.appendChild(fontSection);
   }
 
-  function renderFooter(view, container) {
-    if (view.readonly) return;
-    var footer = el('div', 'casu-footer');
-    var cancelBtn = el('button', 'casu-btn casu-cancel', 'cancel');
-    cancelBtn.type = 'button';
-    cancelBtn.disabled = !isDirty();
-    cancelBtn.addEventListener('click', cancelFromFooter);
-    var applyBtn = el('button', 'casu-btn casu-apply', 'apply');
-    applyBtn.type = 'button';
-    applyBtn.disabled = !isDirty();
-    applyBtn.addEventListener('click', commit);
-    footer.appendChild(cancelBtn);
-    footer.appendChild(applyBtn);
-    container.appendChild(footer);
-  }
-
   function renderView(view) {
     var root = view.root;
     root.innerHTML = '';
@@ -748,7 +664,6 @@
     if (view.mode === 'customize' || view.mode === 'both') {
       renderCustomize(view, root);
     }
-    renderFooter(view, root);
   }
 
   function renderAll() {
@@ -769,7 +684,6 @@
       mode: config.mode || 'both',
       readonly: !!config.readonly,
       onApply: config.onApply || null,
-      onCancel: config.onCancel || null,
       filter: '',
     };
     store.views.push(view);
@@ -780,7 +694,7 @@
           return v !== view;
         });
         root.innerHTML = '';
-        if (!store.views.length && isDirty()) cancel();
+        // no revert on destroy/close: picks already persisted.
       },
     };
   }
@@ -790,7 +704,7 @@
   //   <script src="https://themes.casuconsulto.click/v1/selector.js"
   //     defer data-casu-selector data-host="blog"
   //     data-default-theme="hub" data-fonts="gohu,mononoki"></script>
-  // toggle + one-apply sheet (theme/palette/font) + selector.css
+  // toggle + sheet (theme/palette/font, picks persist immediately) + selector.css
   // injection + legacy adoption, no per-project wrapper to vendor
   // or hand-wire. optional: data-themes subset, data-toggle
   // selector for an existing button (default #themeToggle if the
@@ -885,15 +799,14 @@
         mountEl.innerHTML = '';
         var o = {};
         for (var k in opts) o[k] = opts[k];
-        o.onApply = closePanel;  // one apply commits + closes
-        o.onCancel = closePanel; // cancel reverts + closes
+        // no onApply close: selecting persists immediately and
+        // the sheet stays open until x/escape (oz dec 18 2026).
         mounted = mount(mountEl, o);
       }
     }
 
     function closePanel() {
-      // destroying reverts any unapplied preview; after apply the
-      // draft is clean so destroy reverts nothing.
+      // x/escape just closes: every pick already persisted.
       if (mounted) { mounted.destroy(); mounted = null; }
       if (!panel || panel.hidden) return;
       if (toggle) toggle.setAttribute('aria-expanded', 'false');
@@ -942,7 +855,7 @@
           }
         });
       }
-      // legacy adoption on load (contract's one non-apply write):
+      // legacy adoption on load (contract one non-pick write):
       // a hidden mount transcribes it, then goes away.
       var tmp = el('div');
       tmp.hidden = true;

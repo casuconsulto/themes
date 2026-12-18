@@ -183,6 +183,7 @@ export function route(pathname, root = process.cwd()) {
     '/selector.js', '/selector.css', '/catalogue.json',
     '/boot-snippet.txt', '/healthz', '/material.css',
     '/living-background.js', '/living-background.css',
+    '/.deploy-token',
   ];
   if (!known.includes(path)) {
     return {
@@ -194,6 +195,26 @@ export function route(pathname, root = process.cwd()) {
       }) + '\n',
       headers: { 'Cache-Control': CACHE },
     };
+  }
+
+  if (path === '/.deploy-token') {
+    // driver proof-of-deployment nonce (public, grants nothing):
+    // written to the service root by the deployment driver.
+    try {
+      return {
+        status: 200,
+        contentType: 'text/plain; charset=utf-8',
+        body: readFileSync(join(root, '.deploy-token'), 'utf8'),
+        headers: { 'Cache-Control': 'no-store' },
+      };
+    } catch {
+      return {
+        status: 404,
+        contentType: 'text/plain; charset=utf-8',
+        body: 'no deploy token\n',
+        headers: { 'Cache-Control': 'no-store' },
+      };
+    }
   }
 
   if (path === '/healthz') {
