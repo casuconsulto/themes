@@ -362,3 +362,43 @@ carries the read, never colour alone (protanomaly).
 - **site guide**: future lane, named not faked. guide hooks
   (states incl. builder, caption surface) exist; no assistant
   behaviour claimed until oz specs it.
+
+## cat repertoire + desktop parity slices (oz dec 19 14:46–14:47)
+
+tacitus is mostly a glitch cat, dog toy/fetch streak. cat
+acts, ids mirroring desktop exactly, editor-weighted +
+battery affinity like every registry act: `rub-against-cursor`
+(lean/rub toward cursor), `poke-at-cursor` (glyph paw,
+visual only — never moves/clicks the real cursor),
+`curious-inspect` (lean + `?`), `knead` (alternating squash
++ paw marks), `loaf-slow-blink` (flatten/widen, slow blink),
+`stretch-yawn` (elongate + yawn glyph), `glyph-tail-flick`
+(glyph tail arc), `zoomies` (rapid pace/bounce; velocity
+burst while out), `sit-and-stare` (still, gaze locked),
+`knock-toy` (knocks the toy, home or out), `sleep-curl`
+(shrink/curl, eyes shut, z/Z). cat acts ride idle/click/page
+pools at home and the out pool while wandering/following.
+
+parity slices shipped this pass (desktop -> web):
+- toy follows him out of the container (scroll/chase/wander/
+  follow): own small fixed canvas, shrunk while out,
+  drag/throw with pointer capture, thrown = fetch (he
+  chases), catch = carry ~2.6s then drop with a toss,
+  knock-toy/toy-fling knock it out there too. toy element
+  is the only extra pointer surface; page stays clickable.
+- act stacking: up to three visual acts compose (primary +
+  two stacked, `data-pet-act-stack`); float/explode acts
+  never stack. sampling excludes already-active acts.
+- idle ungated: 6s alone (was 20s), 2.5s checks, higher
+  chance, follow/wander included via the out pool;
+  `idleActs`/`idleIntensity` settings still govern.
+
+desktop-only exceptions (named, not faked on web): always-
+on-top overlay over other apps, fullscreen-app hide,
+passkey-ceremony topmost drop, tray/keybind/palette
+commands, per-app window awareness, dragging the pet
+himself around the OS desktop. web-only: page-element
+glyph physics/bendy panes, scroll-follow, per-page acts.
+settings sync across web/desktop still has no shared store
+(web cookie/localStorage vs desktop ini, same keys) — an
+endpoint remains oz's call.

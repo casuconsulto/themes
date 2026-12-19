@@ -765,3 +765,30 @@ test('physics areas above main too (oz dec 19 00:49)', () => {
   assert.deepEqual(hub, [2, 3, 4, 5],
     'hero wrapper dropped, inner areas each bend alone');
 });
+
+test('cat repertoire mirrors desktop ids, editor-weighted (oz dec 19 14:46)', () => {
+  const cat = pet.BEHAVIORS.filter(b => b.kind === 'cat');
+  assert.deepEqual([...cat].map(b => b.id), [
+    'rub-against-cursor','poke-at-cursor','curious-inspect',
+    'knead','loaf-slow-blink','stretch-yawn',
+    'glyph-tail-flick','zoomies','sit-and-stare','knock-toy',
+    'sleep-curl']);
+  for (const b of cat) {
+    assert.ok(Object.keys(b.affinity).length >= 1, b.id);
+    assert.ok(b.triggers.includes('idle'), b.id);
+  }
+  // calm battery tilts loaf/knead up; zero in editor disables
+  let loaf = 0;
+  for (let i = 0; i < 400; i++) {
+    const b = pet.sampleBehavior({ trigger: 'idle', clicks: 50,
+      now: 0, batt: { calm: 1, softness: 1, droop: 0.5 } },
+      pet.seededRng(i + 1));
+    if (b && (b.id === 'loaf-slow-blink' || b.id === 'knead')) loaf++;
+  }
+  assert.ok(loaf > 10, 'cat acts land in idle pool: ' + loaf);
+  const never = pet.sampleBehavior({ trigger: 'idle', clicks: 50,
+    now: 0, weights: { 'zoomies': 0 },
+    disabled: pet.BEHAVIORS.filter(b => b.id !== 'zoomies')
+      .map(b => b.id) }, pet.seededRng(3));
+  assert.equal(never, null, 'editor zero disables zoomies');
+});
