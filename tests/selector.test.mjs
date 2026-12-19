@@ -1035,3 +1035,48 @@ test('pet options pane collapsed by default, header expands', () => {
   summary.click();
   assert.equal(pane.open, true, 'header expands');
 });
+
+test('action probabilities pane: sliders persist, reset (oz 19:14)', () => {
+  const { window, document } = makePage();
+  window.CasuThemes.mount(document.getElementById('sel'), DASH);
+  const pane = document.querySelector(
+    'details.casu-action-weights[data-setting-key="actionWeights"]');
+  assert.ok(pane, 'nested expandable pane present');
+  assert.equal(pane.open, false, 'collapsed by default');
+  const sliders = pane.querySelectorAll(
+    'input[type="range"][data-action-id]');
+  assert.ok(sliders.length >= 30, 'one slider per act');
+  const boom = pane.querySelector(
+    'input[data-action-id="explode-idle"]');
+  assert.ok(boom, 'explode slider present');
+  assert.equal(boom.value, '100', 'default multiplier 100%');
+  const seen = [];
+  document.addEventListener('casu:component-setting', (ev) => {
+    seen.push(ev.detail);
+  });
+  boom.value = '0';
+  boom.dispatchEvent(new window.Event('change',
+    { bubbles: true }));
+  const part = document.cookie.split(';').map((s) => s.trim())
+    .find((s) => s.startsWith('casu-components='));
+  assert.ok(part, 'persisted to casu-components cookie');
+  const state = JSON.parse(decodeURIComponent(
+    part.slice('casu-components='.length)));
+  assert.deepEqual(state.settings.pet.actionWeights,
+    { 'explode-idle': 0 }, 'only changed multiplier persists');
+  assert.ok(seen.some((d) => d.component === 'pet' &&
+    d.key === 'actionWeights' &&
+    d.value['explode-idle'] === 0), 'applies live via event');
+  // sheet re-rendered: pane still there, reset clears
+  const pane2 = document.querySelector(
+    'details.casu-action-weights[data-setting-key="actionWeights"]');
+  const reset = pane2.querySelector('.casu-action-weights-reset');
+  assert.ok(reset && !reset.disabled, 'reset enabled after change');
+  reset.click();
+  const part2 = document.cookie.split(';').map((s) => s.trim())
+    .find((s) => s.startsWith('casu-components='));
+  const state2 = JSON.parse(decodeURIComponent(
+    part2.slice('casu-components='.length)));
+  assert.deepEqual(state2.settings.pet.actionWeights, {},
+    'reset back to registry defaults');
+});

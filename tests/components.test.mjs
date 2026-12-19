@@ -112,7 +112,8 @@ test('runtime: settings persist per namespace + event fires', () => {
   assert.ok(!window.document.cookie.includes('casu-theme='));
   assert.deepEqual(
     Object.keys(cc.settings('pet')).sort(),
-    ['chaseCooldownSec', 'chaseMode', 'chaseProbability',
+    ['actionWeights', 'chaseCooldownSec', 'chaseMode',
+     'chaseProbability',
      'chaseSpeed', 'floatSize', 'glyphEmission', 'glyphEmissionThreshold',
      'glyphPalette', 'glyphPaletteCustom', 'glyphPhysics',
      'glyphRotation',
@@ -281,4 +282,26 @@ test('pet: disabledBehaviors + sample gate + defaults', () => {
     assert.notEqual(b && b.id, 'zoom-chase');
   }
   assert.equal(pet.component.id, 'pet');
+});
+
+test('action probabilities schema matches pet registry (oz 19:14)', () => {
+  const m = componentsManifest();
+  const petComp = m.components.find((c) => c.id === 'pet');
+  const schema = petComp.settings.find(
+    (s) => s.key === 'actionWeights');
+  assert.equal(schema.type, 'action-weights');
+  assert.deepEqual(schema.default, {});
+  assert.equal(schema.min, 0);
+  assert.equal(schema.max, 300);
+  const sandbox = { console };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(
+    readFileSync(join(ROOT, 'pet.js'), 'utf8'), sandbox);
+  const registry = sandbox.CasuPet.BEHAVIORS;
+  assert.deepEqual(
+    schema.actions.map((a) => [a.id, a.weight]),
+    [...registry].map((b) => [b.id, b.weight]),
+    'editor actions = registry acts + authored weights, no drift');
+  const boom = schema.actions.find((a) => a.id === 'explode-idle');
+  assert.equal(boom.weight, 0.25);
 });

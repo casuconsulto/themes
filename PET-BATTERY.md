@@ -249,7 +249,8 @@ resamples another act). always = he stays out of his
 container free-roaming the page in view, choosing every
 few seconds (`wanderDecision`, battery-weighted): roam to a
 new spot (`wanderTarget`, in-view inset), chase burst at
-cursor/tap, play act (out-of-cage set, explode poke-only),
+cursor/tap, play act (out-of-cage set + explode-idle at its
+low registry weight),
 or rest/hover; an empty-area click/tap may tempt a chase
 burst (rolled at `chaseProbability`); theme change gets a
 play reaction. always follow = continuous free-float
@@ -262,6 +263,19 @@ wander↔follow converts in place. sliders: `chaseSpeed`
 `scrollFollow`, `idleActs`. legacy stored values migrate:
 probability→sometimes, always (meant follow)→follow,
 `zoomChase` false→off, true→sometimes.
+
+action probabilities (oz 2026-12-18 19:14): pet settings
+carry a nested expandable "action probabilities" pane — one
+multiplier slider per registry act (0–300%, 100% = authored
+registry weight, 0 = disabled incl. guaranteed poke paths;
+explicit manual api call still wins), reset button, only
+changed multipliers persist in `pet.actionWeights`.
+sampling multiplies registry weight by multiplier, then
+battery affinity. self-explode retuned same ask: no
+4-minute cooldown, no separate wander rare roll —
+`explode-idle` weight 0.25, cooldown 0, rides the idle pool
+and (force-included) the wander pool like everything else;
+in theory it can land on any roll, just rarely.
 
 explode-teleport (oz 2026-12-18 15:01): the particles are
 his **actual glyphs** — captured from the last rendered

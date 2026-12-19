@@ -751,19 +751,98 @@
   // interlinked component settings, schema-driven from the
   // registry manifest (pet chase mode + sliders, oz dec 18).
   // boolean -> checkbox, enum -> select, range -> slider with
-  // numeric readout, text -> text input (persist on change);
+  // numeric readout, text -> text input (persist on change),
+  // action-weights -> nested expandable pane of per-act
+  // probability multiplier sliders + reset (oz dec 18 19:14);
   // unknown types are skipped, never rendered
   // broken. every change persists + applies live via
   // casu:component-setting. readonly shows state, no affordance.
   var componentOpen = {}; /* collapsed by default (oz dec 18
      14:44); open state survives sheet re-renders */
+  // action probability editor (oz dec 18 19:14): nested
+  // expandable pane inside the component settings, one
+  // multiplier slider per registry act. 100% = registry
+  // weight as authored, 0 = act disabled. only changed
+  // multipliers persist; reset clears back to defaults.
+  function renderActionWeights(component, schema, raw, section) {
+    var current = (raw && typeof raw === 'object') ? raw : {};
+    var openKey = component.id + ':' + schema.key;
+    var pane = el('details', 'casu-action-weights');
+    pane.dataset.componentId = component.id;
+    pane.dataset.settingKey = schema.key;
+    if (componentOpen[openKey]) pane.open = true;
+    pane.addEventListener('toggle', function () {
+      componentOpen[openKey] = pane.open;
+    });
+    var summary = el('summary', 'casu-action-weights-summary');
+    summary.appendChild(el('span',
+      'casu-component-setting-label', schema.label));
+    var changed = Object.keys(current).length;
+    summary.appendChild(el('span', 'casu-component-value',
+      changed ? changed + ' changed' : 'defaults'));
+    var chev = el('span', 'casu-component-chevron', '▸');
+    chev.setAttribute('aria-hidden', 'true');
+    summary.appendChild(chev);
+    pane.appendChild(summary);
+    if (schema.description) {
+      pane.appendChild(el('span', 'casu-component-desc',
+        schema.description));
+    }
+    (schema.actions || []).forEach(function (action) {
+      var value = action.id in current
+        ? Number(current[action.id]) : 100;
+      if (!isFinite(value)) value = 100;
+      var row = el('label', 'casu-component-range');
+      row.appendChild(el('span',
+        'casu-component-setting-label', action.label));
+      var control = el('input');
+      control.type = 'range';
+      control.min = schema.min;
+      control.max = schema.max;
+      control.step = schema.step || 10;
+      control.value = value;
+      control.dataset.componentId = component.id;
+      control.dataset.settingKey = schema.key;
+      control.dataset.actionId = action.id;
+      control.setAttribute('aria-label',
+        action.label + ' probability');
+      var readout = el('output', 'casu-component-value',
+        String(control.value) + (schema.unit || '%'));
+      control.addEventListener('input', function () {
+        readout.textContent =
+          String(control.value) + (schema.unit || '%');
+      });
+      control.addEventListener('change', function () {
+        var next = {};
+        Object.keys(current).forEach(function (id) {
+          next[id] = current[id];
+        });
+        var mult = Number(control.value);
+        if (mult === 100) delete next[action.id];
+        else next[action.id] = mult;
+        setComponentSetting(component.id, schema.key, next);
+      });
+      row.appendChild(control);
+      row.appendChild(readout);
+      pane.appendChild(row);
+    });
+    var reset = el('button', 'casu-action-weights-reset',
+      'reset all to defaults');
+    reset.type = 'button';
+    reset.disabled = !changed;
+    reset.addEventListener('click', function () {
+      setComponentSetting(component.id, schema.key, {});
+    });
+    pane.appendChild(reset);
+    section.appendChild(pane);
+  }
   function renderComponentSettings(view, container) {
     if (!COMPONENTS || !COMPONENTS.components) return;
     COMPONENTS.components.forEach(function (component) {
       var schemas = (component.settings || []).filter(
         function (schema) {
-          return ['boolean', 'enum', 'range', 'text']
-            .indexOf(schema.type) >= 0;
+          return ['boolean', 'enum', 'range', 'text',
+            'action-weights'].indexOf(schema.type) >= 0;
         });
       if (!schemas.length) return;
       var section = el('details',
@@ -788,9 +867,16 @@
         if (view.readonly) {
           var shown = schema.type === 'boolean'
             ? (raw ? 'on' : 'off')
-            : String(raw) + (schema.unit || '');
+            : schema.type === 'action-weights'
+              ? Object.keys(raw || {}).length +
+                ' customized'
+              : String(raw) + (schema.unit || '');
           section.appendChild(el('p', 'casu-readonly-note',
             schema.label + ': ' + shown));
+          return;
+        }
+        if (schema.type === 'action-weights') {
+          renderActionWeights(component, schema, raw, section);
           return;
         }
         var row, control;

@@ -17,6 +17,53 @@
 export const COMPONENTS_VERSION = 1;
 export const SETTINGS_COOKIE = 'casu-components';
 
+// pet action probability editor (oz dec 18 2026 19:14):
+// every registry act, default weight as authored in pet.js
+// BEHAVIORS. the sheet renders a multiplier slider per act
+// (100% = registry weight, 0 = disabled); only changed
+// multipliers persist in pet.actionWeights. test pins this
+// list against pet.js so the two can't drift.
+export const PET_ACTIONS = [
+  { id: 'flinch', label: 'flinch', weight: 3 },
+  { id: 'hop-burst', label: 'hop burst', weight: 2 },
+  { id: 'scatter', label: 'scatter', weight: 1 },
+  { id: 'glyph-heart', label: 'glyph heart', weight: 1.4 },
+  { id: 'glyph-star', label: 'glyph star', weight: 1.4 },
+  { id: 'glyph-note', label: 'glyph note', weight: 1.2 },
+  { id: 'shape-heart', label: 'shape heart', weight: 1.2 },
+  { id: 'shape-star', label: 'shape star', weight: 1.2 },
+  { id: 'shape-moon', label: 'shape moon', weight: 1 },
+  { id: 'shape-spiral', label: 'shape spiral', weight: 1 },
+  { id: 'spin', label: 'spin', weight: 1 },
+  { id: 'toy-fling', label: 'toy fling', weight: 1.1 },
+  { id: 'nap', label: 'nap', weight: 1 },
+  { id: 'sparkle-burst', label: 'sparkle burst', weight: 1.3 },
+  { id: 'wave', label: 'wave', weight: 1.4 },
+  { id: 'zoom-chase', label: 'zoom chase', weight: 1.6 },
+  { id: 'scroll-follow', label: 'scroll follow', weight: 1 },
+  { id: 'glance-page', label: 'glance page', weight: 1 },
+  { id: 'echo-ghost', label: 'echo ghost', weight: 0.9 },
+  { id: 'melt-reform', label: 'melt reform', weight: 0.9 },
+  { id: 'constellation', label: 'constellation', weight: 0.9 },
+  { id: 'comet', label: 'comet', weight: 0.7 },
+  { id: 'yawn', label: 'yawn', weight: 1 },
+  { id: 'hiccup', label: 'hiccup', weight: 0.9 },
+  { id: 'dash-checkin-perk', label: 'dash checkin perk', weight: 1.2 },
+  { id: 'hub-toy-showoff', label: 'hub toy showoff', weight: 1.1 },
+  { id: 'trackist-note', label: 'trackist note', weight: 1.6 },
+  { id: 'giggle-glitch-burst', label: 'giggle glitch burst', weight: 1.4 },
+  { id: 'kinesys-waveform', label: 'kinesys waveform', weight: 1.4 },
+  { id: 'builder-think', label: 'builder think', weight: 1.2 },
+  { id: 'explode-teleport', label: 'explode teleport', weight: 1.5 },
+  { id: 'explode-idle', label: 'explode on his own', weight: 0.25 },
+  { id: 'barrel-roll', label: 'barrel roll', weight: 1.3 },
+  { id: 'orbit-loop', label: 'orbit loop', weight: 1.2 },
+  { id: 'dive-swoop', label: 'dive swoop', weight: 1.2 },
+  { id: 'shrink-peek', label: 'shrink peek', weight: 1 },
+  { id: 'glyph-rain', label: 'glyph rain', weight: 1 },
+  { id: 'split-echo', label: 'split echo', weight: 0.9 },
+];
+
 export const COMPONENTS = [
   {
     id: 'theme-selector',
@@ -236,6 +283,18 @@ export const COMPONENTS = [
         description: 'how often idle acts fire; 0 = never',
         min: 0, max: 200, step: 10, unit: '%',
         default: 100,
+      },
+      {
+        // oz dec 18 19:14: customize the probability of
+        // all the actions he can perform. nested expandable
+        // pane, one multiplier slider per registry act.
+        key: 'actionWeights',
+        type: 'action-weights',
+        label: 'action probabilities',
+        description: 'how likely each act is when he rolls for one; 100% = default, 0 = never',
+        min: 0, max: 300, step: 10, unit: '%',
+        default: {},
+        actions: PET_ACTIONS,
       },
     ],
     dependencies: [

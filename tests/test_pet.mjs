@@ -626,3 +626,62 @@ test('glyph emission: rate gate, gravity, viewport cull (oz 15:02)', () => {
   assert.match(src, /emissionFrame/);
   assert.match(src, /EMISSION_CAP/);
 });
+
+test('explode-idle: low weight, no long cooldown (oz dec 18 19:14)', () => {
+  const boom = pet.BEHAVIORS.find(b => b.id === 'explode-idle');
+  assert.equal(boom.cooldown, 0, 'no 4-minute cooldown');
+  assert.ok(boom.weight > 0 && boom.weight < 0.5, 'low weight');
+  // can land on consecutive rolls: lastRun just now does not gate it
+  let landed = 0;
+  for (let seed = 1; seed <= 2000; seed++) {
+    const b = pet.sampleBehavior({ trigger: 'idle', clicks: 50,
+      now: 1000000, lastRun: { 'explode-idle': 999999 } },
+      pet.seededRng(seed));
+    if (b && b.id === 'explode-idle') landed++;
+  }
+  assert.ok(landed > 0, 'explode reachable right after exploding');
+  assert.ok(landed < 200, 'but rare in the idle pool');
+  // wander pool: force-included past trigger/outOfCage scoping
+  let wanderBoom = 0;
+  for (let seed = 1; seed <= 2000; seed++) {
+    const b = pet.sampleBehavior({ trigger: 'outclick',
+      clicks: 50, now: 0, outOfCage: true,
+      alsoInclude: ['explode-idle'],
+      disabled: ['explode-teleport'] }, pet.seededRng(seed));
+    if (b && b.id === 'explode-idle') wanderBoom++;
+  }
+  assert.ok(wanderBoom > 0, 'wander can choose to explode');
+  assert.ok(wanderBoom < 200, 'wander explode stays rare');
+});
+
+test('action weight multipliers: zero disables, scale tilts (oz 19:14)', () => {
+  for (let seed = 1; seed <= 400; seed++) {
+    const b = pet.sampleBehavior({ trigger: 'idle', clicks: 50,
+      now: 0, weights: { 'explode-idle': 0, nap: 0 } },
+      pet.seededRng(seed));
+    assert.ok(b && b.id !== 'explode-idle' && b.id !== 'nap',
+      'zero multiplier disables');
+  }
+  const count = weights => {
+    let n = 0;
+    for (let seed = 1; seed <= 2000; seed++) {
+      const b = pet.sampleBehavior({ trigger: 'idle',
+        clicks: 50, now: 0, weights }, pet.seededRng(seed));
+      if (b && b.id === 'explode-idle') n++;
+    }
+    return n;
+  };
+  assert.ok(count({ 'explode-idle': 300 }) > count({}) * 2,
+    '300% multiplier roughly triples explode share');
+  // normalize: known ids only, clamped, default pruned
+  assert.deepEqual(
+    { ...pet.normalizePetSettings({ actionWeights: {
+      'explode-idle': 250, nap: 100, bogus: 50,
+      spin: 9999, wave: -5, flinch: 'x' } }).actionWeights },
+    { 'explode-idle': 250, spin: 300, wave: 0 });
+  assert.deepEqual(
+    { ...pet.normalizePetSettings({}).actionWeights }, {});
+  assert.deepEqual(
+    { ...pet.normalizePetSettings(
+      { actionWeights: 'nope' }).actionWeights }, {});
+});

@@ -22,8 +22,9 @@ each component declares:
 ```
 { id, name, version, status: live|declared, description,
   mount: { script, css, autoAttr, manualApi },
-  settings: [ { key, type: boolean|enum|range|text, label,
-    description, default, options?, min?, max?, step?, unit? } ],
+  settings: [ { key, type: boolean|enum|range|text|action-weights,
+    label, description, default, options?, min?, max?, step?,
+    unit?, actions? } ],
   dependencies: [ { id, url?, optional } ],
   interlinks: [ { to, via, status, description } ] }
 ```
@@ -56,7 +57,11 @@ live:
   rotation/jet-trail-density/jet-trail-speed-threshold
   sliders (`glyphEmission` 0–200% default 100, 0 = off;
   `glyphEmissionThreshold` 0–20 px/frame default 5 — oz
-  2026-12-18 15:17, shipped late); boolean/enum/range/text
+  2026-12-18 15:17, shipped late; action probabilities
+  nested pane — per-act multiplier sliders 0–300%, 0 =
+  disabled, reset, only changes persist in
+  `pet.actionWeights`, oz 2026-12-18 19:14);
+  boolean/enum/range/text/action-weights
   schema types); changes persist + apply live — always
   keeps the actual pet element out wandering the page
   (roam/chase-burst/play/rest, his choice), always follow
