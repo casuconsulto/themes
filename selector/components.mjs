@@ -289,6 +289,25 @@ export const COMPONENTS = [
         default: 'bounce',
       },
       {
+        // oz dec 19 16:16 desktop parity: bobbing/colours
+        // from playing sounds (same-page media analyser;
+        // cross-origin player/stream hosts dispatch
+        // casu:audio-levels as the named fallback).
+        key: 'audioReactive',
+        type: 'boolean',
+        label: 'pet audio-reactive',
+        description: 'bob and shift colours with playing sounds on this page',
+        default: true,
+      },
+      {
+        key: 'audioIntensity',
+        type: 'range',
+        label: 'audio-reactive intensity',
+        description: 'how strongly beat/bass/mid/high move him; 0 = off',
+        min: 0, max: 200, step: 5, unit: '%',
+        default: 100,
+      },
+      {
         key: 'idleIntensity',
         type: 'range',
         label: 'idle act intensity',
@@ -315,6 +334,11 @@ export const COMPONENTS = [
         url: 'https://api.casuconsulto.click/cads/latest.json',
         optional: true,
         description: 'effective battery state; failure = neutral pet',
+      },
+      {
+        id: 'page-audio',
+        optional: true,
+        description: 'same-page media analyser, host analyser, or casu:audio-levels fallback for cross-origin player/stream audio; no safe source = neutral',
       },
     ],
     interlinks: [

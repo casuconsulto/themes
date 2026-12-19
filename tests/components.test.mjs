@@ -112,7 +112,8 @@ test('runtime: settings persist per namespace + event fires', () => {
   assert.ok(!window.document.cookie.includes('casu-theme='));
   assert.deepEqual(
     Object.keys(cc.settings('pet')).sort(),
-    ['actionWeights', 'chaseCooldownSec', 'chaseMode',
+    ['actionWeights', 'audioIntensity', 'audioReactive',
+     'chaseCooldownSec', 'chaseMode',
      'chaseProbability',
      'chaseSpeed', 'floatSize', 'glyphEmission', 'glyphEmissionThreshold',
      'glyphPalette', 'glyphPaletteCustom', 'glyphPhysics',

@@ -809,3 +809,47 @@ test('legacy cat actionWeights migrate, toy-catch chance', () => {
   const tc = pet.BEHAVIORS.find(b => b.id === 'toy-catch');
   assert.equal(tc.triggers.join(','), 'reactive');
 });
+
+test('audio bands split bass/mid/high from fft bytes', () => {
+  const data = new Uint8Array(1024);
+  // 48k sr, 1024 bins -> ~23.4hz/bin; bass bins ~1-10
+  for (let i = 1; i < 11; i++) data[i] = 255;
+  const b = pet.audioBands(data, 48000);
+  assert.ok(b.bass > 0.8 && b.mid < 0.2 && b.high < 0.1, JSON.stringify(b));
+  assert.equal(pet.audioBands(null).bass, 0);
+});
+
+test('audio params: beat transient, battery composition, reduced motion', () => {
+  const batt = pet.batteryBehavior(
+    { craving: 0, satisfaction: 6, anxiety: 0, comfort: 5,
+      depression: 0, inspiration: 8, discontent: 0, contentment: 6 }, {});
+  const hit = pet.audioReactiveParams(
+    { bass: 0.9, mid: 0.6, high: 0.7 },
+    { bass: 0.1, mid: 0.1, high: 0.1 }, batt, 100, false);
+  assert.ok(hit.beat > 0.5 && hit.bob > 0.4 && hit.density > 0.3);
+  assert.ok(hit.churn > 0.2 && hit.hueShift > 20 &&
+    hit.brightness > 0.2 && hit.sparkle > 0.2 && hit.active);
+  const droopy = pet.batteryBehavior(
+    { craving: 0, satisfaction: 0, anxiety: 0, comfort: 0,
+      depression: 9, inspiration: 0, discontent: 5, contentment: 0 }, {});
+  const damped = pet.audioReactiveParams(
+    { bass: 0.9, mid: 0.6, high: 0.7 },
+    { bass: 0.1, mid: 0.1, high: 0.1 }, droopy, 100, false);
+  assert.ok(damped.bob < hit.bob && damped.sparkle < hit.sparkle);
+  assert.equal(pet.audioReactiveParams(
+    { bass: 1, mid: 1, high: 1 }, {}, batt, 100, true).bob, 0);
+  assert.equal(pet.audioReactiveParams(
+    { bass: 1, mid: 1, high: 1 }, {}, batt, 0, false).active, false);
+  const st = pet.normalizePetSettings({ audioIntensity: 999 });
+  assert.equal(st.audioIntensity, 200);
+  assert.equal(st.audioReactive, true);
+});
+
+test('audio source wiring: safe media only, host fallback named', () => {
+  const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
+  assert.match(src, /captureStream/);
+  assert.match(src, /createMediaElementSource/);
+  assert.match(src, /casu:audio-levels/);
+  assert.match(src, /casu:audio-analyser/);
+  assert.match(src, /mediaSafe/);
+});

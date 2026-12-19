@@ -405,3 +405,29 @@ glyph physics/bendy panes, scroll-follow, per-page acts.
 settings sync across web/desktop still has no shared store
 (web cookie/localStorage vs desktop ini, same keys) — an
 endpoint remains oz's call.
+
+## audio-reactive (oz dec 19 16:16, desktop parity)
+
+bobbing/colours from playing sounds. shared pure params:
+`audioBands(fftBytes, sampleRate)` -> bass 20-250hz /
+mid 250-4000 / high 4000-16000 (0..1);
+`audioReactiveParams(bands, prev, batt, intensity, still)`
+-> beat (bass/mid transient), bob amplitude, glyph
+density, churn, hue shift, brightness, sparkle. battery
+mood composes (droop dampens; energy/inspiration amplify;
+glitch adds churn). settings in theme sheet pet pane:
+`audioReactive` toggle + `audioIntensity` 0-200%.
+reduced motion = all zero, no analyser attached.
+
+sources in order: host analyser
+(`window.CasuPetAudioAnalyser` / `casu:audio-analyser`
+event), host levels (`casu:audio-levels`
+{bass,mid,high} — named fallback for cross-origin
+player/stream audio the page cannot analyse itself;
+music surfaces dispatch this), same-page media via
+`captureStream` (playback untouched), then
+`MediaElementSource` for same-origin/CORS media only —
+cross-origin media is never hijacked (rerouting can
+silence it). `data-pet-audio` on the canvas names the
+live source (`host|levels|capture|element|none`); no
+safe source = neutral pet, never fake levels.
