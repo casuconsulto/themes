@@ -316,6 +316,25 @@ export const COMPONENTS = [
         default: 100,
       },
       {
+        // oz dec 19 16:35 forms parity desktop la.pet
+        key: 'formPreference', type: 'enum',
+        label: 'pet form',
+        description: 'auto = cat body for cat acts + linger; cat = mostly cat; cloud = mostly cloud, cat acts still morph briefly',
+        options: [
+          { value: 'auto', label: 'auto' },
+          { value: 'cat', label: 'cat' },
+          { value: 'cloud', label: 'cloud' },
+        ],
+        default: 'auto',
+      },
+      {
+        key: 'formLingerSecs', type: 'range',
+        label: 'cat form linger',
+        description: 'seconds he stays cat-shaped after a cat act',
+        min: 0, max: 180, step: 5, unit: 's',
+        default: 25,
+      },
+      {
         // oz dec 18 19:14: customize the probability of
         // all the actions he can perform. nested expandable
         // pane, one multiplier slider per registry act.

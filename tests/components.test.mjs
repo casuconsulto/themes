@@ -115,7 +115,7 @@ test('runtime: settings persist per namespace + event fires', () => {
     ['actionWeights', 'audioIntensity', 'audioReactive',
      'chaseCooldownSec', 'chaseMode',
      'chaseProbability',
-     'chaseSpeed', 'floatSize', 'glyphEmission', 'glyphEmissionThreshold',
+     'chaseSpeed', 'floatSize', 'formLingerSecs', 'formPreference', 'glyphEmission', 'glyphEmissionThreshold',
      'glyphPalette', 'glyphPaletteCustom', 'glyphPhysics',
      'glyphRotation',
      'idleActs', 'idleIntensity', 'scrollFollow',

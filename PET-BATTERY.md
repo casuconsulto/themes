@@ -431,3 +431,23 @@ cross-origin media is never hijacked (rerouting can
 silence it). `data-pet-audio` on the canvas names the
 live source (`host|levels|capture|element|none`); no
 safe source = neutral pet, never fake levels.
+
+## forms + movement components (web parity, oz dec 19 16:35)
+
+desktop la.pet forms converged on web: forms cloud/cat
+(cat = body mass low, head, triangle ears, tail rising off
+right hip, front paws; eye holes ride the cat head), ~0.8s
+density morph, no pop. every registry act declares
+`form: any|cat|viz` + `movement:` one of stay, arc-cursor,
+pounce-cursor, approach-retreat-cursor, approach-cursor,
+approach-toy, approach-home, dart, arc-relative. cat acts
+weight x1.6 in cat form, x0.7 in cloud, and starting one
+morphs him cat first. settings `formPreference`
+auto|cat|cloud (default auto) + `formLingerSecs` (25) in
+theme settings pet pane. barrel-roll = rotation + lateral
+arc-relative travel landing at anchor; spin = in-place.
+readable cat poses by silhouette: knead alternating paw
+lift/press, loaf wide flat + tail wrapped front + paws
+tucked, stretch elongated + paw extended, rub arched/head
+press, curious ears up/head tilt, zoomies sprint stretch +
+speed streaks, sleep-curl ring silhouette.

@@ -853,3 +853,80 @@ test('audio source wiring: safe media only, host fallback named', () => {
   assert.match(src, /casu:audio-analyser/);
   assert.match(src, /mediaSafe/);
 });
+
+test('forms parity: cat silhouette, poses, affinity, settings', () => {
+  const d = pet.formDensity;
+  assert.ok(d('cat', -0.32, -0.72) > 0.4, 'ear');
+  assert.ok(d('cat', 0.82, -0.4) > 0.3, 'tail');
+  assert.ok(d('cat', -0.34, 0.78) > 0.4, 'paw');
+  assert.ok(d('cat', -0.08, -0.28) > 0.8, 'head');
+  assert.ok(d('cat', 0, 0.34) > 0.8, 'body low');
+  assert.ok(d('cloud', 0, 0) > d('cloud', 0.9, 0.9));
+  // readable poses differ by silhouette, not colour
+  assert.ok(d('cat', -0.75, 0.72, 'loaf') >
+    d('cat', -0.75, 0.72, null), 'loaf tail wrap wide');
+  assert.ok(d('cat', 0, 0, 'sleep-curl') <
+    d('cat', 0, 0.34, null), 'curl ring hollow centre');
+  assert.notEqual(d('cat', -0.34, 0.85, 'knead', 0.25),
+    d('cat', -0.34, 0.85, 'knead', 0), 'knead paw lifts');
+  assert.ok(d('cat', -0.62, 0.78, 'stretch') >
+    d('cat', -0.62, 0.78, null), 'stretch paw extended');
+  assert.equal(pet.catPoseFor({ cat: 'inspect' }), 'curious');
+  assert.equal(pet.catPoseFor({ cat: 'sleep' }), 'sleep-curl');
+  const cat = pet.BEHAVIORS.find(b => b.id === 'cat-knead');
+  assert.equal(cat.form, 'cat');
+  assert.equal(pet.formWeight(cat, 'cat'), 1.6);
+  assert.equal(pet.formWeight(cat, 'cloud'), 0.7);
+  assert.equal(pet.formWeight({ form: 'any' }, 'cloud'), 1);
+  for (const b of pet.BEHAVIORS) {
+    assert.ok(['any','cat','viz'].includes(b.form), b.id);
+    assert.ok(pet.MOVEMENT_IDS.includes(b.movement), b.id);
+  }
+  const st = pet.normalizePetSettings(
+    { formPreference: 'cat', formLingerSecs: 999 });
+  assert.equal(st.formPreference, 'cat');
+  assert.equal(st.formLingerSecs, 180);
+  assert.equal(pet.normalizePetSettings({}).formPreference, 'auto');
+  assert.equal(pet.normalizePetSettings({}).formLingerSecs, 25);
+  assert.equal(pet.resolveForm({ formPreference: 'cloud' },
+    true, 0, 0, 100), 'cat', 'cat act morphs first');
+  assert.equal(pet.resolveForm({ formPreference: 'cloud' },
+    false, 0, 9999, 100), 'cloud');
+  assert.equal(pet.resolveForm({ formPreference: 'auto' },
+    false, 0, 9999, 100), 'cat');
+});
+
+test('movement components + barrel-roll lateral arc vs spin', () => {
+  const ctx = { anchor: { x: 500, y: 400 },
+    cursor: { x: 700, y: 300 }, toy: { x: 200, y: 600 },
+    home: { x: 100, y: 100 }, dart: { x: 800, y: 200 },
+    view: { w: 1000, h: 800 }, size: 100, dir: 1 };
+  assert.deepEqual({ ...pet.movementTarget('stay', ctx) },
+    { x: 500, y: 400 });
+  const arc = pet.movementTarget('arc-relative',
+    { ...ctx, p: 0.5 });
+  assert.ok(arc.x > 590 && arc.y < 360, 'lateral arc travel');
+  assert.deepEqual({ ...pet.movementTarget('arc-relative',
+    { ...ctx, p: 0 }) }, { x: 500, y: 400 }, 'lands anchor');
+  assert.ok(pet.movementTarget('arc-cursor',
+    { ...ctx, p: 0 }).x > 700);
+  const pounce = pet.movementTarget('pounce-cursor',
+    { ...ctx, p: 1 / 6 });
+  assert.ok(Math.hypot(pounce.x - 700, pounce.y - 300) < 80);
+  assert.deepEqual({ ...pet.movementTarget('approach-toy', ctx) },
+    { x: 200, y: 600 });
+  assert.deepEqual({ ...pet.movementTarget('approach-home', ctx) },
+    { x: 100, y: 100 });
+  assert.deepEqual({ ...pet.movementTarget('dart', ctx) },
+    { x: 800, y: 200 });
+  const barrel = pet.BEHAVIORS.find(b => b.id === 'barrel-roll');
+  const spin = pet.BEHAVIORS.find(b => b.id === 'spin');
+  assert.equal(barrel.kind, 'barrel-roll');
+  assert.equal(barrel.movement, 'arc-relative');
+  assert.equal(spin.kind, 'spin');
+  assert.equal(spin.movement, 'stay');
+  assert.equal(pet.BEHAVIORS.find(b => b.id === 'cat-rub-cursor')
+    .movement, 'arc-cursor');
+  assert.equal(pet.BEHAVIORS.find(b => b.id === 'cat-zoomies')
+    .movement, 'dart');
+});
