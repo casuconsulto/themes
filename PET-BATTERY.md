@@ -367,15 +367,15 @@ carries the read, never colour alone (protanomaly).
 
 tacitus is mostly a glitch cat, dog toy/fetch streak. cat
 acts, ids mirroring desktop exactly, editor-weighted +
-battery affinity like every registry act: `rub-against-cursor`
-(lean/rub toward cursor), `poke-at-cursor` (glyph paw,
+battery affinity like every registry act: `cat-rub-cursor`
+(lean/rub toward cursor), `cat-poke-cursor` (glyph paw,
 visual only — never moves/clicks the real cursor),
-`curious-inspect` (lean + `?`), `knead` (alternating squash
-+ paw marks), `loaf-slow-blink` (flatten/widen, slow blink),
-`stretch-yawn` (elongate + yawn glyph), `glyph-tail-flick`
-(glyph tail arc), `zoomies` (rapid pace/bounce; velocity
-burst while out), `sit-and-stare` (still, gaze locked),
-`knock-toy` (knocks the toy, home or out), `sleep-curl`
+`cat-curious` (lean + `?`), `cat-knead` (alternating squash
++ paw marks), `cat-loaf` (flatten/widen, slow blink),
+`cat-stretch` (elongate + yawn glyph), `cat-tail-flick`
+(glyph tail arc), `cat-zoomies` (rapid pace/bounce; velocity
+burst while out), `cat-stare` (still, gaze locked),
+`cat-knock-toy` (knocks the toy, home or out), `cat-sleep-curl`
 (shrink/curl, eyes shut, z/Z). cat acts ride idle/click/page
 pools at home and the out pool while wandering/following.
 
@@ -383,8 +383,11 @@ parity slices shipped this pass (desktop -> web):
 - toy follows him out of the container (scroll/chase/wander/
   follow): own small fixed canvas, shrunk while out,
   drag/throw with pointer capture, thrown = fetch (he
-  chases), catch = carry ~2.6s then drop with a toss,
-  knock-toy/toy-fling knock it out there too. toy element
+  chases), `toy-catch` reactive: 70% catch at neutral
+  battery, energy/calm tilt up, droop/jitter down,
+  editor multiplier scales (0 = always bonk-miss off
+  him); catch = carry ~2.6s then drop with a toss,
+  cat-knock-toy/toy-fling knock it out there too. toy element
   is the only extra pointer surface; page stays clickable.
 - act stacking: up to three visual acts compose (primary +
   two stacked, `data-pet-act-stack`); float/explode acts

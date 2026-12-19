@@ -201,7 +201,7 @@ test('behavior registry schema: unique ids, valid triggers', () => {
   for (const b of pet.BEHAVIORS) {
     assert.ok(b.kind && b.weight > 0 && b.dur > 0 && b.cooldown >= 0, b.id);
     for (const tr of b.triggers)
-      assert.ok(['click','idle','scroll','tap','page','outclick'].includes(tr), b.id);
+      assert.ok(['click','idle','scroll','tap','page','outclick','reactive'].includes(tr), b.id);
   }
   const invented = pet.BEHAVIORS.filter(b => b.invented === 'tacitus');
   assert.ok(invented.length >= 5, 'tacitus-invented behaviours present');
@@ -769,10 +769,10 @@ test('physics areas above main too (oz dec 19 00:49)', () => {
 test('cat repertoire mirrors desktop ids, editor-weighted (oz dec 19 14:46)', () => {
   const cat = pet.BEHAVIORS.filter(b => b.kind === 'cat');
   assert.deepEqual([...cat].map(b => b.id), [
-    'rub-against-cursor','poke-at-cursor','curious-inspect',
-    'knead','loaf-slow-blink','stretch-yawn',
-    'glyph-tail-flick','zoomies','sit-and-stare','knock-toy',
-    'sleep-curl']);
+    'cat-rub-cursor','cat-poke-cursor','cat-curious',
+    'cat-knead','cat-loaf','cat-stretch',
+    'cat-tail-flick','cat-zoomies','cat-stare','cat-knock-toy',
+    'cat-sleep-curl']);
   for (const b of cat) {
     assert.ok(Object.keys(b.affinity).length >= 1, b.id);
     assert.ok(b.triggers.includes('idle'), b.id);
@@ -783,12 +783,29 @@ test('cat repertoire mirrors desktop ids, editor-weighted (oz dec 19 14:46)', ()
     const b = pet.sampleBehavior({ trigger: 'idle', clicks: 50,
       now: 0, batt: { calm: 1, softness: 1, droop: 0.5 } },
       pet.seededRng(i + 1));
-    if (b && (b.id === 'loaf-slow-blink' || b.id === 'knead')) loaf++;
+    if (b && (b.id === 'cat-loaf' || b.id === 'cat-knead')) loaf++;
   }
   assert.ok(loaf > 10, 'cat acts land in idle pool: ' + loaf);
   const never = pet.sampleBehavior({ trigger: 'idle', clicks: 50,
-    now: 0, weights: { 'zoomies': 0 },
-    disabled: pet.BEHAVIORS.filter(b => b.id !== 'zoomies')
+    now: 0, weights: { 'cat-zoomies': 0 },
+    disabled: pet.BEHAVIORS.filter(b => b.id !== 'cat-zoomies')
       .map(b => b.id) }, pet.seededRng(3));
   assert.equal(never, null, 'editor zero disables zoomies');
+});
+
+test('legacy cat actionWeights migrate, toy-catch chance', () => {
+  const n = pet.normalizePetSettings({ actionWeights: {
+    'rub-against-cursor': 150, 'zoomies': 0,
+    'cat-loaf': 200, 'loaf-slow-blink': 50 } });
+  assert.deepEqual({ ...n.actionWeights },
+    { 'cat-rub-cursor': 150, 'cat-zoomies': 0,
+      'cat-loaf': 200 }, 'new key wins over legacy');
+  assert.equal(pet.toyCatchChance(null), 0.7);
+  assert.ok(pet.toyCatchChance(
+    { energy: 1, calm: 1, droop: 0, jitter: 0 }) > 0.7);
+  assert.ok(pet.toyCatchChance(
+    { energy: 0, calm: 0, droop: 1, jitter: 1 }) < 0.7);
+  assert.equal(pet.toyCatchChance(null, 0), 0);
+  const tc = pet.BEHAVIORS.find(b => b.id === 'toy-catch');
+  assert.equal(tc.triggers.join(','), 'reactive');
 });
