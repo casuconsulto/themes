@@ -317,12 +317,17 @@ now render as alpha rects (`drawGlyph`, density=opacity,
 shadow off) in body, emission, and explode paths.
 `glyphPhysics` off/bounce/full page physics (oz 15:19,
 default bounce): jet glyphs bounce off viewport sides and
-page panes (collision rects sampled throttled 600ms, scan
-cap 120/keep 32, outermost panes win); glyphs spawned while
-pet is over a pane pass through that pane until exit, other
-panes bounce; full = hard hits (impact >180) impart capped
-rooted wobble (≤2.5px/≤0.45deg spring, transform restored,
-own-transform elements skipped, max 8 wobbling).
+page cards (collision rects sampled throttled 600ms, scan
+cap 160/keep 48; per-card areas, oz 23:37 — innermost card
+wins, a wrapper section containing cards is dropped so each
+card collides on its own, bare sections stay fallback areas;
+stable per-element ids); glyphs spawned while pet is over a
+card pass through that card until exit, others bounce; full
+= hard hits (impact >140) bend that card only: underdamped
+spring deformation around the impact point (skew ≤2.4deg,
+scale ±0.028, rotate ≤0.9deg, translate ≤1.6px, elastic
+overshoot, bendy not shaky), transform/origin restored,
+own-transform elements skipped, max 16 bending.
 
 constraints: floating pet is `pointer-events:none`,
 aria-hidden, tabindex -1 while out; acts time-boxed, one at

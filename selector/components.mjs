@@ -268,7 +268,7 @@ export const COMPONENTS = [
         key: 'glyphPhysics',
         type: 'enum',
         label: 'glyph physics',
-        description: 'off = glyphs leave; bounce = viewport/panes physical; full page physics = panes wobble when hit',
+        description: 'off = glyphs leave; bounce = viewport/cards physical; full page physics = each card bends when hit',
         options: [
           { value: 'off', label: 'off' },
           { value: 'bounce', label: 'bounce' },

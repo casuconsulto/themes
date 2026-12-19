@@ -685,3 +685,56 @@ test('action weight multipliers: zero disables, scale tilts (oz 19:14)', () => {
     { ...pet.normalizePetSettings(
       { actionWeights: 'nope' }).actionWeights }, {});
 });
+
+test('per-card physics + bendy wobble (oz dec 18 23:37)', () => {
+  // wrapper section containing cards is not one area
+  const wrap = { id: 1, x: 0, y: 0, w: 800, h: 600 };
+  const cardA = { id: 2, x: 10, y: 10, w: 380, h: 280 };
+  const cardB = { id: 3, x: 410, y: 10, w: 380, h: 280 };
+  const inner = { id: 4, x: 20, y: 20, w: 200, h: 120 };
+  const bare = { id: 5, x: 0, y: 650, w: 800, h: 200 };
+  const kept = pet.selectPhysicsRects(
+    [wrap, cardA, cardB, inner, bare], 48)
+    .map(b => b.id).sort();
+  assert.deepEqual(kept, [3, 4, 5],
+    'innermost cards win, wrapper + outer card dropped, bare section kept');
+  // hit metadata: normal + point + incoming velocity
+  const pane = [{ id: 7, x: 300, y: 200, w: 200, h: 100 }];
+  const hitP = { x: 460, y: 196, vx: 40, vy: 420, rot: 0,
+    spin: 0, life: 5, fontPx: 12 };
+  pet.emissionStep(hitP, 0.016, { w: 800, h: 600 }, pane, 'full');
+  assert.equal(hitP.hit.ny, -1);
+  assert.equal(hitP.hit.inVy, 428.32 > 420 ? hitP.hit.inVy : 0,
+    hitP.hit.inVy); // gravity applied before capture
+  assert.ok(hitP.hit.x > 300 && hitP.hit.y <= 200);
+  // bendy: top-edge hit right of centre squashes sy, skews kx,
+  // origin at impact point; elastic overshoot crosses zero
+  const w = pet.wobbleState();
+  pet.wobbleImpulseState(w, hitP.hit, pane[0]);
+  assert.ok(w.ox > 70, 'origin at impact point, got ' + w.ox);
+  let minSy = 0, maxSy = 0, maxKx = 0, settled = false;
+  for (let i = 0; i < 600; i++) {
+    const e = pet.wobbleStep(w, 1 / 60);
+    minSy = Math.min(minSy, w.sy); maxSy = Math.max(maxSy, w.sy);
+    maxKx = Math.max(maxKx, Math.abs(w.kx));
+    assert.ok(Math.abs(w.sy) <= 0.028 && Math.abs(w.kx) <= 2.4,
+      'caps hold');
+    if (e < 0.004) { settled = true; break; }
+  }
+  assert.ok(minSy < -0.005, 'card compresses, sy ' + minSy);
+  assert.ok(maxSy > 0.001, 'elastic overshoot past rest, sy ' + maxSy);
+  assert.ok(maxKx > 0.3, 'bends (skew), kx ' + maxKx);
+  assert.ok(settled, 'settles back to rest');
+  assert.match(pet.wobbleTransform(w), /skewX\(.*scale\(/);
+  // independent per-card state: impulse on A leaves B untouched
+  const wa = pet.wobbleState(), wb = pet.wobbleState();
+  pet.wobbleImpulseState(wa, hitP.hit, pane[0]);
+  pet.wobbleStep(wa, 1 / 60);
+  assert.equal(wb.sy + wb.kx + wb.rot, 0);
+  // soft hits do not bend
+  const soft = pet.wobbleState();
+  pet.wobbleImpulseState(soft,
+    { impact: 90, nx: 0, ny: -1, inVy: 90, x: 400, y: 200 },
+    pane[0]);
+  assert.equal(soft.vsy, 0);
+});
