@@ -738,3 +738,30 @@ test('per-card physics + bendy wobble (oz dec 18 23:37)', () => {
     pane[0]);
   assert.equal(soft.vsy, 0);
 });
+
+test('physics areas above main too (oz dec 19 00:49)', () => {
+  for (const sel of ['header', 'nav', '.topbar', '.intro',
+      '.hero', '.mirror-panel', '.stat', '.recursion',
+      '.toolbar', 'footer', '.card'])
+    assert.ok(pet.PHYSICS_SELECTOR.includes(sel),
+      'selector covers ' + sel);
+  // dashboard shape: topbar + intro above main, cards below —
+  // each its own area; hub shape: hero wrapper dropped in
+  // favour of its panels/stats, never one whole-header area
+  const dash = pet.selectPhysicsRects([
+    { id: 1, x: 0, y: 0, w: 800, h: 44 },        // topbar
+    { id: 2, x: 0, y: 52, w: 800, h: 150 },      // intro
+    { id: 3, x: 0, y: 220, w: 390, h: 200 },     // card
+    { id: 4, x: 410, y: 220, w: 390, h: 200 }], 64)
+    .map(b => b.id).sort();
+  assert.deepEqual(dash, [1, 2, 3, 4]);
+  const hub = pet.selectPhysicsRects([
+    { id: 1, x: 0, y: 0, w: 1000, h: 520 },      // header.hero
+    { id: 2, x: 20, y: 120, w: 460, h: 180 },    // mirror-panel
+    { id: 3, x: 500, y: 120, w: 460, h: 180 },   // mirror-panel
+    { id: 4, x: 20, y: 340, w: 220, h: 90 },     // stat
+    { id: 5, x: 700, y: 340, w: 260, h: 150 }], 64) // recursion
+    .map(b => b.id).sort();
+  assert.deepEqual(hub, [2, 3, 4, 5],
+    'hero wrapper dropped, inner areas each bend alone');
+});
