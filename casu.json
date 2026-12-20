@@ -1,0 +1,17 @@
+{
+  "embed": {
+    "web": true,
+    "identity": {
+      "title": "themes \u2014 casuconsulto.click",
+      "description": "the central theme set for casuconsulto.click: one shared selector component, generated from theme definitions, remembered across the whole site.",
+      "canonical_url": "https://themes.casuconsulto.click/",
+      "image": "https://themes.casuconsulto.click/og-image.png",
+      "image_alt": "themes: the word themes in pale mint on true black, with phosphor green, teal cyan, and hot pink swatches",
+      "twitter_card": "summary_large_image",
+      "theme_color": "#050505",
+      "favicon": "/favicon.svg",
+      "manifest": "/manifest.webmanifest"
+    },
+    "image_asset": "og-image.png"
+  }
+}

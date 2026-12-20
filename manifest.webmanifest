@@ -1,0 +1,22 @@
+{
+  "name": "themes \u2014 casuconsulto.click",
+  "short_name": "themes",
+  "description": "the central theme set for casuconsulto.click: one shared selector component, generated from theme definitions, remembered across the whole site.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
