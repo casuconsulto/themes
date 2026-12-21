@@ -56,7 +56,8 @@ class TestManifest(unittest.TestCase):
         self.assertEqual(subsets, 17)
 
     def test_subset_files_on_disk_match_manifest(self):
-        for face in MANIFEST["faces"]:
+        for face in MANIFEST["faces"] + MANIFEST.get(
+                "extraFaces", []):
             for w in face["weights"]:
                 if "subset" not in w:
                     continue
@@ -71,6 +72,7 @@ class TestManifest(unittest.TestCase):
 
     def test_no_stray_subset_files(self):
         declared = {w["subset"] for f in MANIFEST["faces"]
+                    + MANIFEST.get("extraFaces", [])
                     for w in f["weights"] if "subset" in w}
         on_disk = {os.path.basename(p) for p in
                    glob.glob(os.path.join(FONTS, "*-subset.woff2"))}
