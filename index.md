@@ -1,5 +1,7 @@
 # themes — index
 
+what it is: the central theme set for casuconsulto.click: one shared selector component, generated from theme definitions, remembered across the whole site.
+
 agents: read this first. generated 2026-12-20 from deploy-budget registry + directory listing (casu doctor debt batch); edit freely, facts over prose.
 
 readme heading: themes
