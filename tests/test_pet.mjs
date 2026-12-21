@@ -380,6 +380,19 @@ test('float helpers: chase offset flips, spring converges, scroll threshold', ()
   assert.equal(pet.scrollThreshold(0), Infinity);
 });
 
+test('return plan: no hero-size growth when home scrolled past (oz dec 21)', () => {
+  const view = { w: 1920, h: 959 };
+  // home slot reachable in viewport: scale to 1 for landing
+  const land = pet.returnPlan({ x: 1500, y: 300 }, view, 140, 0.32);
+  assert.equal(land.canLand, true); assert.equal(land.wantScale, 1);
+  // scrolled past the hero: stay at float scale, never grow
+  const past = pet.returnPlan({ x: 1500, y: -2000 }, view, 140, 0.32);
+  assert.equal(past.canLand, false); assert.equal(past.wantScale, 0.32);
+  // home near the top edge, pos clamp can't reach it: no growth
+  assert.equal(pet.returnPlan({ x: 1500, y: 20 }, view, 140, 0.32).canLand,
+    false);
+});
+
 test('free-float renders glyph cloud only, no container box', () => {
   const src = readFileSync(join(ROOT, 'pet.js'), 'utf8');
   // accessory (horizon grid/frames/scanlines) + toy stay home
