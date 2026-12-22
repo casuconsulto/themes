@@ -1,7 +1,8 @@
 # themes
 
-the central theme set for casuconsulto.click. one repo, every
-project opts in, nobody gets to invent a fifteenth look in a corner
+the central theme set for casuconsulto.click — oz's constellation
+of personal sites and tools, which share one visual identity
+system. one repo, every project opts in, nobody gets to invent a fifteenth look in a corner
 and call it branding. theme css is vendored at build time — needed
 for first paint, so it never waits on the network, same deal as the
 fonts. the selector component is the opposite: generated from the
@@ -20,7 +21,7 @@ implements.
   broken and should be fixed, not shipped. a new coat of paint on
   the same haunted house is still the same haunted house.
 - **a palette is a color scheme inside a theme**, wherever the theme
-  has palettes. terminal has 34, bbs has 5, playa has none (its
+  has palettes. terminal has 34, bbs has 8, playa has none (its
   palette is its identity). a theme with no palettes is complete, not
   unfinished. some of us commit to the bit.
 - **font follows theme**: picking a theme switches to its preferred
@@ -28,8 +29,8 @@ implements.
   change. definitions name the preferred font slug only — full font
   files are not hosted here (projects self-host their woff2), but
   the derived subset faces + generated `fonts.css` + preload
-  snippet are canonical in `fonts/` (`tools/subset-fonts.py`,
-  dec 16 2026), so no property serves a ~1mb face first.
+  snippet are canonical in `fonts/` (built by
+  `tools/subset-fonts.py`), so no site serves a ~1mb face first.
 - **tokens carry the structure.** a theme definition is data
   (`themes/<id>.json`): colors plus structure tokens (radius, border,
   shadow, overlay, typography, markers, selection, density, chrome).
@@ -40,31 +41,14 @@ implements.
 
 ## the set
 
-the global set is 24 themes: the dashboard's 13 (hub, phosphor,
-terminal, bbs, classic, gameboy, c64, vhs, paper, midnight,
-synthwave, studio, helm) plus playa, plus trackist's ten (lsdj,
-nanoloop, renoise, fasttracker2, impulse, protracker, milky,
-famitracker, deflemask, sunvox) extracted dec 13 2026 — lsdj/
-nanoloop in the material pilot, the other eight in the batch.
-trackist's 34-palette library stays local for now (open call);
-the trackers showed up to the family photo in their own faces.
-
-state of the extraction (dec 11, 2026):
-
-- **playa** — extracted, first. la.playa vendors it back
-  (`assets/themes-playa.css` in the player) as the proof of the loop.
-- trackist ten — extracted dec 13, 2026 (lsdj/nanoloop material
-  pilot, remaining eight batch): single shared definitions,
-  origin trackist, one default palette each,
-  `adapters/trackist.json` for trackist to consume them back.
-- dashboard 13 — migrated dec 11, 2026 (reskin pass): definitions
-  with real structure tokens, adapters/dashboard.json, vendored
-  generated css in the dashboard. schema additions from that pass:
-  colorsDark (classic auto), per-palette scheme (terminal light
-  palettes), attention token (dashboard --yellow), adapter
-  structure/derived vars, and the 4.5:1 contrast gate.
-- player hub/bbs/terminal — not yet migrated. still at the old
-  address, forwarding pending.
+24 themes, one definition file each in `themes/<id>.json`: hub,
+phosphor, terminal, bbs, classic, gameboy, c64, vhs, paper,
+midnight, synthwave, studio, and helm (born on the dashboard, oz's
+personal status page); playa (born on la.playa, the music player);
+and ten tracker themes — lsdj, nanoloop, renoise, fasttracker2,
+impulse, protracker, milky, famitracker, deflemask, sunvox (born on
+trackist, the music tracker). each definition records its origin;
+the extraction history is in [docs/history.md](docs/history.md).
 
 ## how a project opts in
 
@@ -91,11 +75,9 @@ state of the extraction (dec 11, 2026):
    adapters live in `adapters/<project>.json` and map canonical color
    tokens onto the project's variable names. the player adapter is
    the worked example. translation, not a renaming ceremony.
-   `adapters/hub-language.json` (dec 13 2026 rollout) is the shared
-   one for every direction-04 hub-language property — one vendored
-   stylesheet (`shared/css/themes-hub.css` in vercel-apps, built by
-   `shared/build-themes-hub.py`, synced by `shared/sync-themes.py`)
-   reskins all of them; bespoke properties keep one adapter each.
+   `adapters/hub-language.json` is the shared one for every site
+   using the hub visual language — one vendored stylesheet reskins
+   all of them; bespoke sites keep one adapter each.
 
 3. link the vendored file, set `data-theme` (and `data-palette`) on
    `<html>`, and wire your picker to the theme's preferred font slug.
@@ -107,7 +89,7 @@ hand-edits to generated css are just future archaeology.
 ## the selector
 
 every project gets a theme selector; the component is shared and
-never recreated per project (oz dec 15 2026). one tag is the
+never recreated per project. one tag is the
 whole integration — toggle, one-apply theme/palette/font sheet,
 css injection, legacy adoption:
 
@@ -139,7 +121,7 @@ under `/v1/` with the contract version pinned.
 - `schema.json` — the same schema as json schema, for editors and
   tooling.
 - `generate.py` — validator + generator (python 3, no dependencies).
-- `material.css` — the shared material renderer (dec 13 2026):
+- `material.css` — the shared material renderer:
   binds the generated `--theme-*` material vars (border roles,
   texture, motion, card chrome) to generic roles. projects vendor
   it next to their theme css; see CONTRACT.md "the material
@@ -158,6 +140,14 @@ under `/v1/` with the contract version pinned.
   serves `/v2/manifest.json` and `/v2/themes/<id>/style.<hash>.css`
   (immutable) so a page fetches one theme, not all 24. regenerate
   after any definition change: `python3 build_v2.py`.
+- `pet.js` / `pet-global.js` + `PET.md` — the shared pet: a small
+  animated ascii creature sites vendor and mount on a canvas,
+  theme-responsive. `PET-REGISTRY.md` / `pet-registry.json` catalog
+  its poses; `COMPONENTS.md` documents the global component
+  registry the pet and selector register into.
+- `living-background.js` / `.css` — the animated background engine
+  sites vendor next to their theme css (contract in `CONTRACT.md`).
+- `fonts/` — canonical subset font faces + generated `fonts.css`.
 - `tests/` — schema validation, generator equivalence, token
   coverage, component/contract behavior, endpoint routes. run
   them:
@@ -171,9 +161,9 @@ ci (`.github/workflows/ci.yml`) runs all of it on every push and
 pull request — definition validation, both suites, vendored-build
 smoke. red means no merge, no deploy: bad changes are rejected
 before they can reach projects. the bouncer is a test suite and it
-does not care about your feelings. preview-deploy smoke checks are
-in the workflow, gated on a vercel token secret (see the workflow
-header for exactly what to configure).
+does not care about your feelings.
+
+history/design notes: [docs/history.md](docs/history.md).
 
 a theme definition that fails validation does not generate. unknown
 keys are rejected on purpose: a typo'd token that silently does
