@@ -785,7 +785,7 @@ test('cat repertoire mirrors desktop ids, editor-weighted (oz dec 19 14:46)', ()
     'cat-rub-cursor','cat-poke-cursor','cat-curious',
     'cat-knead','cat-loaf','cat-stretch',
     'cat-tail-flick','cat-zoomies','cat-stare','cat-knock-toy',
-    'cat-sleep-curl']);
+    'cat-bat-cursor','cat-ear-twitch','cat-sleep-curl']);
   for (const b of cat) {
     assert.ok(Object.keys(b.affinity).length >= 1, b.id);
     assert.ok(b.triggers.includes('idle'), b.id);
@@ -942,4 +942,51 @@ test('movement components + barrel-roll lateral arc vs spin', () => {
     .movement, 'arc-cursor');
   assert.equal(pet.BEHAVIORS.find(b => b.id === 'cat-zoomies')
     .movement, 'dart');
+});
+
+test('shared registry: pet.js block in sync, platforms filtered (oz dec 21)', async () => {
+  const { render, registry } = await import(
+    '../build-pet-registry.mjs');
+  const petSrc = readFileSync(join(ROOT, 'pet.js'), 'utf8');
+  assert.equal(render(petSrc), petSrc,
+    'regenerate = no diff; edit pet-registry.json, not the block');
+  const webIds = new Set([...pet.BEHAVIORS].map(b => b.id));
+  for (const act of registry.acts) {
+    if (act.platforms.includes('web'))
+      assert.ok(webIds.has(act.id), act.id + ' on web');
+    else {
+      assert.ok(!webIds.has(act.id),
+        act.id + ' desktop-only, not faked on web');
+      assert.ok(act.platformNote, act.id + ' named reason');
+    }
+  }
+  // aliases are not acts
+  for (const alias of Object.keys(registry.aliases))
+    assert.ok(!registry.acts.some(a => a.id === alias), alias);
+  assert.equal(registry.acts.length, 60);
+});
+
+test('pose falloff parity: soft edge, curled not ring, loaf not slab (oz dec 21)', () => {
+  // edge falloff monotonic outward through loaf body edge
+  let prev = Infinity;
+  for (let x = 0; x <= 1.0; x += 0.05) {
+    const d = pet.formDensity('cat', x, 0.42, 'loaf', 0);
+    assert.ok(d <= prev + 1e-9, 'monotonic at x=' + x);
+    prev = d;
+  }
+  // interior never saturates flat
+  assert.ok(pet.formDensity('cat', 0, 0.42, 'loaf', 0) < 0.92);
+  // sleep-curl: hole small vs ring thickness; head tucked in
+  const hole = pet.formDensity('cat', 0.16, -0.16, 'sleep-curl', 0);
+  const ringBody = pet.formDensity('cat', 0.44, 0, 'sleep-curl', 0);
+  const head = pet.formDensity('cat', -0.30, -0.10, 'sleep-curl', 0);
+  assert.ok(ringBody > 0.7, 'thick ring body');
+  assert.ok(hole < ringBody * 0.6, 'small hole, not a donut');
+  assert.ok(head > 0.6, 'head tucked into ring');
+  // extremity fade: tail tip sparser than body centre
+  assert.ok(pet.formDensity('cat', 0.78, -0.55, null, 0) <
+    pet.formDensity('cat', 0, 0.3, null, 0));
+  // bat/ear poses exist and differ from idle sit
+  assert.notEqual(pet.formDensity('cat', 0.46, 0.1, 'bat', 0.125),
+    pet.formDensity('cat', 0.46, 0.1, null, 0.125));
 });
