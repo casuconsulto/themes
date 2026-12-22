@@ -1,0 +1,96 @@
+# pet registry — shared behavior registry, adapters per codebase
+
+oz dec 21 2026: web pet to parity with desktop pet; both pets
+share one behavior registry, each codebase translates it.
+themes are reskins, not palettes (oz dec 21): registry pose/form
+definitions are shape; adapters render them in their own
+material, they do not recolor a shared bitmap.
+
+## source of truth
+
+`pet-registry.json` in this repo (themes). 60 acts: union of
+web (50) and desktop (58 core + cat-perch + examine-content).
+52 acts run on web; 8 are desktop-only, named with reasons in
+`platformNote`, never faked on web: toy-carry (deferred, needs
+toy-possession state), viz-spectrum/scope/spectrogram/waveform
+(la.playa audio forms), keyboard-transform (physical typing),
+cat-perch (window furniture), examine-content (uia content).
+
+per act: id, kind, cat (cat acts), glyph/shape/pages,
+triggers, minClicks, weight, cooldownMs, durMs, durMinMs/
+durMaxMs where ranged, form, movement, affinity, outOfCage,
+invented (`tacitus` | `desktop` | absent), platforms.
+legacy aliases live in `aliases`, not as acts. value conflicts
+between the old registries and their resolutions are recorded
+in `conflicts` — read before retuning. headline: cat-act
+tuning is desktop's resident-companion values everywhere now
+(long cooldowns, idle-only); web cat acts got rarer on purpose.
+
+## web adapter (done dec 21)
+
+`build-pet-registry.mjs` generates the marked BEHAVIORS block
+in pet.js from the registry; pet.js stays single-file for
+vendoring (hub + dashboard copies byte-identical). translation:
+cooldownMs→cooldown, durMs→dur, durMinMs/durMaxMs→durMin/
+durMax (web startAct samples the range), trigger `toy`→
+`reactive`, invented emitted only for tacitus acts, platform
+fields filtered out. test pin: tests/test_pet.mjs regenerates
+and asserts no diff + platform filtering. edit the registry,
+run `node build-pet-registry.mjs`, never hand-edit the block.
+
+pose parity shipped with it: formDensity soft sdf edge +
+interior ceiling + extremity fade (registry `poses.falloff`),
+sleep-curl thick annulus/head tucked/ears/tail over nose,
+loaf soft with distinct head, cat-bat-cursor + cat-ear-twitch
+implemented on web (poses bat/ear).
+
+## desktop adapter (deck chat lane, not done here)
+
+goal: PetBehaviors.cs stops being a hand-ported copy and
+becomes a parser/adapter over a vendored pet-registry.json.
+
+1. vendor: copy themes/pet-registry.json into casu-deck.
+   module-local is fine and preferred if a core change would
+   bump the snapshot (PetBehaviorRegistry.cs already carries
+   that rationale): put the json + parser in modules/la.pet/,
+   generate or parse at module load. core PetBehavior type can
+   stay as the runtime shape; the adapter fills it.
+2. translation rules desktop-side:
+   - kind `cat` + cat field → desktop kind: rub→cat-rub,
+     poke→cat-poke, inspect→cat-curious, knead→cat-knead,
+     loaf→cat-loaf, stretch→cat-stretch, tail→cat-flick,
+     zoomies→cat-zoomies, stare→cat-stare, knock→cat-knock,
+     sleep→cat-curl, bat→cat-bat, ear→cat-ear, perch→cat-perch.
+   - invented `tacitus`|`desktop` → Invented true.
+   - durMinMs/durMaxMs → DurMinMs/DurMaxMs; DurRange long
+     ranges (loaf/sleep-curl/nap) now come from data, the
+     hardcoded switch can go.
+   - movement: registry declares approach-toy on toy-fling/
+     hub-toy-showoff/toy-catch and dart on scroll-follow
+     (web declarations, desktop previously stay/omission).
+     ignore movement for toy/scroll kinds if desktop geometry
+     owns it; do not treat as behavior change.
+   - triggers/minClicks: registry values are desktop's own
+     tuning already; IgnoreMinClicks doctrine unchanged.
+   - platforms: desktop runs all 60. cat-perch +
+     examine-content stop being module-declared special cases
+     in data (still module-implemented); IsModuleDeclared can
+     key off a registry flag if wanted — add `moduleDeclared`
+     upstream here rather than forking the data.
+3. poses: registry `poses` section is the shared read
+   (falloff + sleep-curl/loaf/bat/ear parameters). desktop
+   PetForms.cs is the reference rendering; if its proportions
+   change, update registry poses in themes in the same pass.
+4. sync discipline: registry changes land in themes first,
+   then vendor to hub/dashboard pet.js (regenerate) and to
+   casu-deck json. a registry diff with no adapter regen is
+   the drift this exists to kill; tests on both sides pin it.
+
+## adding an act
+
+one registry entry + renderer work per platform that claims
+it. an act a platform cannot render stays out of its
+`platforms` list with a `platformNote` reason — named gap,
+never a fake. params beyond cooldown/duration (zoomies
+legs, examine taps) stay adapter-local until a second
+consumer needs them in the registry.
