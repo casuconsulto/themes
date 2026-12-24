@@ -591,6 +591,4 @@ bad deploys are rejected before they reach projects:
 `.github/workflows/ci.yml` runs on every push and pull request —
 definition validation, the python suite, the component/contract
 suite, and a vendored-build smoke check. red means no merge, no
-deploy. preview-deploy smoke checks need a Vercel token; the
-workflow marks exactly where that secret goes and skips cleanly
-until it exists.
+deploy. deploys go through the deploy-budget driver, not ci.

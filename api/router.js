@@ -1,8 +1,10 @@
 // api/router.js — themes.casuconsulto.click, one catch-all
-// serverless function (the standing consolidation pattern).
+// router, run on the box by the shim that replaced the old
+// serverless host (vercel.json is a legacy filename; the shim
+// consumes its rewrites/headers as routing config).
 //
 // serves the shared selector component generated from
-// themes/<id>.json at request time: always fresh, edge-cached
+// themes/<id>.json at request time: always fresh, cache-headed
 // (s-maxage + stale-while-revalidate), versioned paths pin the
 // contract major version while the catalogue inside still
 // regenerates. definitions are the source of truth; nothing here
@@ -22,21 +24,21 @@
 //   GET /v2/themes/<id>/style.css             (short cache)
 //   GET /v2/themes/<id>/style.<hash>.css      (immutable, cors *)
 // landing page + og image are static files (index.html,
-// og-image.png); vercel.json rewrites only the routes above here.
+// og-image.png); only the routes above reach this router.
 //
 // v2 (SPEC-V2.md slice 1) serves the committed bundles build_v2.py
 // generates under v2/: manifest + per-theme css, one theme per
 // fetch instead of the whole catalogue. the hashed url is the one
 // properties link; its hash is sha256(style.css)[:12] and a wrong
 // hash 404s rather than serving different bytes under an immutable
-// header. the hashed file does not exist on disk on purpose — on
-// vercel the static filesystem wins over rewrites (the
-// /material.css precedent, verified live dec 15 2026), so a static
-// hashed file would shadow this router and lose the immutable
-// header. manifest + unhashed style.css DO exist on disk (the
-// generic preview host serves them statically), so vercel.json
-// carries matching headers for those two paths to keep the spec
-// cache policy whichever layer answers.
+// header. the hashed file does not exist on disk on purpose —
+// the static filesystem wins over rewrites (the /material.css
+// precedent), so a static hashed file would shadow this router
+// and lose the immutable header. manifest + unhashed style.css
+// DO exist on disk (the generic preview host serves them
+// statically), so vercel.json carries matching headers for those
+// two paths to keep the spec cache policy whichever layer
+// answers.
 
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';

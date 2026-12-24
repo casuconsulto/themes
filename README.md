@@ -131,8 +131,13 @@ under `/v1/` with the contract version pinned.
 - `selector/` — the shared component source, catalogue builder,
   boot snippet, vendored-fallback build.
 - `api/router.js` — the themes.casuconsulto.click catch-all
-  function; generates the component from definitions at request
-  time, edge-cached.
+  router, run on the box by the shim that replaced the old
+  serverless host (`vercel.json` is a legacy filename; its
+  rewrites/headers are the routing config the shim consumes).
+  generates the selector component from definitions at request
+  time. routes: selector, catalogue, boot snippet, material.css,
+  living-background, components registry, pet, healthz, and the
+  v2 bundles below — each also under `/v1/` where applicable.
 - `build_v2.py` + `v2/` — themes v2 slice 1 (`SPEC-V2.md`):
   per-theme directory bundles `v2/themes/<id>/{theme.json,style.css}`
   plus `v2/manifest.json`, generated from the same definitions and
@@ -140,11 +145,20 @@ under `/v1/` with the contract version pinned.
   serves `/v2/manifest.json` and `/v2/themes/<id>/style.<hash>.css`
   (immutable) so a page fetches one theme, not all 24. regenerate
   after any definition change: `python3 build_v2.py`.
-- `pet.js` / `pet-global.js` + `PET.md` — the shared pet: a small
-  animated ascii creature sites vendor and mount on a canvas,
-  theme-responsive. `PET-REGISTRY.md` / `pet-registry.json` catalog
-  its poses; `COMPONENTS.md` documents the global component
-  registry the pet and selector register into.
+- `pet.js` / `pet-global.js` + `PET.md` — the shared pet: tacitus
+  as a live ascii glyph-cloud, theme-responsive (every theme
+  changes glyph set, motion, accessory, or behaviour, not just
+  colour). sites vendor `pet.js` byte-identical and mount
+  `<canvas data-casu-pet>`, or take the corner mount with two
+  tags (`/v1/pet.js` + `/v1/pet-global.js`; options in the
+  `pet-global.js` header). `PET-REGISTRY.md` / `pet-registry.json`
+  hold the shared behaviour registry the web and desktop pets
+  both draw from; `PET-BATTERY.md` covers the state-battery
+  behaviour. `COMPONENTS.md` documents the global component
+  registry (`selector/components.mjs`, served at
+  `/v1/components.json` + `/v1/components.js`) the pet and
+  selector register into; settings persist in the
+  `casu-components` cookie.
 - `living-background.js` / `.css` — the animated background engine
   sites vendor next to their theme css (contract in `CONTRACT.md`).
 - `fonts/` — canonical subset font faces + generated `fonts.css`.

@@ -35,3 +35,10 @@ selector component rule is oz's, dec 15 2026;
 `adapters/hub-language.json` came from the dec 13 2026 rollout;
 `material.css` is the shared material renderer from dec 13 2026.
 see also `ROLLOUT-AUDIT-2026-12-13.md`.
+
+vercel hosting retired 2026-12-18: themes.casuconsulto.click is
+served from the box (caddy + shim running `api/router.js`);
+`vercel.json` remains as the legacy-named routing config the shim
+consumes. the gated ci preview-smoke job that deployed previews
+to vercel was removed 2026-12-24; deploys are deploy-budget
+driver channels (preview + service).
