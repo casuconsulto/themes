@@ -558,7 +558,8 @@
     'glyph-tail-flick': 'cat-tail-flick',
     'zoomies': 'cat-zoomies',
     'sit-and-stare': 'cat-stare',
-    'knock-toy': 'cat-knock-toy',
+    'knock-toy': 'bat-toy',
+    'cat-knock-toy': 'bat-toy',
     'sleep-curl': 'cat-sleep-curl' };
   /* toy-catch reactive (desktop parity): thrown toy he
      reaches = 70% catch at neutral battery, tilted by
@@ -935,8 +936,8 @@
     { id: 'cat-tail-flick', kind: 'cat', cat: 'tail', triggers: ['idle','click'], minClicks: 3, weight: 0.8, cooldown: 60000, dur: 1300, form: 'cat', movement: 'stay', affinity: { agitation: 1 } },
     { id: 'cat-zoomies', kind: 'cat', cat: 'zoomies', triggers: ['idle'], minClicks: 0, weight: 0.7, cooldown: 150000, dur: 2800, form: 'cat', movement: 'dart', affinity: { energy: 3, pace: 2 } },
     { id: 'cat-stare', kind: 'cat', cat: 'stare', triggers: ['idle'], minClicks: 0, weight: 0.7, cooldown: 160000, dur: 4200, form: 'cat', movement: 'stay', affinity: { calm: 1, glitch: 1 } },
-    { id: 'cat-knock-toy', kind: 'cat', cat: 'knock', triggers: ['idle'], minClicks: 0, weight: 0.8, cooldown: 110000, dur: 2200, form: 'cat', movement: 'approach-toy', affinity: { energy: 2, agitation: 1 } },
-    { id: 'cat-bat-cursor', kind: 'cat', cat: 'bat', triggers: ['idle'], minClicks: 0, weight: 0.9, cooldown: 100000, dur: 2400, form: 'cat', movement: 'pounce-cursor', affinity: { energy: 2, sparkle: 1 } },
+    { id: 'bat-toy', kind: 'cat', cat: 'knock', triggers: ['idle'], minClicks: 0, weight: 0.8, cooldown: 110000, dur: 2200, form: 'cat', movement: 'approach-toy', params: [{ key: 'strength', kind: 'number', min: 0, max: 100, default: 50, sampleMin: 5, sampleMax: 100 },{ key: 'angle', kind: 'angle', min: -30, max: 75, default: 25, sampleMin: 5, sampleMax: 50 }], affinity: { energy: 2, agitation: 1 } },
+    { id: 'cat-bat-cursor', kind: 'cat', cat: 'bat', triggers: ['idle'], minClicks: 0, weight: 2.2, cooldown: 45000, dur: 2400, form: 'cat', movement: 'pounce-cursor', affinity: { energy: 2, sparkle: 1 } },
     { id: 'cat-ear-twitch', kind: 'cat', cat: 'ear', triggers: ['idle'], minClicks: 0, weight: 1.2, cooldown: 45000, dur: 1600, form: 'cat', movement: 'stay', affinity: { calm: 1, sparkle: 1 } },
     { id: 'cat-sleep-curl', kind: 'cat', cat: 'sleep', triggers: ['idle'], minClicks: 0, weight: 0.7, cooldown: 240000, dur: 7500, durMin: 20000, durMax: 60000, form: 'cat', movement: 'stay', affinity: { droop: 3, calm: 1 } },
     { id: 'trackist-note', kind: 'glyph', glyph: '♪', pages: ['trackist'], triggers: ['click','idle','page'], minClicks: 0, weight: 1.6, cooldown: 45000, dur: 2600, form: 'any', movement: 'stay', affinity: { sparkle: 1 } },

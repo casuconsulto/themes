@@ -19,7 +19,16 @@ cat-perch (window furniture), examine-content (uia content).
 per act: id, kind, cat (cat acts), glyph/shape/pages,
 triggers, minClicks, weight, cooldownMs, durMs, durMinMs/
 durMaxMs where ranged, form, movement, affinity, outOfCage,
-invented (`tacitus` | `desktop` | absent), platforms.
+invented (`tacitus` | `desktop` | absent), platforms,
+params (parametric acts, oz dec 27 2026 slice 1): list of
+{key, kind, min, max, default, sampleMin?, sampleMax?};
+kind is an open set (number/integer/angle today), adapters
+refuse unknown kinds/keys and out-of-range values loudly.
+first parametric act: bat-toy(strength, angle), subsuming
+cat-knock-toy (legacy ids knock-toy and cat-knock-toy are
+aliases). desktop samples/pins/applies params; web emits
+them in BEHAVIORS but its sampler does not apply them yet
+-- named gap, not a fake.
 legacy aliases live in `aliases`, not as acts. value conflicts
 between the old registries and their resolutions are recorded
 in `conflicts` — read before retuning. headline: cat-act
@@ -91,6 +100,7 @@ becomes a parser/adapter over a vendored pet-registry.json.
 one registry entry + renderer work per platform that claims
 it. an act a platform cannot render stays out of its
 `platforms` list with a `platformNote` reason — named gap,
-never a fake. params beyond cooldown/duration (zoomies
-legs, examine taps) stay adapter-local until a second
-consumer needs them in the registry.
+never a fake. declared act params live in the registry
+(params, above); editor-only tuning params (zoomies legs,
+examine taps) stay adapter-local until a second consumer
+needs them.

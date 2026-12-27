@@ -51,6 +51,11 @@ function webEntry(act) {
   if (act.durMaxMs) e.durMax = act.durMaxMs;
   e.form = act.form;
   e.movement = act.movement;
+  /* parametric acts (oz dec 27 slice 1):
+     declared params ride along; desktop
+     samples/applies them, web sampler does
+     not yet (named gap, PET-REGISTRY.md) */
+  if (act.params) e.params = act.params;
   e.affinity = act.affinity;
   return e;
 }
