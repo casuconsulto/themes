@@ -53,6 +53,11 @@ desktop reads it; web ignores the field (no wrap modality on web
 yet) and cat-wrap is filtered out by platforms -- named gap, not
 a fake. cat-wrap visibility: weight 1.0, cooldown 45s, ~2% of the
 idle pool (~5.8 sightings/hour sometimes-mode at defaults).
+depth param (z modality, oz dec 28 slice 5): bat-toy /
+cat-zoomies / cat-loaf declare `depth` (-100 far ..
+100 near); desktop samples it as the act's z target /
+bat impulse z component. web emits the param but has
+no z modality yet -- named gap, not a fake.
 legacy aliases live in `aliases`, not as acts. value conflicts
 between the old registries and their resolutions are recorded
 in `conflicts` — read before retuning. headline: cat-act

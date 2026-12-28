@@ -788,8 +788,8 @@ test('cat repertoire mirrors desktop ids, editor-weighted (oz dec 19 14:46)', ()
     'cat-bat-cursor','cat-ear-twitch','cat-sleep-curl']);
   const batToy = cat.find(b => b.id === 'bat-toy');
   assert.deepEqual([...batToy.params].map(p => p.key),
-    ['strength', 'angle'],
-    'bat-toy declares strength/angle params');
+    ['strength', 'angle', 'depth'],
+    'bat-toy declares strength/angle/depth params');
   for (const b of cat) {
     assert.ok(Object.keys(b.affinity).length >= 1, b.id);
     assert.ok(b.triggers.includes('idle'), b.id);
