@@ -94,3 +94,19 @@ registry rides inside generated selector.js (vendored builds
 included), pet reads the cookie directly so vendored pet copies
 honour toggles without loading components.js. hosts may add the
 components.js tag for the runtime api; nothing requires it yet.
+
+## structural layer (harvest slice 1, 2026-12-28)
+
+same registry, second layer: structural components harvested
+from infra (census first, then harvest — spec
+component-registry-harvest). source: casu `src/components.js`,
+dispatch-registered with caps-like documentation (purpose /
+when / how / shadow / no-js form / data shape), SSR render
+functions, client markup contract identical.
+
+declared structural entries: `catalog-reader`, `unit-tabs`,
+`unit-section`, `status-language`, `search-filter`.
+progress/limits/rules components are build-not-harvest, later
+slices. hosted manifest extension when a second property
+consumes; until then casu module is source of truth for this
+layer and this file is the registry index.
