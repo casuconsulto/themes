@@ -8,14 +8,18 @@ material, they do not recolor a shared bitmap.
 
 ## source of truth
 
-`pet-registry.json` in this repo (themes). 61 acts: union of
-web (50) and desktop (59 core + cat-perch + examine-content).
-52 acts run on web; 9 are desktop-only, named with reasons in
+`pet-registry.json` in this repo (themes). 63 acts: union of
+web (50) and desktop (61 core + cat-perch + examine-content).
+52 acts run on web; 11 are desktop-only, named with reasons in
 `platformNote`, never faked on web: toy-carry (deferred, needs
 toy-possession state), viz-spectrum/scope/spectrogram/waveform
 (la.playa audio forms), keyboard-transform (physical typing),
 cat-perch (window furniture), examine-content (uia content),
-cat-wrap (desktop wrap/wall modality, oz dec 28 slice 3).
+cat-wrap (desktop wrap/wall modality, oz dec 28 slice 3),
+cat-fall + cat-climb (desktop gravity modality / room
+terrarium, oz dec 28 slice 4; sampled only while gravity
+is on, preview forces it; visibility budget weight
+1.2/1.0, cooldown 30s/45s).
 
 per act: id, kind, cat (cat acts), glyph/shape/pages,
 triggers, minClicks, weight, cooldownMs, durMs, durMinMs/
@@ -101,7 +105,7 @@ becomes a parser/adapter over a vendored pet-registry.json.
      owns it; do not treat as behavior change.
    - triggers/minClicks: registry values are desktop's own
      tuning already; IgnoreMinClicks doctrine unchanged.
-   - platforms: desktop runs all 60. cat-perch +
+   - platforms: desktop runs all 63. cat-perch +
      examine-content stop being module-declared special cases
      in data (still module-implemented); IsModuleDeclared can
      key off a registry flag if wanted — add `moduleDeclared`
