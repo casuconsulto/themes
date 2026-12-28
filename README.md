@@ -186,3 +186,13 @@ nothing is how recolorings happen. validation also gates contrast:
 `surface`, in the theme colors and in every palette's resolved
 colors — see "the contrast gate" in `schema.md`. pretty but
 unreadable is just abstract art with a login form.
+
+## glossary
+
+| term | meaning |
+|---|---|
+| casuconsulto | the org that owns these projects (and its domain) |
+| canonical | the public production hostname/address |
+| oz | the maintainer |
+| tacitus | the maintainer's AI agent |
+| la.* | modules of the local agent (the program on the maintainer's own machine) |
