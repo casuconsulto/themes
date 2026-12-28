@@ -110,3 +110,10 @@ progress/limits/rules components are build-not-harvest, later
 slices. hosted manifest extension when a second property
 consumes; until then casu module is source of truth for this
 layer and this file is the registry index.
+builders per presentation layer (slice 2, 2026-12-28): each
+structural component declares ssr (props -> markup), client
+(props -> live element/attrs), enhance (behavior wiring for
+markup in page; no-js base + enrichment as component property).
+dispatch `buildComponent(id, layer, arg)` in casu
+src/components.js; includable runtime via
+`clientRuntimeSource()` / `window.CasuComponentsEnhance`.
