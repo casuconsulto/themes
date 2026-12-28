@@ -8,13 +8,14 @@ material, they do not recolor a shared bitmap.
 
 ## source of truth
 
-`pet-registry.json` in this repo (themes). 60 acts: union of
-web (50) and desktop (58 core + cat-perch + examine-content).
-52 acts run on web; 8 are desktop-only, named with reasons in
+`pet-registry.json` in this repo (themes). 61 acts: union of
+web (50) and desktop (59 core + cat-perch + examine-content).
+52 acts run on web; 9 are desktop-only, named with reasons in
 `platformNote`, never faked on web: toy-carry (deferred, needs
 toy-possession state), viz-spectrum/scope/spectrogram/waveform
 (la.playa audio forms), keyboard-transform (physical typing),
-cat-perch (window furniture), examine-content (uia content).
+cat-perch (window furniture), examine-content (uia content),
+cat-wrap (desktop wrap/wall modality, oz dec 28 slice 3).
 
 per act: id, kind, cat (cat acts), glyph/shape/pages,
 triggers, minClicks, weight, cooldownMs, durMs, durMinMs/
@@ -41,6 +42,13 @@ cooldowns. visibility budget (oz dec 28): rarity by
 relative weight, cooldowns anti-repeat only (45s cap,
 60s long settled/viz); expected sightings/hour at
 defaults computable from the registry.
+edgePreference (wrap/wall modality, oz dec 28 slice 3): optional
+per-act bias (`wrap` | `parkour`) for the desktop edge-resolution
+roll -- preference biases, whim floor keeps every outcome nonzero.
+desktop reads it; web ignores the field (no wrap modality on web
+yet) and cat-wrap is filtered out by platforms -- named gap, not
+a fake. cat-wrap visibility: weight 1.0, cooldown 45s, ~2% of the
+idle pool (~5.8 sightings/hour sometimes-mode at defaults).
 legacy aliases live in `aliases`, not as acts. value conflicts
 between the old registries and their resolutions are recorded
 in `conflicts` — read before retuning. headline: cat-act

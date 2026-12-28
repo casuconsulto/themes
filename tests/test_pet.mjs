@@ -967,7 +967,7 @@ test('shared registry: pet.js block in sync, platforms filtered (oz dec 21)', as
   // aliases are not acts
   for (const alias of Object.keys(registry.aliases))
     assert.ok(!registry.acts.some(a => a.id === alias), alias);
-  assert.equal(registry.acts.length, 60);
+  assert.equal(registry.acts.length, 61);
 });
 
 test('pose falloff parity: soft edge, curled not ring, loaf not slab (oz dec 21)', () => {
