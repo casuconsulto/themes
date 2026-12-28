@@ -29,11 +29,23 @@ cat-knock-toy (legacy ids knock-toy and cat-knock-toy are
 aliases). desktop samples/pins/applies params; web emits
 them in BEHAVIORS but its sampler does not apply them yet
 -- named gap, not a fake.
+chains (parametric slice 2, oz dec 28 2026): top-level
+`chains` list -- steps (act, sampled param ranges,
+wait-condition, optional travel), weight/cooldownMs/
+triggers/form/affinity/platforms, optional chain params
+and loopFrom/loopCountParam. desktop samples/dispatches
+chains (self-rally, wind-down, zoomie-lap); web ignores
+the section -- named gap, not a fake. cooldowns gate
+sampling entry only, chain steps never consume act
+cooldowns. visibility budget (oz dec 28): rarity by
+relative weight, cooldowns anti-repeat only (45s cap,
+60s long settled/viz); expected sightings/hour at
+defaults computable from the registry.
 legacy aliases live in `aliases`, not as acts. value conflicts
 between the old registries and their resolutions are recorded
 in `conflicts` — read before retuning. headline: cat-act
 tuning is desktop's resident-companion values everywhere now
-(long cooldowns, idle-only); web cat acts got rarer on purpose.
+(idle-only; cooldowns capped by the dec 28 visibility budget).
 
 ## web adapter (done dec 21)
 
