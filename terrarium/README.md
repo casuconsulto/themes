@@ -80,3 +80,23 @@ pool claims, sightings budget, contact hit/whiff/depth-plane,
 z couplings + gait interpolation, wrap/edge-roll whim floor,
 toy soft-gravity settle + wrap, intercept prediction,
 registry-data sync pin.
+
+## dec 29 facing/uncanny/activity pass (oz live feedback)
+
+- facing was inverted (canonical density cat faces left;
+  terrarium mirrored it the wrong way): moved right, looked
+  left. face is now continuous, turns ease through a squeeze,
+  act targets (toy/cursor/guest) steer facing, z drift holds it.
+- zoomies ran in place flipping facing: toroidal point target
+  + edge outcome looping against moveToward at the wall.
+  directional run now, edge outcome retargets/latches.
+- uncanny: no eyes was the big one (embed cat has gaze eye
+  holes + blink; terrarium had a faceless blob). eyes/gaze/
+  blink added, paw fore-aft swing + bob + lean (was sliding),
+  stable per-cell colour (was chromatic boiling), slower glyph
+  shuffle, lower interior saturation, raised paw on head side.
+- scale/activity/z: baseline 150→102px in the 960 room,
+  horizon swing 76→128px, speed/density couplings widened,
+  shadow grounding + z occlusion vs shelf objects, locomotion
+  sampling bias + idle stroll (movement duty cycle ~13%→~69%
+  estimated; registry weights untouched).

@@ -15,8 +15,11 @@ var rng = Math.random;
 var GLYPHS = ' .·:;+*x%#@';
 var COLORS = ['#39ff7a', '#ff4fd8', '#38e1ff', '#cfe8d8'];
 
-var cat = { x: 300, y: FLOOR - 60, z: 0, vx: 0, vy: 0, vz: 0,
-  facing: 1, pose: 'stare', phase: 0, grounded: true, squash: 0 };
+var CAT_SIZE = 102; /* baseline vs 960x600 room: inhabits it,
+  z range has somewhere to go (oz dec 29: started huge) */
+var cat = { x: 300, y: FLOOR - 44, z: 0, vx: 0, vy: 0, vz: 0,
+  facing: 1, face: 1, pose: 'stare', phase: 0, grounded: true,
+  squash: 0, edgeLatch: 0, blinkAt: 0 };
 var toy = { x: 620, y: FLOOR - 14, z: 0, vx: 0, vy: 0, vz: 0,
   held: false, resting: 'floor' };
 var guest = { x: 480, y: FLOOR - 40, z: 0.2, vx: 0, vy: 0, on: false };
@@ -36,9 +39,14 @@ var drag = null, attract = null, lastPoke = 0;
 function surfById(id) {
   return C.SURFACES.find(function (s) { return s.id === id; });
 }
+function groundOffset() { return 42 * C.depthScale(cat.z); }
 function catGroundY() {
-  var s = C.surfaceUnder(cat.x, cat.y + 55, cat.z);
+  var s = C.surfaceUnder(cat.x, cat.y + groundOffset(), cat.z);
   return s ? s.y : FLOOR;
+}
+function faceTarget(dx) {
+  var d = C.desiredFacing(null, dx);
+  if (d) cat.facing = d;
 }
 function setHud() {
   var what = chain ? 'chain: ' + chain.def.id :
@@ -65,11 +73,17 @@ function startAct(sample, now, inChain) {
   if (def.id === 'cat-zoomies' || def.id === 'comet' ||
       def.id === 'zoom-chase' || def.id === 'cat-wrap') {
     act.dir = rng() < 0.5 ? -1 : 1;
-    act.target = { x: C.wrapX(cat.x + act.dir * (500 + rng() * 700)),
-      y: settings.gravity ? catGroundY() - 55 : 140 + rng() * 340,
+    if (def.id === 'cat-wrap') act.dir = cat.x < W / 2 ? -1 : 1;
+    /* directional run, not a toroidal point target */
+    act.run = { x: cat.x, dir: act.dir, speed: 720,
+      distLeft: 620 + rng() * 900, edgeLatch: 0,
+      forceWrap: def.id === 'cat-wrap' };
+    act.target = { x: cat.x,
+      y: settings.gravity ? catGroundY() - groundOffset() :
+        140 + rng() * 340,
       z: settings.depth && act.params.depth != null ?
         act.params.depth / 100 : cat.z };
-    if (def.id === 'cat-wrap') act.dir = cat.x < W / 2 ? -1 : 1;
+    cat.facing = act.dir;
   }
   if (def.movement === 'dart' && !act.target)
     act.target = { x: rng() * W, y: 120 + rng() * 360, z: cat.z };
@@ -82,7 +96,7 @@ function startAct(sample, now, inChain) {
       return s.y < cat.y && s.id !== 'floor';
     }).sort(function (a, b) { return b.y - a.y; })[0];
     if (above) act.target = { x: (above.x1 + above.x2) / 2,
-      y: above.y - 55, z: above.z };
+      y: above.y - groundOffset(), z: above.z };
   }
   if (def.id === 'cat-loaf' && settings.depth)
     cat.vz = ((act.params.depth != null ? act.params.depth : 100) / 100
@@ -104,7 +118,16 @@ function ringReact(def) {
 function endAct(now) {
   act = null;
   if (chain) { advanceChain(now); return; }
-  idleAt = now + (settings.reduced ? 6000 : 2500 + rng() * 6500);
+  idleAt = now + (settings.reduced ? 5000 : 1400 + rng() * 2200);
+  /* idle pause is a stroll, not a freeze: wander to a new
+     spot/surface while the next act brews */
+  if (!settings.reduced && rng() < 0.75) {
+    var surf = C.SURFACES[(rng() * C.SURFACES.length) | 0];
+    attract = { x: surf.x1 + rng() * (surf.x2 - surf.x1),
+      y: settings.gravity ? surf.y - groundOffset() :
+        140 + rng() * 340,
+      z: settings.depth ? surf.z : cat.z };
+  }
   cat.pose = 'stare';
   setHud();
 }
@@ -136,7 +159,7 @@ function advanceChain(now) {
   startAct({ def: def, params: params }, now, true);
   if (chain.travel === 'intercept') {
     var hit = C.predictIntercept(toy, { gravity: settings.gravity });
-    act.target = { x: hit.x, y: Math.min(hit.y, FLOOR - 55), z: hit.z };
+    act.target = { x: hit.x, y: Math.min(hit.y, FLOOR - groundOffset()), z: hit.z };
     act.intercept = true;
   }
 }
@@ -155,7 +178,7 @@ function moveToward(target, speed, dt) {
     cat.vx = dx / dist * Math.min(sp, dist / Math.max(dt, 0.001));
     if (!settings.gravity || !cat.grounded || dy < -30)
       cat.vy = dy / dist * sp * 0.8;
-    if (Math.abs(dx) > 6) cat.facing = dx > 0 ? 1 : -1;
+    faceTarget(dx);
   } else { cat.vx *= 0.8; }
   cat.vz = C.clamp(dz * 1.6, -0.9, 0.9);
   return dist;
@@ -164,6 +187,8 @@ function stepCat(dt, now) {
   var p = act ? C.clamp01((now - act.start) / act.dur) : 0;
   if (drag && drag.what === 'cat') {
     cat.x = drag.x; cat.y = drag.y; cat.vx = drag.vx; cat.vy = drag.vy;
+    var dd = C.desiredFacing(drag.vx, null);
+    if (dd) cat.facing = dd;
   } else if (act) {
     stepAct(dt, now, p);
   } else if (attract) {
@@ -176,15 +201,16 @@ function stepCat(dt, now) {
   }
   /* gravity / ground */
   if (settings.gravity && !(drag && drag.what === 'cat')) {
-    var ground = catGroundY() - 55;
+    var ground = catGroundY() - groundOffset();
     if (cat.y < ground - 2) {
       cat.vy += 1500 * dt; cat.grounded = false;
     } else if (cat.vy >= 0) {
       if (!cat.grounded && cat.vy > 260) cat.squash = 1;
       cat.y = ground; cat.vy = 0; cat.grounded = true;
     }
-    if (cat.grounded && act && act.target && act.target.y < ground - 90 &&
-        Math.abs(C.toroidalDelta(cat.x, act.target.x)) < 90) {
+    var jumpT = act && act.target ? act.target : attract;
+    if (cat.grounded && jumpT && jumpT.y < ground - 90 &&
+        Math.abs(C.toroidalDelta(cat.x, jumpT.x)) < 90) {
       cat.vy = -760; cat.grounded = false; /* jump/climb ascent */
     }
   } else {
@@ -196,24 +222,39 @@ function stepCat(dt, now) {
   cat.x += cat.vx * dt; cat.y += cat.vy * dt;
   cat.z = settings.depth ? C.clamp(cat.z + cat.vz * dt, -1, 1) :
     C.lerp(cat.z, 0, dt * 2);
-  if (cat.x < 0 || cat.x >= W) {
+  cat.edgeLatch = Math.max(0, cat.edgeLatch - dt);
+  if ((cat.x < 0 || cat.x >= W) && !(act && act.run)) {
     var pref = act && act.def.edgePreference;
-    var outcome = settings.reduced ? 'parkour' :
+    var outcome = settings.reduced || cat.edgeLatch > 0 ? 'wrap' :
       C.edgeRoll(pref, rng);
     if (outcome === 'wrap' || (act && act.def.id === 'cat-wrap')) {
-      cat.x = C.wrapX(cat.x); /* momentum kept, split-body drawn */
+      cat.x = C.wrapX(cat.x); /* momentum kept, facing kept */
     } else if (outcome === 'parkour') {
-      cat.x = C.clamp(cat.x, 30, W - 30);
+      cat.x = C.clamp(cat.x, 34, W - 34);
       cat.vx = -cat.vx * 0.9; cat.facing = cat.vx > 0 ? 1 : -1;
+      cat.edgeLatch = 0.6;
+      if (act && act.target) /* retarget inward: no wall loop */
+        act.target.x = C.clamp(act.target.x, 120, W - 120);
       if (settings.gravity) cat.vy = -420;
     } else if (outcome === 'cling') {
       cat.x = cat.x < 0 ? 34 : W - 34; cat.vx = 0;
+      cat.facing = cat.x < W / 2 ? 1 : -1; cat.edgeLatch = 0.6;
       cat.pose = 'climb';
     } else { /* wall-run */
       cat.x = cat.x < 0 ? 40 : W - 40;
+      cat.facing = cat.x < W / 2 ? 1 : -1; cat.edgeLatch = 0.6;
       cat.vy = (rng() < 0.5 ? -1 : 1) * 300; cat.vx = 0;
     }
   }
+  /* facing eases toward desired; movement backs it up when
+     no act target is steering (never during z-only drift:
+     desired holds, face holds) */
+  if (!act || !act.run) {
+    var mv = C.desiredFacing(cat.vx, null);
+    if (mv && Math.abs(cat.vx) > 90) cat.facing = mv;
+  }
+  cat.face = C.faceToward(cat.face, cat.facing,
+    settings.reduced ? dt * 3 : dt);
   cat.phase += dt * (0.6 + Math.hypot(cat.vx, cat.vy) / 260 +
     Math.abs(cat.vz) * 1.4);
   cat.squash = Math.max(0, cat.squash - dt * 5);
@@ -221,7 +262,7 @@ function stepCat(dt, now) {
   knockables.forEach(function (k) {
     if (k.fallen) return;
     var s = surfById(k.surf);
-    if (Math.abs(cat.x - k.x) < 46 && Math.abs(cat.y + 55 - s.y) < 70 &&
+    if (Math.abs(cat.x - k.x) < 46 && Math.abs(cat.y + groundOffset() - s.y) < 70 &&
         Math.hypot(cat.vx, cat.vy) > 190) {
       k.fallen = true; k.y = s.y - 16; k.vy = 0;
     }
@@ -232,14 +273,17 @@ function stepAct(dt, now, p) {
   var done = p >= 1;
   if (def.id === 'bat-toy' || def.id === 'toy-fling' ||
       def.id === 'hub-toy-showoff' || def.id === 'toy-catch') {
-    var near = moveToward({ x: toy.x - cat.facing * 58,
-      y: toy.y - 30, z: toy.z }, 340, dt);
+    var toyDx = C.toroidalDelta(cat.x, toy.x);
+    faceTarget(toyDx);
+    var side = toyDx >= 0 ? 1 : -1;
+    var near = moveToward({ x: toy.x - side * 52,
+      y: toy.y - 26, z: toy.z }, 380, dt);
     if (near < 90 && !act.swung) {
       act.swingAt = now; act.swung = true; cat.pose = 'knock';
     }
     if (act.swung && !act.contacted && now - act.swingAt > 260) {
       act.contacted = true;
-      var paw = { x: cat.x + cat.facing * 52, y: cat.y + 26, z: cat.z };
+      var paw = { x: cat.x + cat.facing * 46, y: cat.y + 22, z: cat.z };
       var hit = C.batContact(paw, toy, act.params);
       if (hit.hit) {
         toy.vx = hit.vx; toy.vy = hit.vy; toy.vz = hit.vz;
@@ -249,8 +293,10 @@ function stepAct(dt, now, p) {
     if (act.contacted && now - act.swingAt > 700) done = true;
     if (now - act.start > 6000) done = true; /* approach cap */
   } else if (def.id === 'cat-bat-cursor' || def.id === 'cat-poke-cursor') {
-    moveToward({ x: cursor.x - cat.facing * 70, y: cursor.y, z: cat.z },
-      380, dt);
+    var curDx = C.toroidalDelta(cat.x, cursor.x);
+    faceTarget(curDx);
+    moveToward({ x: cursor.x - (curDx >= 0 ? 1 : -1) * 62,
+      y: cursor.y, z: cat.z }, 400, dt);
     if (p > 0.45 && !act.swung) {
       act.swung = true; ring.burst = 1;
       cursor.wobble = 1;
@@ -260,13 +306,40 @@ function stepAct(dt, now, p) {
       def.movement === 'approach-retreat-cursor') {
     var tx = def.movement === 'arc-cursor' ?
       cursor.x + Math.cos(p * Math.PI * 2) * 110 : cursor.x - 90;
-    moveToward({ x: tx, y: cursor.y, z: cat.z }, 320, dt);
+    faceTarget(C.toroidalDelta(cat.x, cursor.x));
+    moveToward({ x: tx, y: cursor.y, z: cat.z }, 340, dt);
+  } else if (act.run) {
+    var run = act.run;
+    run.x = cat.x;
+    run.speed = 720 * C.depthScale(cat.z) *
+      (settings.reduced ? 0.4 : 1);
+    var edge = C.zoomStep(run, dt);
+    if (edge === 'edge') {
+      var outcome = settings.reduced ? 'parkour' :
+        C.edgeRoll(def.edgePreference, rng);
+      if (outcome === 'wrap') C.applyEdge(run, 'wrap');
+      else {
+        C.applyEdge(run, outcome);
+        if (outcome === 'cling') cat.pose = 'climb';
+        if (outcome === 'wall-run')
+          cat.vy = (rng() < 0.5 ? -1 : 1) * 300;
+        if (outcome === 'parkour' && settings.gravity)
+          cat.vy = -420;
+      }
+    }
+    cat.vx = run.dir * run.speed;
+    cat.x = run.x - cat.vx * dt; /* stepCat integrates to run.x */
+    cat.facing = run.dir;
+    if (settings.depth)
+      cat.vz = C.clamp((act.target.z - cat.z) * 1.6, -0.9, 0.9);
+    if (!settings.gravity)
+      cat.vy = C.clamp((act.target.y - cat.y) * 3, -320, 320);
+    if (run.distLeft <= 0) done = true;
   } else if (act.target) {
-    var speed = def.id === 'cat-zoomies' || def.id === 'comet' ? 720 : 380;
-    var d = moveToward(act.target, speed, dt);
+    var d = moveToward(act.target, 400, dt);
     if (act.intercept && chain && chain.wait === 'toy-at-intercept' &&
         Math.abs(C.toroidalDelta(cat.x, toy.x)) < 120) done = true;
-    if (d < 26 && def.id !== 'cat-zoomies') done = true;
+    if (d < 26) done = true;
   } else {
     cat.vx *= Math.pow(0.05, dt);
     if (!settings.gravity) cat.vy *= Math.pow(0.05, dt);
@@ -299,7 +372,7 @@ function drawRoom(now) {
       }
     }
   C.SURFACES.forEach(function (s) {
-    var y = s.y + C.horizonY(s.z) * 0.4;
+    var y = s.y + C.horizonY(s.z);
     var shade = 0.35 + (s.z + 1) * 0.3;
     ctx.strokeStyle = 'rgba(110,231,160,' + shade + ')';
     ctx.lineWidth = s.id === 'floor' ? 3 : 2 + s.z;
@@ -316,7 +389,7 @@ function drawRoom(now) {
   });
   knockables.forEach(function (k) {
     var s = surfById(k.surf);
-    var y = k.fallen ? k.y : s.y - 16 + C.horizonY(s.z) * 0.4;
+    var y = k.fallen ? k.y : s.y - 16 + C.horizonY(s.z);
     ctx.font = '20px ui-monospace, monospace';
     ctx.fillStyle = k.fallen ? '#7fae8f' : '#ffd166';
     ctx.fillText(k.glyph, k.x - 8, y + 6);
@@ -326,13 +399,31 @@ function drawRoom(now) {
 }
 function drawCatAt(cx, now) {
   var scale = C.depthScale(cat.z);
-  var size = 150 * scale;
-  var cy = cat.y + C.horizonY(cat.z);
+  var size = CAT_SIZE * scale;
+  var speed = Math.hypot(cat.vx, cat.vy);
+  var bob = settings.reduced ? 0 :
+    Math.abs(Math.sin(cat.phase * Math.PI * 6)) *
+    Math.min(7, speed / 90) * scale;
+  var cy = cat.y + C.horizonY(cat.z) - bob;
   var cols = C.glyphCols(cat.z), rows = Math.round(cols * 0.72);
   var cell = size / cols;
   var gait = C.gaitWeights(cat.vx, cat.vy, cat.vz * 420);
-  var t = settings.reduced ? 0 : (now / 120) | 0;
-  ctx.font = 'bold ' + Math.max(7, cell * 1.15) +
+  var lean = C.clamp(cat.vx / 2600, -0.22, 0.22);
+  var t = settings.reduced ? 0 : (now / 260) | 0;
+  /* gaze: toy when moving, else cursor/guest, else ahead.
+     blink: brief, periodic; sleep/loaf mostly shut. */
+  var gazeTx = cat.facing * 0.5, gazeTy = 0;
+  var look = Math.hypot(toy.vx, toy.vy) > 60 ? toy :
+    (guest.on ? guest : cursor);
+  if (look.x > -100) {
+    gazeTx = C.clamp(C.toroidalDelta(cat.x, look.x) / 320, -1, 1);
+    gazeTy = C.clamp((look.y - cat.y) / 320, -1, 1);
+  }
+  var blink = cat.pose === 'sleep-curl' ||
+    (cat.pose === 'loaf' && Math.sin(now / 900) > -0.2) ||
+    (!settings.reduced && (now % 3400) > 3260);
+  var eyes = blink ? [] : C.eyePositions(cat.pose, gait, cat.face);
+  ctx.font = 'bold ' + Math.max(6, cell * 1.15) +
     'px ui-monospace, monospace';
   ctx.textAlign = 'center';
   var squashY = 1 - cat.squash * 0.25;
@@ -340,25 +431,60 @@ function drawCatAt(cx, now) {
     for (var j = 0; j < rows; j++) {
       var nx = (i / (cols - 1)) * 2 - 1;
       var ny = (j / (rows - 1)) * 2 - 1;
-      var d = C.catDensity(nx, ny, cat.pose, cat.phase, gait, cat.facing);
+      var d = C.catDensity(nx, ny, cat.pose, cat.phase, gait,
+        cat.face, { lean: lean });
       if (d < 0.16) continue;
+      var eyeHole = false;
+      for (var e = 0; e < eyes.length; e++) {
+        var ex = eyes[e].x + gazeTx * 0.045;
+        var ey = eyes[e].y + gazeTy * 0.04;
+        if (Math.hypot(nx - ex, (ny - ey) * 1.25) < eyes[e].r * 0.62)
+          eyeHole = true;
+      }
+      if (eyeHole) continue;
       var shuf = hash(i, j, t);
       if (shuf > d + 0.25) continue;
       var gi = 2 + Math.min(GLYPHS.length - 3,
         (d * (GLYPHS.length - 2)) | 0);
-      ctx.fillStyle = COLORS[(i + j + ((shuf * 7) | 0)) % 3 === 0 ? 1 :
-        (i * 3 + j) % 5 === 0 ? 2 : 0];
+      /* colour stable per cell: chromatic boiling read uncanny */
+      var accent = hash(i, j, 0);
+      ctx.fillStyle = accent > 0.93 ? COLORS[1] :
+        accent > 0.86 ? COLORS[2] : COLORS[0];
       ctx.globalAlpha = 0.35 + d * 0.65;
       ctx.fillText(GLYPHS[gi], cx + nx * size / 2,
         cy + ny * size / 2 * squashY);
     }
+  /* eye dots in the holes */
+  if (!blink) {
+    ctx.fillStyle = '#dfffe9';
+    eyes.forEach(function (e) {
+      ctx.beginPath();
+      ctx.arc(cx + (e.x + gazeTx * 0.045) * size / 2,
+        cy + (e.y + gazeTy * 0.04) * size / 2 * squashY,
+        Math.max(1.6, size * 0.016), 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
   ctx.globalAlpha = 1; ctx.textAlign = 'left';
+}
+function drawShadow() {
+  var gy = catGroundY() + C.horizonY(cat.z);
+  var h = Math.max(0, gy - (cat.y + C.horizonY(cat.z) +
+    groundOffset()));
+  var scale = C.depthScale(cat.z);
+  ctx.fillStyle = 'rgba(0,0,0,' +
+    C.clamp(0.42 - h / 700, 0.08, 0.42) + ')';
+  ctx.beginPath();
+  ctx.ellipse(cat.x, gy + 3,
+    34 * scale * C.clamp(1 - h / 900, 0.5, 1), 6 * scale,
+    0, 0, Math.PI * 2);
+  ctx.fill();
 }
 function drawRing(now) {
   if (!settings.ring || ring.form === 'off') return;
   var scale = C.depthScale(cat.z);
   var cx = cat.x, cy = cat.y + C.horizonY(cat.z);
-  var base = 96 * scale * (1 + ring.burst * 0.5);
+  var base = 68 * scale * (1 + ring.burst * 0.5);
   if (cat.pose === 'loaf' || cat.pose === 'sleep-curl') base *= 0.72;
   var n = 26, t = settings.reduced ? 0 : now / 1000;
   ctx.font = '13px ui-monospace, monospace'; ctx.textAlign = 'center';
@@ -445,7 +571,7 @@ canvas.addEventListener('pointerdown', function (ev) {
     drag = { what: 'cat', x: p.x, y: p.y, vx: 0, vy: 0, moved: 0 };
   } else {
     attract = { x: p.x, y: settings.gravity ?
-      catGroundY() - 55 : p.y, z: cat.z };
+      catGroundY() - groundOffset() : p.y, z: cat.z };
   }
 });
 canvas.addEventListener('pointerup', function (ev) {
@@ -526,7 +652,18 @@ function frame(now) {
   /* sampler */
   if (!act && !chain && now >= idleAt && !drag) {
     var sample = C.sampleIdle(REG, state, now, rng,
-      { gravity: settings.gravity });
+      { gravity: settings.gravity,
+        /* living game: locomotion bias, registry weights
+           untouched (oz dec 29: ain't moving much) */
+        weightMul: function (def) {
+          if (def.id === 'cat-zoomies' || def.id === 'comet' ||
+              def.id === 'cat-wrap' || def.id === 'cat-climb' ||
+              def.id === 'cat-fall') return 3.2;
+          if (def.movement && def.movement !== 'stay') return 2.8;
+          if (def.id === 'bat-toy' || def.id === 'self-rally')
+            return 1.6;
+          return 0.55;
+        } });
     if (sample) {
       if (sample.kind === 'chain') startChain(sample, now);
       else startAct(sample, now, false);
@@ -556,12 +693,17 @@ function frame(now) {
     }
   });
   drawRoom(now);
+  drawShadow();
   drawRing(now);
+  /* occlusion by z: far cat passes behind shelf objects,
+     near cat in front (depth as place, not just size) */
+  var farCat = cat.z < -0.18;
+  if (farCat) drawCatAt(cat.x, now);
   drawToy();
   drawGuest(now);
-  drawCatAt(cat.x, now);
+  if (!farCat) drawCatAt(cat.x, now);
   /* split-body: mirror copy while straddling an edge */
-  var half = 80 * C.depthScale(cat.z);
+  var half = 56 * C.depthScale(cat.z);
   if (cat.x < half) drawCatAt(cat.x + W, now);
   if (cat.x > W - half) drawCatAt(cat.x - W, now);
   if (now - hudAt > 600) { hudAt = now; setHud(); }

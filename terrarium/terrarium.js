@@ -53,14 +53,19 @@ function idlePool(registry, opts) {
 /* cooldowns gate sampling entry only. chain steps never check
    or consume act cooldowns (spec, oz dec 28). */
 function sampleIdle(registry, state, now, rng, opts) {
+  opts = opts || {};
   var pool = idlePool(registry, opts).filter(function (e) {
     return (state.cooldownUntil[e.def.id] || 0) <= now;
   });
   if (!pool.length) return null;
-  var total = pool.reduce(function (s, e) { return s + e.def.weight; }, 0);
+  var wOf = function (e) {
+    return e.def.weight * (opts && opts.weightMul ?
+      opts.weightMul(e.def) : 1);
+  };
+  var total = pool.reduce(function (s, e) { return s + wOf(e); }, 0);
   var roll = rng() * total, pick = pool[pool.length - 1];
   for (var i = 0; i < pool.length; i++) {
-    roll -= pool[i].def.weight;
+    roll -= wOf(pool[i]);
     if (roll <= 0) { pick = pool[i]; break; }
   }
   state.cooldownUntil[pick.def.id] = now + (pick.def.cooldownMs || 0);
@@ -87,9 +92,9 @@ function sightingsPerHour(registry, opts) {
 }
 
 /* ---------- z modality ---------- */
-function depthScale(z) { return clamp(Math.exp(0.5 * z), 0.55, 1.65); }
-function horizonY(z) { return -z * 38; } /* far rises, near sinks */
-function glyphCols(z) { return Math.round(lerp(34, 22, (z + 1) / 2)); }
+function depthScale(z) { return clamp(Math.exp(0.62 * z), 0.5, 1.8); }
+function horizonY(z) { return -z * 64; } /* far rises, near sinks: 128px across z range, comparable to shelf spacing so depth reads as place, not size (oz dec 29) */
+function glyphCols(z) { return Math.round(lerp(30, 19, (z + 1) / 2)); }
 /* gait blend by direction vector: lateral / +z / -z weights */
 function gaitWeights(vx, vy, vz) {
   var lat = Math.hypot(vx, vy), z = Math.abs(vz);
@@ -209,6 +214,52 @@ function predictIntercept(toy, opts) {
   return best || { x: sim.x, y: sim.y, z: sim.z, t: 4 };
 }
 
+/* ---------- facing ----------
+   canonical density cat faces LEFT (head at -x, tail at +x,
+   same as pet.js formDensity). facing=+1 means looking
+   right, so render mirrors canonical. slice-1 terrarium had
+   this inverted: moved right, looked left (oz dec 29).
+   face is continuous -1..1; turns ease through a squeeze
+   (mid-turn reads as rotating, not a mirror snap). */
+function desiredFacing(vx, targetDx) {
+  if (targetDx != null && Math.abs(targetDx) > 4)
+    return targetDx > 0 ? 1 : -1;
+  if (vx != null && Math.abs(vx) > 24) return vx > 0 ? 1 : -1;
+  return 0; /* hold current */
+}
+function faceToward(face, desired, dt) {
+  if (!desired) return face;
+  var step = clamp(desired - face, -dt * 7, dt * 7);
+  return clamp(face + step, -1, 1);
+}
+/* directional acts (zoomies/comet/wrap): run a direction for
+   a distance, never a toroidal point target — a point more
+   than W/2 away unwraps to the opposite direction, and an
+   edge outcome that doesn't retarget loops against
+   moveToward at the wall (run in place, facing flips,
+   oz dec 29). edge latch: non-wrap outcome flips run dir
+   and suppresses re-roll while leaving the wall. */
+function zoomStep(run, dt) {
+  /* run: {x, dir, speed, distLeft, edgeLatch} */
+  var dx = run.dir * run.speed * dt;
+  run.x += dx; run.distLeft -= Math.abs(dx);
+  run.edgeLatch = Math.max(0, (run.edgeLatch || 0) - dt);
+  var outcome = null;
+  if (run.x < 0 || run.x >= W) {
+    if (run.forceWrap || run.edgeLatch > 0) {
+      run.x = wrapX(run.x); outcome = 'wrap';
+    } else outcome = 'edge'; /* caller rolls, then applyEdge */
+  }
+  return outcome;
+}
+function applyEdge(run, outcome) {
+  if (outcome === 'wrap') { run.x = wrapX(run.x); return run; }
+  run.dir = run.x < W / 2 ? 1 : -1; /* rebound inward */
+  run.x = clamp(run.x, 34, W - 34);
+  run.edgeLatch = 0.6;
+  return run;
+}
+
 /* ---------- cat density (web form, paws defined) ---------- */
 function ellipseD(nx, ny, cx, cy, rx, ry) {
   var q = Math.sqrt(Math.pow((nx - cx) / rx, 2) +
@@ -229,11 +280,17 @@ function triD(nx, ny, cx, cy, w, h) {
 /* pose + gait: toward = head/paws reach viewer, pitch forward,
    glyph flow outward; away = rump/tail read, head smaller,
    pitch back. blended by gait weights, never a hard cut. */
-function catDensity(nx, ny, pose, phase, gait, facing) {
+function catDensity(nx, ny, pose, phase, gait, facing, opts) {
   phase = phase || 0; gait = gait || { lateral: 1, toward: 0, away: 0 };
-  var x = nx * (facing < 0 ? -1 : 1);
+  opts = opts || {};
+  /* canonical faces left: facing +1 (right) mirrors; |face|<1
+     mid-turn squeezes horizontally so the turn reads as
+     rotation. lean shears into lateral movement. */
+  var f = clamp(facing == null ? 1 : facing, -1, 1);
+  var squeeze = 0.45 + 0.55 * Math.abs(f);
+  var x = -nx * (f < 0 ? -1 : 1) / squeeze;
   var pitch = (gait.toward - gait.away) * 0.16;
-  x += ny * pitch;
+  x += ny * (pitch + (opts.lean || 0) * (f < 0 ? -1 : 1));
   if (pose === 'sleep-curl') {
     var r = Math.hypot(x, ny + 0.02);
     var ring = clamp01((0.21 - Math.abs(r - 0.44)) /
@@ -244,7 +301,7 @@ function catDensity(nx, ny, pose, phase, gait, facing) {
       segD(x, ny, -0.52, 0.28, 0.18, 0.10, 0.07));
     return clamp01(d0 * 0.92 * (1 - 0.30 * clamp01((r - 0.55) / 0.5)));
   }
-  var bw = 0.68, bh = 0.42, by = 0.34, hx = -0.08, hy = -0.28, hr = 0.38;
+  var bw = 0.68, bh = 0.42, by = 0.34, hx = -0.08, hy = -0.28, hr = 0.34;
   var earH = 0.34, pawY = 0.78;
   if (pose === 'loaf') { bw = 0.74; bh = 0.36; by = 0.42; hy = -0.18; earH = 0.26; }
   if (pose === 'bat' || pose === 'knock') { hx = -0.16; hy = -0.32; earH = 0.38; }
@@ -270,21 +327,28 @@ function catDensity(nx, ny, pose, phase, gait, facing) {
   } else {
     var sway = Math.sin(phase * Math.PI * 8) * 0.10;
     var tailUp = 0.62 + gait.away * 0.25;
-    d = Math.max(d, segD(x, ny, 0.58, 0.48, 0.88, -0.05, 0.10));
-    d = Math.max(d, segD(x, ny, 0.88, -0.05, 0.78 + sway, -tailUp, 0.09));
+    d = Math.max(d, segD(x, ny, 0.52, 0.50, 0.88, -0.05, 0.125));
+    d = Math.max(d, segD(x, ny, 0.88, -0.05, 0.78 + sway, -tailUp, 0.11));
   }
   if (pose !== 'loaf') {
     var step = Math.sin(phase * Math.PI * 6);
-    var liftL = Math.abs(step) * 0.16 * gait.lateral +
+    var liftL = Math.abs(step) * 0.18 * gait.lateral +
       Math.abs(step) * 0.10 * gait.toward;
-    var liftR = Math.abs(Math.cos(phase * Math.PI * 6)) * 0.16 * gait.lateral;
+    var liftR = Math.abs(Math.cos(phase * Math.PI * 6)) * 0.18 * gait.lateral;
+    /* fore-aft swing, not lift-only: lift-only paws under a
+       translating body read as sliding (uncanny, oz dec 29) */
+    var swing = step * 0.14 * gait.lateral;
     var ext = pose === 'stretch' ? -0.28 : 0;
     var raise = (pose === 'poke' || pose === 'knock' || pose === 'bat') ?
       0.30 + Math.abs(Math.sin(phase * Math.PI * 4)) * 0.38 : 0;
-    var pawR = 0.16 * (1 + gait.toward * 0.5);
-    d = Math.max(d, ellipseD(x, ny, -0.34 + ext, pawY - liftL, 0.17, 0.12));
+    var pawR = 0.19 * (1 + gait.toward * 0.5);
+    d = Math.max(d, ellipseD(x, ny, -0.36 + ext + swing,
+      pawY + 0.04 - liftL, 0.19, 0.13));
+    /* raised paw on the head side, out past the body edge:
+       batting paw must be the front paw, toward the target */
     d = Math.max(d, ellipseD(x, ny,
-      raise > 0 ? 0.46 : 0.02, pawY - liftR - raise, pawR, 0.12));
+      raise > 0 ? -0.54 : 0.06 - swing, pawY + 0.04 - liftR - raise,
+      pawR, 0.13));
     if (gait.toward > 0.15) /* reaching paws toward viewer */
       d = Math.max(d, ellipseD(x, ny, -0.30, 0.55, 0.20, 0.15),
         ellipseD(x, ny, 0.30, 0.55, 0.20, 0.15));
@@ -294,7 +358,31 @@ function catDensity(nx, ny, pose, phase, gait, facing) {
       d = Math.max(d, segD(x, ny, 0.55, 0.05 + i * 0.28,
         1.05, 0.05 + i * 0.28, 0.035));
   var rr = Math.hypot(x, ny);
-  return clamp01(d * 0.88 * (1 - 0.38 * clamp01((rr - 0.55) / 0.5)));
+  return clamp01(d * 0.80 * (1 - 0.38 * clamp01((rr - 0.55) / 0.5)));
+}
+
+/* eye holes ride the head (web embed parity: gaze + blink
+   are most of why the embed cat reads alive and the
+   terrarium cat read uncanny without them). normalized
+   coords, facing-mirrored, gaze offset applied by caller. */
+function eyePositions(pose, gait, facing) {
+  gait = gait || { lateral: 1, toward: 0, away: 0 };
+  var hx = -0.08, hy = -0.28, hr = 0.34;
+  if (pose === 'loaf') hy = -0.18;
+  if (pose === 'bat' || pose === 'knock') { hx = -0.16; hy = -0.32; }
+  if (pose === 'stretch') { hx = -0.38; hy = -0.20; }
+  if (pose === 'zoomies') hx = -0.42;
+  if (pose === 'rub') { hx = -0.34; hy = -0.34; }
+  if (pose === 'curious' || pose === 'stare') hy = -0.36;
+  if (pose === 'fall') hy = -0.42;
+  if (pose === 'climb') hy = -0.52;
+  hr *= 1 + gait.toward * 0.35 - gait.away * 0.30;
+  hy += gait.away * 0.14 - gait.toward * 0.06;
+  var f = clamp(facing == null ? 1 : facing, -1, 1);
+  var squeeze = 0.45 + 0.55 * Math.abs(f);
+  var mx = function (cx) { return -cx * (f < 0 ? -1 : 1) * squeeze; };
+  return [{ x: mx(hx - 0.13), y: hy + 0.02, r: hr * 0.30 },
+          { x: mx(hx + 0.13), y: hy + 0.02, r: hr * 0.30 }];
 }
 
 var core = { W: W, H: H, FLOOR: FLOOR, SURFACES: SURFACES,
@@ -306,7 +394,9 @@ var core = { W: W, H: H, FLOOR: FLOOR, SURFACES: SURFACES,
   toroidalDelta: toroidalDelta, edgeRoll: edgeRoll,
   surfaceUnder: surfaceUnder, toyStep: toyStep,
   batContact: batContact, predictIntercept: predictIntercept,
-  catDensity: catDensity };
+  catDensity: catDensity, desiredFacing: desiredFacing,
+  faceToward: faceToward, zoomStep: zoomStep,
+  applyEdge: applyEdge, eyePositions: eyePositions };
 if (typeof module !== 'undefined' && module.exports) module.exports = core;
 global.TerrariumCore = core;
 })(typeof window !== 'undefined' ? window : globalThis);
