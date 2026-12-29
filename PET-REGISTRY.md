@@ -133,3 +133,10 @@ never a fake. declared act params live in the registry
 (params, above); editor-only tuning params (zoomies legs,
 examine taps) stay adapter-local until a second consumer
 needs them.
+
+visibility retune (oz dec 29: never seen bat-toy land):
+bat-toy weight 2.0 -> 3.0, self-rally 1.2 -> 1.8,
+cooldowns unchanged (entry-only anti-repeat). the dead
+stage was desktop-side (contact centre clamped a
+window-half from the floor, paw out of range of a
+floor-resting toy); weights alone were not the fix.
