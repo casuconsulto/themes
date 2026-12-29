@@ -64,6 +64,18 @@ in `conflicts` — read before retuning. headline: cat-act
 tuning is desktop's resident-companion values everywhere now
 (idle-only; cooldowns capped by the dec 28 visibility budget).
 
+web terrarium (oz dec 29 2026): `terrarium/` is the game-oriented
+web room, prototype-first modality lane. it consumes this
+registry via generated `terrarium/registry-data.js`
+(build-terrarium-registry.mjs, test-pinned) and closes, for that
+surface: chains sampled/run (self-rally/wind-down/zoomie-lap),
+bat-toy strength/angle/depth params applied with contact +
+depth-plane whiffs, wrap/wall modality + cat-wrap, gravity +
+cat-fall/cat-climb, z modality with +z/-z gait interpolation.
+pet.js embeds still carry the gaps named above. terrarium gaps
+(viz/keyboard/examine/toy-carry/cat-perch never faked, pose-level
+rendering for many acts) are named in terrarium/README.md.
+
 ## web adapter (done dec 21)
 
 `build-pet-registry.mjs` generates the marked BEHAVIORS block

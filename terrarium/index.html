@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>la.pet terrarium — casuconsulto.click</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="the la.pet web terrarium: a living glitch-cat room. gravity, depth, wrap-around walls, a toy he bats himself, glyph formations. the game-oriented web home of la.pet.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="la.pet terrarium">
+<meta property="og:description" content="a living glitch-cat room on the web: gravity, z-depth, pac-man walls, self-rally toy batting.">
+<meta property="og:url" content="https://themes.casuconsulto.click/terrarium/">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: #cfe8d8;
+    font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 16px; }
+  h1 { font-size: 20px; margin: 4px 0 2px; font-weight: 600;
+    letter-spacing: .04em; }
+  .sub { color: #7fae8f; margin: 0 0 12px; max-width: 960px;
+    text-align: center; }
+  #room { width: min(960px, 100%); aspect-ratio: 960/600;
+    border: 1px solid #1e4630; border-radius: 10px;
+    background: #070b08; touch-action: none; cursor: crosshair; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: center; margin: 12px 0 6px; max-width: 960px; }
+  button { background: #0c1710; color: #cfe8d8;
+    border: 1px solid #2a5c3e; border-radius: 999px;
+    padding: 6px 14px; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: #17452a;
+    border-color: #3fae6a; }
+  button:focus-visible { outline: 2px solid #6ee7a0;
+    outline-offset: 2px; }
+  #hud { color: #7fae8f; min-height: 1.5em; text-align: center; }
+  .help { color: #5d8268; max-width: 960px; text-align: center;
+    font-size: 13px; }
+  a { color: #6ee7a0; }
+</style>
+</head>
+<body>
+<h1>la.pet terrarium</h1>
+<p class="sub">his room on the web. he lives here autonomously —
+gravity, depth, pac-man walls, a toy he bats around himself.
+poke him, throw the toy, or step in as a guest.</p>
+<canvas id="room" width="960" height="600"
+  aria-label="glitch cat terrarium room"></canvas>
+<div class="bar" role="group" aria-label="terrarium controls">
+  <button id="btn-gravity" aria-pressed="true">gravity</button>
+  <button id="btn-depth" aria-pressed="true">depth (z)</button>
+  <button id="btn-ring" aria-pressed="true">glyph ring</button>
+  <button id="btn-insert" aria-pressed="false">step in (guest)</button>
+  <button id="btn-reset">reset room</button>
+  <button id="btn-motion" aria-pressed="false">reduced motion</button>
+</div>
+<p id="hud" aria-live="polite"></p>
+<p class="help">click room: he comes. click cat: poke. drag cat:
+carry him. drag toy: throw it. guest mode: wasd / arrow keys move
+your glyph creature — he may pounce it. behaviors are sampled
+from the shared pet registry; expected sightings/hour are in the
+<a href="README.md">terrarium readme</a>.</p>
+<script src="registry-data.js"></script>
+<script src="terrarium.js"></script>
+<script src="terrarium-app.js"></script>
+</body>
+</html>
