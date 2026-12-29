@@ -52,9 +52,10 @@ promotion is his call).
 ## visibility budget (expected sightings/hour at defaults)
 
 decision cycle = mean act duration + mean idle pause (~400
-rolls/hour). headline: cat-bat-cursor 24, bat-toy 16, self-rally
-9.6, cat-wrap 8, cat-zoomies 5.6, zoomie-lap 6.4, wind-down 7.2,
-cat-fall 9.6, cat-climb 8, cat-loaf 6.4, explode-idle 2 (rarest,
+rolls/hour). headline: cat-bat-cursor 23.3, bat-toy 23.3,
+self-rally 14, cat-wrap 7.8, cat-zoomies 5.4, zoomie-lap 6.2,
+wind-down 7, cat-fall 9.3, cat-climb 7.8, cat-loaf 6.2,
+explode-idle 1.9 (rarest,
 by weight). full table: `sightingsPerHour` in terrarium.js,
 asserted in tests/test_terrarium.mjs.
 
